@@ -6,10 +6,10 @@ import Foundation
 /// started on: Friday 22 to 6 covers Saturday 3:00. A start equal to the end, or no weekday, means
 /// no working hours at all.
 public struct WorkHours: Sendable, Equatable {
-    public let startHour: Int
-    public let endHour: Int
+    public var startHour: Int
+    public var endHour: Int
     /// `Calendar` weekday numbers: 1 is Sunday, 7 is Saturday.
-    public let weekdays: Set<Int>
+    public var weekdays: Set<Int>
 
     public init(startHour: Int, endHour: Int, weekdays: Set<Int>) {
         self.startHour = startHour

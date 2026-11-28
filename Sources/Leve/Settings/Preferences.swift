@@ -34,10 +34,8 @@ final class Preferences {
         static let breakSound = true
         /// Shown by default: the owner asked for it (#17).
         static let showWorkHours = true
-        static let workStart = 9
-        static let workEnd = 18
-        /// Monday to Friday, as `Calendar` weekday numbers.
-        static let workDays: Set<Int> = [2, 3, 4, 5, 6]
+        /// 9:00 to 18:00, Monday to Friday.
+        static let workHours = WorkHours(startHour: 9, endHour: 18, weekdays: [2, 3, 4, 5, 6])
     }
 
     private enum Key {
@@ -136,19 +134,13 @@ final class Preferences {
     var showWorkHours: Bool {
         didSet { defaults.set(showWorkHours, forKey: Key.showWorkHours) }
     }
-    /// Working hours run from this hour, included, to `workEndHour`, excluded.
-    var workStartHour: Int {
-        didSet { defaults.set(workStartHour, forKey: Key.workStart) }
-    }
-    var workEndHour: Int {
-        didSet { defaults.set(workEndHour, forKey: Key.workEnd) }
-    }
-    /// `Calendar` weekday numbers, 1 for Sunday to 7 for Saturday.
-    var workDays: Set<Int> {
-        didSet { defaults.set(workDays.sorted(), forKey: Key.workDays) }
-    }
+    /// The weekly working hours, stored as three keys: the start hour, the end hour and the weekdays.
     var workHours: WorkHours {
-        WorkHours(startHour: workStartHour, endHour: workEndHour, weekdays: workDays)
+        didSet {
+            defaults.set(workHours.startHour, forKey: Key.workStart)
+            defaults.set(workHours.endHour, forKey: Key.workEnd)
+            defaults.set(workHours.weekdays.sorted(), forKey: Key.workDays)
+        }
     }
     var breakSchedule: BreakSchedule? {
         breaks ? BreakSchedule(workMinutes: breakWorkMinutes, breakMinutes: breakLengthMinutes) : nil
@@ -204,11 +196,12 @@ final class Preferences {
             ?? Default.breakLength
         breakSound = defaults.object(forKey: Key.breakSound) as? Bool ?? Default.breakSound
         showWorkHours = defaults.object(forKey: Key.showWorkHours) as? Bool ?? Default.showWorkHours
-        workStartHour = Self.hour(defaults, Key.workStart, fallback: Default.workStart)
-        workEndHour = Self.hour(defaults, Key.workEnd, fallback: Default.workEnd)
-        // Values outside 1...7 are dropped; an empty stored list stays empty, since the owner chose it.
-        workDays = (defaults.array(forKey: Key.workDays) as? [Int]).map { Set($0.filter((1...7).contains)) }
-            ?? Default.workDays
+        // Weekdays outside 1...7 are dropped; an empty stored list stays empty, since the owner chose it.
+        workHours = WorkHours(
+            startHour: Self.hour(defaults, Key.workStart, fallback: Default.workHours.startHour),
+            endHour: Self.hour(defaults, Key.workEnd, fallback: Default.workHours.endHour),
+            weekdays: (defaults.array(forKey: Key.workDays) as? [Int]).map { Set($0.filter((1...7).contains)) }
+                ?? Default.workHours.weekdays)
     }
 
     /// Returns every setting to its default. The pause, the debug menu, macOS permissions and launch
@@ -230,9 +223,7 @@ final class Preferences {
         breakLengthMinutes = Default.breakLength
         breakSound = Default.breakSound
         showWorkHours = Default.showWorkHours
-        workStartHour = Default.workStart
-        workEndHour = Default.workEnd
-        workDays = Default.workDays
+        workHours = Default.workHours
         voiceIdentifier = nil
         urgentDelivery = false
         calendarRules = [:]

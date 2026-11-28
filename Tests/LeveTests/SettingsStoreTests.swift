@@ -101,9 +101,7 @@ private func event(at start: Date) -> CalendarEvent {
             #expect(Preferences(defaults: defaults).showWorkHours)
             let preferences = Preferences(defaults: defaults)
             preferences.showWorkHours = false
-            preferences.workStartHour = 22
-            preferences.workEndHour = 6
-            preferences.workDays = [1, 7]
+            preferences.workHours = WorkHours(startHour: 22, endHour: 6, weekdays: [1, 7])
             let relaunched = Preferences(defaults: defaults)
             #expect(!relaunched.showWorkHours)
             #expect(relaunched.workHours == WorkHours(startHour: 22, endHour: 6, weekdays: [1, 7]))
@@ -122,8 +120,8 @@ private func event(at start: Date) -> CalendarEvent {
 
     @Test func noWorkDayStaysChosen() {
         withDefaults { defaults in
-            Preferences(defaults: defaults).workDays = []
-            #expect(Preferences(defaults: defaults).workDays.isEmpty)
+            Preferences(defaults: defaults).workHours.weekdays = []
+            #expect(Preferences(defaults: defaults).workHours.weekdays.isEmpty)
         }
     }
 
@@ -131,9 +129,7 @@ private func event(at start: Date) -> CalendarEvent {
         withDefaults { defaults in
             let preferences = Preferences(defaults: defaults)
             preferences.showWorkHours = false
-            preferences.workStartHour = 7
-            preferences.workEndHour = 15
-            preferences.workDays = [1]
+            preferences.workHours = WorkHours(startHour: 7, endHour: 15, weekdays: [1])
             preferences.restoreDefaults()
             #expect(preferences.showWorkHours)
             #expect(preferences.workHours == WorkHours(startHour: 9, endHour: 18, weekdays: [2, 3, 4, 5, 6]))

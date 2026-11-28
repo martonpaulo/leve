@@ -55,9 +55,9 @@ struct GeneralPane: View {
                 }
                 LabeledContent(Copy.workHours) {
                     HStack {
-                        hourPicker($preferences.workStartHour, label: Copy.speechHoursFrom)
+                        hourPicker($preferences.workHours.startHour, label: Copy.speechHoursFrom)
                         Text(Copy.workHoursTo).foregroundStyle(.secondary)
-                        hourPicker($preferences.workEndHour, label: Copy.speechHoursUntil)
+                        hourPicker($preferences.workHours.endHour, label: Copy.speechHoursUntil)
                     }
                 }
                 .disabled(!preferences.showWorkHours)
@@ -166,12 +166,12 @@ private var weekdayOrder: [Int] {
 
 @MainActor private func workDay(_ day: Int, of preferences: Preferences) -> Binding<Bool> {
     Binding(
-        get: { preferences.workDays.contains(day) },
+        get: { preferences.workHours.weekdays.contains(day) },
         set: { isOn in
             if isOn {
-                preferences.workDays.insert(day)
+                preferences.workHours.weekdays.insert(day)
             } else {
-                preferences.workDays.remove(day)
+                preferences.workHours.weekdays.remove(day)
             }
         })
 }
