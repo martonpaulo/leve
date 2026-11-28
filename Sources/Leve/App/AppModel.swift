@@ -109,6 +109,16 @@ final class AppModel {
 
     var isPaused: Bool { preferences.isPaused(at: now) }
 
+    /// True outside the working hours while they are shown; the minute tick refreshes it (#17).
+    var isOffWork: Bool {
+        preferences.showWorkHours && !preferences.workHours.contains(now, calendar: .current)
+    }
+
+    /// When the working hours next start or end, for the menu line; nil when they never change.
+    var workChange: Date? {
+        preferences.workHours.nextChange(after: now, calendar: .current)
+    }
+
     /// A break the owner put off with Later, waiting in the menu bar until it is taken (#19).
     var isBreakPending: Bool { breakTracker.isPending }
 
