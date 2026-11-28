@@ -49,7 +49,7 @@
 /* --- 1. Tokens --------------------------------------------------------------- */
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   /* Palette. Accent text (eyebrows, links) is small, so it needs 4.5:1 on
      --bg: #0067d6 gives 4.9:1. Filled buttons carry their own foreground and
@@ -132,6 +132,15 @@
     border-color var(--duration-fast) ease,
     color var(--duration-fast) ease;
 
+  /* Interaction states (#2176): what press, focus and disabled look like on
+     every control family. A current or disabled control never takes the hover
+     or press look; see the state rules in section 4. */
+  --state-press-shadow: 0 2px 6px color-mix(in srgb, var(--accent) 22%, transparent);
+  --state-press-scale: 0.98;
+  --state-disabled-opacity: 0.5;
+  --focus-width: 3px;
+  --focus-offset: var(--space-3xs);
+
   /* Stacking. The demo screen isolates its own layers (menu bar, windows,
      switcher, caption), so none of them can rise above the sticky header. */
   --z-header: 100;
@@ -147,38 +156,7 @@
   --shadow-s: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
-/* Appearance (#420): the visitor's choice sets data-theme on <html>: light,
-   dark, or none for System. The dark palette is written once, here, under the
-   system preference unless Light was chosen. site.mjs reads this block and
-   writes the same tokens under :root[data-theme="dark"] in styles/accent.css,
-   so an explicit Dark gets them too and the palette is never typed twice. Keep
-   the block to custom properties without comments, so site.mjs can read it. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #08090b;
-    --surface: rgba(255, 255, 255, 0.055);
-    --surface-strong: #1b1d21;
-    --text: #f5f5f7;
-    --secondary: #a1a1a6;
-    --line: rgba(255, 255, 255, 0.11);
-    --accent: #57a9ff;
-    --accent-hover: #79baff;
-    --button-primary-fg: #07111f;
-    --button-primary-bg: #57a9ff;
-    --button-primary-bg-hover: #79baff;
-    --shadow: 0 28px 90px rgba(0, 0, 0, 0.5);
-    --icon-shadow: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.55));
-  }
-}
 
-/* Form controls and scrollbars follow an explicit choice too. */
-:root[data-theme="light"] {
-  color-scheme: light;
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-}
 
 /* --- 2. Base ------------------------------------------------------------------ */
 
@@ -285,8 +263,8 @@ summary {
 }
 
 :where(a, button, summary, input, select, [tabindex]):focus-visible {
-  outline: 3px solid var(--focus-ring);
-  outline-offset: var(--space-3xs);
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
   border-radius: var(--radius-s);
 }
 
@@ -479,12 +457,13 @@ main {
   transition: var(--transition-interactive);
 }
 
-.button:hover {
+.button:where(:not([aria-current], [aria-disabled="true"], :disabled)):hover {
   transform: translateY(var(--lift));
 }
 
-.button:active {
-  transform: none;
+.button:where(:not([aria-current], [aria-disabled="true"], :disabled)):active {
+  transform: scale(var(--state-press-scale));
+  box-shadow: var(--state-press-shadow);
 }
 
 .button.primary {
@@ -493,9 +472,13 @@ main {
   box-shadow: var(--shadow-button);
 }
 
-.button.primary:hover {
+.button.primary:where(:not([aria-current], [aria-disabled="true"], :disabled)):hover {
   background: var(--button-primary-bg-hover);
   box-shadow: var(--shadow-button-hover);
+}
+
+.button.primary:where(:not([aria-current], [aria-disabled="true"], :disabled)):active {
+  box-shadow: var(--state-press-shadow);
 }
 
 .button.secondary {
@@ -576,7 +559,7 @@ main {
   cursor: pointer;
 }
 
-.command.is-copyable:hover {
+.command.is-copyable:where(:not([aria-current], [aria-disabled="true"], :disabled)):hover {
   border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
   transform: translateY(var(--lift));
 }
@@ -678,9 +661,20 @@ main {
   transition: var(--transition-interactive);
 }
 
-.card-link:hover {
+.card-link:where(:not([aria-current], [aria-disabled="true"], :disabled)):hover {
   transform: translateY(var(--lift));
   border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+
+.card-link:where(:not([aria-current], [aria-disabled="true"], :disabled)):active {
+  transform: scale(var(--state-press-scale));
+  box-shadow: var(--state-press-shadow);
+}
+
+/* Disabled, for every control family: dimmed, and no pointer or hover look. */
+:where(.button, .card-link, .command.is-copyable):is([aria-disabled="true"], :disabled) {
+  opacity: var(--state-disabled-opacity);
+  cursor: not-allowed;
 }
 
 .card-link-label {
@@ -1675,8 +1669,8 @@ body.is-update {
     transition-duration: 0.01ms !important;
   }
 
-  .button:hover,
-  .card-link:hover {
+  :where(.button, .card-link, .command.is-copyable):hover,
+  :where(.button, .card-link):active {
     transform: none;
   }
 }
@@ -1843,10 +1837,16 @@ body.is-update {
 
 @media (max-width: 520px) {
   /* on a phone the whole command stays visible, wrapped, instead of scrolling
-     inside its box */
+     inside its box: at a space or at the <wbr> site.mjs puts after a package
+     name's separators, and inside a word only when one part is wider than the box (#2189) */
   .command code {
     white-space: normal;
     overflow-wrap: anywhere;
+  }
+
+  /* a wrapped command keeps its $ prompt and copy icon on the first line (#2161) */
+  .command {
+    align-items: flex-start;
   }
 
   /* the keys column may wrap on a phone, or the table is wider than the page */

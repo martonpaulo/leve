@@ -100,19 +100,21 @@ document.querySelectorAll("[data-copy]").forEach((command) => {
   command.setAttribute("tabindex", "0");
   command.setAttribute("aria-label", `Copy the command ${text}`);
   command.classList.add("is-copyable");
+  // A command written without the live span (an older fragment) still copies (#2161).
+  const say = (message) => { if (status) status.textContent = message; };
   let timer;
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text);
       command.classList.add("is-copied");
-      status.textContent = "Copied";
+      say("Copied");
     } catch {
-      status.textContent = "Could not copy; select the command instead";
+      say("Could not copy; select the command instead");
     }
     clearTimeout(timer);
     timer = setTimeout(() => {
       command.classList.remove("is-copied");
-      status.textContent = "";
+      say("");
     }, 1800);
   };
   command.addEventListener("click", copy);

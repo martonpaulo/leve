@@ -1,11 +1,12 @@
 {
   "generator": "skill-deck skills/bench-setup/scripts/site.mjs",
-  "revision": "c82c4213c2cf1ae72be104b6f9821cf68b35fb92",
+  "revision": "4a5f6c27ed8839aac52d9d75229f8a22989a909a",
+  "appearance": "light",
   "files": {
-    "404.html": "b7e386f99ff6bc05b3e85bebdd6d4eb1118c552f88ace8b4e1a42518e682ac73",
-    "index.html": "ec27733184e0539a0d614d66e5d21d78c01fe87dce995591eef164f8b453cb33",
-    "scripts/main.js": "d9e66a564399829a15dc9214956aa9ede40ada8fc55a1ec597ad61a79cde288e",
-    "styles/accent.css": "7f5f179a2287626beb067b435f39c001e548c5538a1af78cbf9b1ba87fef4763",
-    "styles/main.css": "c32ff6d15bbe4810ddb20c7c425c86409107dac7438a068ec9b382617d27cc7e"
+    "404.html": "47b17bb7c860bcfa67b7372f0c2a2d7905e49efe62c507f5fd65e9eec68811b3",
+    "index.html": "d5c069567d4f19f32ea1915c177b0d513051bf82c307f62a5859ba28432f8630",
+    "scripts/main.js": "9f236187f0c4e0c94883e21cae80def90b2e8c95600adcde69d0851ae40f9dcb",
+    "styles/accent.css": "7a6a11f3eead33473fece98c6c56c04a3623fecbac04b1399a25579df0403ebe",
+    "styles/main.css": "7e9cec204bded3e0f372a2b9315f48233017881623a1ee2260e365b88fc88394"
   }
 }

@@ -11,10 +11,10 @@
     "author": { "name": "Marton Paulo", "url": "https://martonpaulo.com", "id": "https://martonpaulo.com/#person" }
   },
   "theme": {
-    "background": { "light": "#f5f5f7", "dark": "#08090b" },
+    "mode": "light",
+    "background": { "light": "#f5f5f7" },
     "accent": {
-      "light": { "accent": "#0b6f7a", "accent-hover": "#086a75", "button-primary-bg": "#0b6f7a", "button-primary-bg-hover": "#086a75" },
-      "dark": { "accent": "#8ad6db", "accent-hover": "#a4e2e6", "button-primary-bg": "#8ad6db", "button-primary-bg-hover": "#a4e2e6" }
+      "light": { "accent": "#0b6f7a", "accent-hover": "#086a75", "button-primary-bg": "#0b6f7a", "button-primary-bg-hover": "#086a75" }
     }
   },
   "icons": [
