@@ -49,6 +49,28 @@ struct GeneralPane: View {
                     Text(Copy.showAllDayCounter)
                     Text(Copy.showAllDayCounterNote)
                 }
+                Toggle(isOn: $preferences.showWorkHours) {
+                    Text(Copy.showWorkHours)
+                    Text(Copy.showWorkHoursNote)
+                }
+                LabeledContent(Copy.workHours) {
+                    HStack {
+                        hourPicker($preferences.workHours.startHour, label: Copy.speechHoursFrom)
+                        Text(Copy.workHoursTo).foregroundStyle(.secondary)
+                        hourPicker($preferences.workHours.endHour, label: Copy.speechHoursUntil)
+                    }
+                }
+                .disabled(!preferences.showWorkHours)
+                LabeledContent(Copy.workDays) {
+                    HStack(spacing: 4) {
+                        ForEach(weekdayOrder, id: \.self) { day in
+                            Toggle(Copy.weekday(day), isOn: workDay(day, of: preferences))
+                                .toggleStyle(.button)
+                                .accessibilityLabel(Copy.weekdayName(day))
+                        }
+                    }
+                }
+                .disabled(!preferences.showWorkHours)
             }
 
             permissionsSection
@@ -134,6 +156,36 @@ struct GeneralPane: View {
         model.calendar.refreshAccess()
         Task { await model.reminders.refreshSettings() }
     }
+}
+
+/// The seven weekdays from the first day of this Mac's week, as `Calendar` weekday numbers.
+private var weekdayOrder: [Int] {
+    let first = Calendar.current.firstWeekday
+    return (0..<7).map { (first - 1 + $0) % 7 + 1 }
+}
+
+@MainActor private func workDay(_ day: Int, of preferences: Preferences) -> Binding<Bool> {
+    Binding(
+        get: { preferences.workHours.weekdays.contains(day) },
+        set: { isOn in
+            if isOn {
+                preferences.workHours.weekdays.insert(day)
+            } else {
+                preferences.workHours.weekdays.remove(day)
+            }
+        })
+}
+
+/// An hour menu shared by the spoken-time and the working hours.
+@MainActor private func hourPicker(_ hour: Binding<Int>, label: String) -> some View {
+    Picker(label, selection: hour) {
+        ForEach(0..<24, id: \.self) { value in
+            Text(Copy.hour(value)).tag(value)
+        }
+    }
+    .labelsHidden()
+    .fixedSize()
+    .accessibilityLabel(label)
 }
 
 // MARK: - Breaks
@@ -271,17 +323,6 @@ struct AlertsPane: View {
         } footer: {
             Text(Copy.speechFooter).settingsNote()
         }
-    }
-
-    private func hourPicker(_ hour: Binding<Int>, label: String) -> some View {
-        Picker(label, selection: hour) {
-            ForEach(0..<24, id: \.self) { value in
-                Text(Copy.hour(value)).tag(value)
-            }
-        }
-        .labelsHidden()
-        .fixedSize()
-        .accessibilityLabel(label)
     }
 
 }
