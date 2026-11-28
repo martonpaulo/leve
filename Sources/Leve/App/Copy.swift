@@ -50,6 +50,21 @@ enum Copy {
         return String(localized: "until \(day)")
     }
 
+    /// The menu's working-hours line (#17): "Working until 6:00 PM", or "Off work until Mon 9:00 AM"
+    /// when the next start is on another day.
+    static func workLine(isOffWork: Bool, change: Date?, now: Date, calendar: Calendar = .current) -> String {
+        guard let change else { return isOffWork ? offWork : String(localized: "Working") }
+        var when = time(change)
+        if !calendar.isDate(change, inSameDayAs: now) {
+            let day = change.formatted(.dateTime.weekday(.abbreviated).locale(Locale(identifier: "en_US")))
+            when = "\(day) \(when)"
+        }
+        return isOffWork ? String(localized: "Off work until \(when)") : String(localized: "Working until \(when)")
+    }
+
+    /// Also said by VoiceOver after the menu bar text while outside the working hours.
+    static let offWork = String(localized: "Off work")
+
     static func pausedUntil(_ date: Date) -> String {
         String(localized: "Alerts paused until \(time(date))")
     }
@@ -270,6 +285,28 @@ enum Copy {
     static let showAllDayCounter = String(localized: "Show all-day event counter")
     static let showAllDayCounterNote = String(
         localized: "Shows how many all-day events are left today, such as (2), beside the leaf.")
+
+    static let showWorkHours = String(localized: "Show working hours")
+    static let showWorkHoursNote = String(localized: "Outside them, the leaf becomes a moon.")
+    static let workHours = String(localized: "Working hours")
+    static let workHoursTo = String(localized: "to")
+    static let workDays = String(localized: "Work days")
+
+    /// "Mon" for 2, in English like the rest of the copy; `number` is a `Calendar` weekday, 1 for Sunday.
+    static func weekday(_ number: Int) -> String {
+        englishCalendar.shortWeekdaySymbols[(number - 1) % 7]
+    }
+
+    /// "Monday" for 2, for VoiceOver.
+    static func weekdayName(_ number: Int) -> String {
+        englishCalendar.weekdaySymbols[(number - 1) % 7]
+    }
+
+    private static let englishCalendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = Locale(identifier: "en_US")
+        return calendar
+    }()
 
     static func allDayCounter(_ count: Int) -> String {
         String(localized: "(\(count))")

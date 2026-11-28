@@ -93,6 +93,52 @@ private func event(at start: Date) -> CalendarEvent {
             #expect(preferences.pausedUntil == until)
         }
     }
+
+    @Test func workingHoursStartAtNineToSixOnWeekdaysAndSurviveARelaunch() {
+        withDefaults { defaults in
+            let fresh = Preferences(defaults: defaults).workHours
+            #expect(fresh == WorkHours(startHour: 9, endHour: 18, weekdays: [2, 3, 4, 5, 6]))
+            #expect(Preferences(defaults: defaults).showWorkHours)
+            let preferences = Preferences(defaults: defaults)
+            preferences.showWorkHours = false
+            preferences.workStartHour = 22
+            preferences.workEndHour = 6
+            preferences.workDays = [1, 7]
+            let relaunched = Preferences(defaults: defaults)
+            #expect(!relaunched.showWorkHours)
+            #expect(relaunched.workHours == WorkHours(startHour: 22, endHour: 6, weekdays: [1, 7]))
+        }
+    }
+
+    @Test func storedWorkingHoursOutsideTheirRangeFallBackOrAreDropped() {
+        withDefaults { defaults in
+            defaults.set(24, forKey: "leve.workStartHour.v1")
+            defaults.set(-1, forKey: "leve.workEndHour.v1")
+            defaults.set([0, 2, 8], forKey: "leve.workDays.v1")
+            let preferences = Preferences(defaults: defaults)
+            #expect(preferences.workHours == WorkHours(startHour: 9, endHour: 18, weekdays: [2]))
+        }
+    }
+
+    @Test func noWorkDayStaysChosen() {
+        withDefaults { defaults in
+            Preferences(defaults: defaults).workDays = []
+            #expect(Preferences(defaults: defaults).workDays.isEmpty)
+        }
+    }
+
+    @Test func restoreDefaultsResetsTheWorkingHours() {
+        withDefaults { defaults in
+            let preferences = Preferences(defaults: defaults)
+            preferences.showWorkHours = false
+            preferences.workStartHour = 7
+            preferences.workEndHour = 15
+            preferences.workDays = [1]
+            preferences.restoreDefaults()
+            #expect(preferences.showWorkHours)
+            #expect(preferences.workHours == WorkHours(startHour: 9, endHour: 18, weekdays: [2, 3, 4, 5, 6]))
+        }
+    }
 }
 
 @MainActor @Suite struct OverrideStoreTests {

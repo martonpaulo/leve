@@ -12,7 +12,8 @@ struct StatusLabel: View {
         // The status item draws the image and the text with no gap of its own and ignores the
         // stack's spacing, so an en space opens the room. The counter sits right after the icon.
         HStack {
-            Image(systemName: model.isPaused ? "bell.slash" : "leaf")
+            // The pause wins over off work: it is the state the owner set by hand (#17).
+            Image(systemName: model.isPaused ? "bell.slash" : model.isOffWork ? "moon" : "leaf")
             if let counter {
                 Text("\u{2002}" + Copy.allDayCounter(counter))
             }
@@ -31,6 +32,9 @@ struct StatusLabel: View {
     private func accessibilityText(_ text: String, counter: Int?) -> String {
         var parts = counter.map { [Copy.allDayCounterSpoken($0)] } ?? []
         parts.append(text)
+        if model.isOffWork {
+            parts.append(Copy.offWork)
+        }
         if model.isBreakPending {
             parts.append(Copy.breakDue)
         }
@@ -81,6 +85,9 @@ struct MenuContent: View {
         case .denied:
             Text(Copy.calendarAccessNeeded)
             Button(Copy.openPrivacySettings) { SystemSettings.openCalendarPrivacy() }
+        }
+        if model.preferences.showWorkHours {
+            Text(Copy.workLine(isOffWork: model.isOffWork, change: model.workChange, now: model.now))
         }
         if model.isPaused, let until = model.preferences.pausedUntil {
             Text(Copy.pausedUntil(until))

@@ -3,7 +3,7 @@
 The modules and patterns every change follows, moved from `AGENTS.md`.
 
 - **`LeveKit`** holds every rule as pure value types and imports only Foundation:
-  `MenuBarStatus`, `AlertPlanner`, `EventAttention`, `SpokenTime`, `MeetingLink`, `BreakTracker`, `OverlayDisplay`, `MediaPause`. A new rule goes
+  `MenuBarStatus`, `AlertPlanner`, `EventAttention`, `SpokenTime`, `MeetingLink`, `BreakTracker`, `OverlayDisplay`, `MediaPause`, `WorkHours`. A new rule goes
   there with a Swift Testing test; the app target only reads the system and draws.
 - **`AppModel`** is the one coordinator: a minute tick drives the menu bar text, the full-screen
   alert and the spoken time; notifications are scheduled ahead and replanned when a setting, an

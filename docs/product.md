@@ -40,6 +40,9 @@ only its event alerts.
   A General setting leaves only the leaf when nothing is close (Decided on [#10](https://github.com/martonpaulo/leve/issues/10)). Once no event is
   left today the leaf stands alone, unless a separate General setting writes "Nothing else today"
   beside it (Decided on [#16](https://github.com/martonpaulo/leve/issues/16)).
+- Shows off-work time: outside the working hours set in Settings › General, 9:00 to 18:00 from
+  Monday to Friday by default, the leaf in the menu bar becomes a moon, and the menu says "Working
+  until 6:00 PM" or "Off work until Mon 9:00 AM". A General setting turns it off (Decided on [#17](https://github.com/martonpaulo/leve/issues/17)).
 - Lists today's remaining events in the menu, with a Join button for Google Meet, Teams, Zoom and
   Webex links.
 - Lists all-day events in their own section below, without alerts; Dismiss hides one for the day,
