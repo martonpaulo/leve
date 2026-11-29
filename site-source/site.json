@@ -12,9 +12,9 @@
   },
   "theme": {
     "mode": "light",
-    "background": { "light": "#f5f5f7" },
+    "background": { "light": "#f6fcfc" },
     "accent": {
-      "light": { "accent": "#0b6f7a", "accent-hover": "#086a75", "button-primary-bg": "#0b6f7a", "button-primary-bg-hover": "#086a75" }
+      "light": { "accent": "#0b6f7a", "accent-hover": "#074b53", "button-primary-bg": "#0b6f7a", "button-primary-bg-hover": "#074b53" }
     }
   },
   "icons": [
@@ -22,6 +22,7 @@
     { "rel": "icon", "type": "image/png", "href": "/favicon-192.png", "sizes": "192x192" },
     { "rel": "apple-touch-icon", "href": "/apple-touch-icon.png" }
   ],
+  "styles": ["/styles/calm.css"],
   "nav": [
     { "label": "Features", "href": "#features" },
     { "label": "Privacy", "href": "#privacy" },

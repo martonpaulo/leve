@@ -2,7 +2,7 @@
    there is no dark palette and no appearance choice (workbench#2238). Edit site.json, never this file. */
 :root {
   --accent: #0b6f7a;
-  --accent-hover: #086a75;
+  --accent-hover: #074b53;
   --button-primary-bg: #0b6f7a;
-  --button-primary-bg-hover: #086a75;
+  --button-primary-bg-hover: #074b53;
 }

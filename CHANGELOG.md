@@ -11,6 +11,8 @@ and Leve uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- The website is lighter and calmer: its background takes the app icon's color, the headlines are
+  smaller and lighter, shadows are softer and sections rise into view more gently.
 - The full screen and the break come in slowly, over about 2.5 seconds, and their sound rises
   from silence instead of starting at full volume.
 - A break never pauses music or videos on its own; the "Pause music and videos" setting is gone,

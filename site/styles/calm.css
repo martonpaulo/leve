@@ -1,0 +1,41 @@
+/* Leve's own layer over the shared library (main.css, accent.css): a calmer, lighter page (#34).
+   Only tokens, the feature tiles' glow and the scroll-in motion change; every layout rule stays the library's.
+   Sources of each value are in docs/research/2026-11-calm-site-references.md. */
+
+:root {
+  /* The page is the blocker's outer wash: the app icon's fill (Support/AppIcon.icon, icon.json,
+     extended sRGB 0.54 0.84 0.86 = #8ad6db) at the 8% stop of the full-screen alert's glow
+     (Sources/Leve/Blocker/FullScreenOverlay.swift, OverlayBackdrop), over white. */
+  --bg: #f6fcfc;
+  /* The icon's own colour, under the icon instead of the library's blue glow. */
+  --icon-shadow: drop-shadow(0 12px 24px rgba(138, 214, 219, 0.4));
+
+  /* Quieter headlines: iA Writer caps its display size near 57 px and Oak sets its headline at
+     weight 400; Leve keeps one step of weight so the page still has a clear hierarchy. */
+  --text-2xl: clamp(2rem, 1.25rem + 2.25vw, 3rem);
+  --text-3xl: clamp(2.5rem, 1.5rem + 3.5vw, 4.25rem);
+  --weight-display: 600;
+  --tracking-display: -0.015em;
+  --leading-tight: 1.12;
+
+  /* Softer elevation: shadows that suggest a surface without lifting it off the page. */
+  --shadow: 0 16px 48px rgba(0, 0, 0, 0.06);
+  --shadow-button: 0 4px 12px color-mix(in srgb, var(--accent) 16%, transparent);
+  --shadow-button-hover: 0 6px 16px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+/* The feature tiles' glow at the buttons' strength, not the library's 35%. */
+.feature .glyph-tile {
+  box-shadow: 0 var(--space-3xs) var(--space-s) color-mix(in srgb, var(--feature-color) 16%, transparent);
+}
+
+/* Slower, shorter scroll-in motion; other motion keeps the library's timing. Reduce Motion still
+   turns it off (main.css). */
+@media (prefers-reduced-motion: no-preference) {
+  .js .reveal {
+    transform: translateY(var(--space-s));
+    transition:
+      opacity 0.9s ease,
+      transform 0.9s var(--ease-out);
+  }
+}

@@ -53,7 +53,7 @@
 
   /* Palette. Accent text (eyebrows, links) is small, so it needs 4.5:1 on
      --bg: #0067d6 gives 4.9:1. Filled buttons carry their own foreground and
-     background pair, because white on the dark-mode accent is only 2.46:1. */
+     background pair, because white on a light accent can miss 4.5:1. */
   --bg: #f5f5f7;
   --surface: rgba(255, 255, 255, 0.72);
   --surface-strong: #fff;
@@ -65,7 +65,9 @@
   --button-primary-fg: #fff;
   --button-primary-bg: #0a66c8;
   --button-primary-bg-hover: #0b5fbb;
-  --focus-ring: color-mix(in srgb, var(--accent) 70%, white);
+  /* The focus ring is the accent itself: the accent reaches 4.5:1 as text, so
+     the ring reaches the 3:1 a non-text indicator needs (site.mjs checks it). */
+  --focus-ring: var(--accent);
   --accent-tint: color-mix(in srgb, var(--accent) 12%, transparent);
   /* the "browser" app colour of the demo's drawn icons, reused by illustrations */
   --app-blue: #2f7df6;
@@ -210,7 +212,7 @@ td a {
   transition: var(--transition-interactive);
 }
 
-/* Every text link darkens (or, in Dark Mode, brightens) the same way on hover. */
+/* Every text link changes to the hover accent the same way. */
 :where(p, li, td) a:hover,
 .text-link:hover {
   color: var(--accent-hover);
@@ -842,61 +844,8 @@ figcaption {
   color: var(--accent);
 }
 
-/* The appearance control (#420): System, Light and Dark as real radio buttons,
-   so the arrow keys move the choice. Each input covers its label invisibly; the
-   label's text shows the checked state and the keyboard focus ring. It stays
-   hidden until scripts/main.js wires it, so it never shows without JavaScript. */
 .site-header nav {
   margin-left: auto;
-}
-
-.theme-switch:not([hidden]) {
-  display: inline-flex;
-  flex: none;
-  gap: var(--space-3xs);
-  padding: var(--space-3xs);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-}
-
-.theme-switch label {
-  position: relative;
-  display: inline-flex;
-  cursor: pointer;
-}
-
-.theme-switch input {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.theme-switch span {
-  padding: var(--space-3xs) var(--space-xs);
-  border-radius: var(--radius-pill);
-  color: var(--secondary);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-strong);
-  line-height: var(--leading-body);
-  transition: var(--transition-interactive);
-}
-
-.theme-switch label:hover span {
-  color: var(--text);
-}
-
-.theme-switch input:checked + span {
-  background: var(--surface-strong);
-  color: var(--text);
-  box-shadow: var(--shadow-s);
-}
-
-.theme-switch input:focus-visible + span {
-  outline: 3px solid var(--focus-ring);
-  outline-offset: 1px;
 }
 
 .site-footer {
@@ -1698,7 +1647,7 @@ body.is-update {
     justify-content: center;
   }
 
-  /* The brand and the appearance control share the first row, the nav the second. */
+  /* The nav wraps to a full-width second row. */
   .site-header nav {
     order: 1;
     margin-left: 0;
