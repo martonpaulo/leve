@@ -4,13 +4,15 @@ import Testing
 
 @testable import Leve
 
-/// A throwaway defaults suite per test, removed afterwards, so no test touches real preferences.
+/// A throwaway defaults store per test, removed afterwards, so no test touches real preferences.
 @MainActor
 private func withDefaults(_ body: (UserDefaults) throws -> Void) rethrows {
-    let name = "leve.tests.\(UUID().uuidString)"
-    guard let defaults = UserDefaults(suiteName: name) else { return }
-    defer { defaults.removePersistentDomain(forName: name) }
-    try body(defaults)
+    guard let scratch = try? ScratchDefaults() else {
+        Issue.record("could not make a scratch defaults store")
+        return
+    }
+    defer { scratch.remove() }
+    try body(scratch.defaults)
 }
 
 private var utc: Calendar {
