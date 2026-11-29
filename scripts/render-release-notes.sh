@@ -107,10 +107,56 @@ head_tags = "".join(
 )
 
 
+KEY_NAMES = ("Tab", "Esc", "Escape", "Return", "Enter", "Space", "Delete", "Backspace", "Home", "End",
+             "Fn", "Shift", "Control", "Ctrl", "Option", "Opt", "Alt", "Command", "Cmd", "Up", "Down",
+             "Left", "Right", "PageUp", "PageDown", "F[0-9]{1,2}")
+SYMBOLS = "⌘⇧⌥⌃⎋⇥⏎⌫⌦↩←→↑↓⇪"
+KEY = r"(?:[%s]|%s|[A-Za-z0-9])" % (SYMBOLS, "|".join(KEY_NAMES))
+# A key follows another after "+" or a space, or at once when it is a symbol or a name, or a
+# letter or digit right after a symbol (⌘C); so a plain word such as "Settings" is not a chord.
+KEY_CHORD = re.compile(r"^%s(?:[+ ]%s|(?:[%s]|%s)|(?<=[%s])[A-Za-z0-9])*$"
+                       % (KEY, KEY, SYMBOLS, "|".join(KEY_NAMES), SYMBOLS))
+
+
+TICKS = re.compile(r"`+")
+
+
+def code_html(content):
+    """One code span's HTML: keycaps when it holds only a key or a key chord, else a code chip."""
+    if KEY_CHORD.match(content) and (len(content) > 1 or not content.isalnum()):
+        keys = re.findall(KEY, content)
+        return "".join("<kbd>%s</kbd>" % key for key in keys)
+    return "<code>%s</code>" % content
+
+
+def code_spans(text):
+    """CommonMark code spans: a run of N backticks opens a span that only a run of exactly N closes,
+    and one space at each end is stripped when the content is not all spaces. An unclosed run stays
+    literal."""
+    out = []
+    pos = 0
+    while pos < len(text):
+        opener = TICKS.search(text, pos)
+        if not opener:
+            break
+        size = len(opener.group(0))
+        close = next((m for m in TICKS.finditer(text, opener.end()) if len(m.group(0)) == size), None)
+        if not close:
+            out.append(text[pos:opener.end()])
+            pos = opener.end()
+            continue
+        content = text[opener.end():close.start()].replace("\n", " ")
+        if len(content) > 1 and content[0] == " " and content[-1] == " " and content.strip(" "):
+            content = content[1:-1]
+        out.append(text[pos:opener.start()] + code_html(content))
+        pos = close.end()
+    return "".join(out) + text[pos:]
+
+
 def inline(text):
     """Escapes the text first, then turns the changelog's inline Markdown into HTML."""
     text = html.escape(text, quote=False)
-    text = re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
+    text = code_spans(text)
     text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
     return re.sub(r'\[([^\]]+)\]\((https://[^)\s"]+)\)',
                   r'<a target="_blank" href="\2" rel="noopener">\1'
