@@ -1103,6 +1103,26 @@
         }
       }
     },
+    "Off work" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off work"
+          }
+        }
+      }
+    },
+    "Off work until %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off work until %@"
+          }
+        }
+      }
+    },
     "One all-day event" : {
       "localizations" : {
         "en" : {
@@ -1189,6 +1209,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open System Settings…"
+          }
+        }
+      }
+    },
+    "Outside them, the leaf becomes a moon." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outside them, the leaf becomes a moon."
           }
         }
       }
@@ -1510,6 +1540,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show notifications during Focus"
+          }
+        }
+      }
+    },
+    "Show working hours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show working hours"
           }
         }
       }
@@ -1876,12 +1916,52 @@
         }
       }
     },
+    "Work days" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Work days"
+          }
+        }
+      }
+    },
     "Work for" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Work for"
+          }
+        }
+      }
+    },
+    "Working" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Working"
+          }
+        }
+      }
+    },
+    "Working hours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Working hours"
+          }
+        }
+      }
+    },
+    "Working until %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Working until %@"
           }
         }
       }
@@ -1912,6 +1992,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS did not change the login item."
+          }
+        }
+      }
+    },
+    "to" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "to"
           }
         }
       }
