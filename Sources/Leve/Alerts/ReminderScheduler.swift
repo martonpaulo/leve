@@ -1,4 +1,5 @@
 import AppKit
+import Intents
 import LeveKit
 import OSLog
 import Observation
@@ -21,11 +22,14 @@ final class ReminderScheduler: NSObject, UNUserNotificationCenterDelegate {
     private(set) var supportsUrgentDelivery: Bool?
     /// False when notifications for Leve are off in System Settings; nil until read.
     private(set) var notificationsAllowed: Bool?
-    /// The event's calendar color, drawn as a dot beside the text. macOS always shows the app's
-    /// own icon in a notification, so an image attachment is the only place for the color.
+    /// The event's calendar color. A communication notification shows it as a calendar picture,
+    /// with Leve's icon as the small badge; a build without the communication entitlement and its
+    /// provisioning profile shows it as a dot beside the text instead (#29).
     @ObservationIgnored var calendarColor: (String) -> NSColor = { _ in .secondaryLabelColor }
     /// Opens the fix in Settings, Breaks, when the media notification is clicked (#12).
     @ObservationIgnored var onOpenMediaFix: () -> Void = {}
+    /// True once the refusal of the communication path is logged, so each launch logs it once.
+    @ObservationIgnored private var loggedRefusal = false
 
     override init() {
         super.init()
@@ -63,7 +67,7 @@ final class ReminderScheduler: NSObject, UNUserNotificationCenterDelegate {
         let delivered = Set(await center.deliveredNotifications().map(\.request.identifier))
 
         for reminder in reminders where !delivered.contains(Self.prefix + reminder.event.id) {
-            let content = content(for: reminder.event, at: reminder.fireDate, urgent: urgent)
+            let content = await content(for: reminder.event, at: reminder.fireDate, urgent: urgent)
             let delay = max(1, reminder.fireDate.timeIntervalSince(now))
             let trigger = UNTimeIntervalNotificationTrigger(timeInterval: delay, repeats: false)
             let request = UNNotificationRequest(
@@ -81,7 +85,7 @@ final class ReminderScheduler: NSObject, UNUserNotificationCenterDelegate {
 
     /// Delivers one notification for `event` now, outside the plan; the Debug menu uses it.
     func sendNow(_ event: CalendarEvent) async {
-        let content = content(for: event, at: .now, urgent: false)
+        let content = await content(for: event, at: .now, urgent: false)
         let request = UNNotificationRequest(identifier: "leve.debug." + event.id, content: content, trigger: nil)
         do {
             try await center.add(request)
@@ -109,22 +113,134 @@ final class ReminderScheduler: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
-    /// One notification's content in two lines, "Standup (in 5 min)" over its time; a dot in the
-    /// calendar's color; a Join button for a call link.
-    private func content(for event: CalendarEvent, at date: Date, urgent: Bool) -> UNNotificationContent {
+    /// One notification's content in two lines, "Standup (in 5 min)" over its time; the calendar's
+    /// color as a calendar picture, or as a dot when the system refuses it; a Join button for a
+    /// call link.
+    private func content(for event: CalendarEvent, at date: Date, urgent: Bool) async -> UNNotificationContent {
         let content = UNMutableNotificationContent()
         content.title = Copy.notificationTitle(event, now: date)
         content.body = Copy.timeRange(event)
         content.sound = .default
         content.interruptionLevel = urgent ? .timeSensitive : .active
-        if let dot = colorDot(calendarColor(event.calendarID)) {
-            content.attachments = [dot]
-        }
         if let link = event.link {
             content.categoryIdentifier = Self.category
             content.userInfo = [Self.linkKey: link.url.absoluteString]
         }
-        return content
+        let color = calendarColor(event.calendarID)
+        let picture = Self.calendarPicture(color)
+        if let picture {
+            // The donation and the update each get their own intent: one value sent to the
+            // nonisolated donate() and used again afterwards would cross isolation regions.
+            let donation = INInteraction(intent: Self.messageIntent(for: event, picture: picture), response: nil)
+            donation.direction = .incoming
+            do {
+                try await donation.donate()
+            } catch {
+                logRefusal(error)
+            }
+        }
+        return Self.decorated(
+            content,
+            picture: picture,
+            update: { try $0.updating(from: Self.messageIntent(for: event, picture: $1)) },
+            fallback: { plain in
+                if let dot = self.colorDot(color) {
+                    plain.attachments = [dot]
+                }
+                return plain
+            },
+            onRefusal: logRefusal
+        )
+    }
+
+    /// The one place that chooses between the communication picture and the dot (#29). A missing
+    /// picture or a refused update gives the fallback, so a build without the entitlement or the
+    /// provisioning profile still posts the reminder, as before.
+    static func decorated(
+        _ content: UNMutableNotificationContent,
+        picture: Data?,
+        update: (UNMutableNotificationContent, Data) throws -> UNNotificationContent,
+        fallback: (UNMutableNotificationContent) -> UNNotificationContent,
+        onRefusal: (any Error) -> Void = { _ in }
+    ) -> UNNotificationContent {
+        guard let picture else { return fallback(content) }
+        do {
+            return try update(content, picture)
+        } catch {
+            onRefusal(error)
+            return fallback(content)
+        }
+    }
+
+    /// An incoming message from a sender named after the event, whose picture is the calendar
+    /// picture; macOS then heads the notification with it and badges it with Leve's icon, as
+    /// Panoram does. It carries no message words.
+    private static func messageIntent(for event: CalendarEvent, picture: Data) -> INSendMessageIntent {
+        let sender = INPerson(
+            personHandle: INPersonHandle(value: event.id, type: .unknown),
+            nameComponents: nil,
+            displayName: event.title,
+            image: INImage(imageData: picture),
+            contactIdentifier: nil,
+            customIdentifier: event.id
+        )
+        return INSendMessageIntent(
+            recipients: nil,
+            outgoingMessageType: .outgoingMessageText,
+            content: nil,
+            speakableGroupName: nil,
+            conversationIdentifier: event.id,
+            serviceName: nil,
+            sender: sender,
+            attachments: nil
+        )
+    }
+
+    /// A PNG of the SF Symbol `calendar` on a rounded square filled with `color`; the symbol is
+    /// black on a light color, such as yellow, and white otherwise.
+    private static func calendarPicture(_ color: NSColor) -> Data? {
+        let side = 128.0
+        let ink: NSColor = symbolIsDark(on: color) ? .black : .white
+        guard
+            let symbol = NSImage(systemSymbolName: "calendar", accessibilityDescription: nil)?
+                .withSymbolConfiguration(
+                    NSImage.SymbolConfiguration(pointSize: 64, weight: .medium)
+                        .applying(NSImage.SymbolConfiguration(paletteColors: [ink]))
+                )
+        else { return nil }
+        let image = NSImage(size: NSSize(width: side, height: side), flipped: false) { rect in
+            color.setFill()
+            NSBezierPath(roundedRect: rect, xRadius: side * 0.22, yRadius: side * 0.22).fill()
+            let size = symbol.size
+            let origin = NSPoint(x: rect.midX - size.width / 2, y: rect.midY - size.height / 2)
+            symbol.draw(in: NSRect(origin: origin, size: size))
+            return true
+        }
+        guard
+            let tiff = image.tiffRepresentation,
+            let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:])
+        else { return nil }
+        return png
+    }
+
+    /// True when `color` is light enough that a white symbol on it would be hard to read: its
+    /// relative luminance (WCAG) is above 0.6.
+    static func symbolIsDark(on color: NSColor) -> Bool {
+        guard let rgb = color.usingColorSpace(.sRGB) else { return false }
+        func linear(_ channel: CGFloat) -> CGFloat {
+            channel <= 0.04045 ? channel / 12.92 : pow((channel + 0.055) / 1.055, 2.4)
+        }
+        let luminance = 0.2126 * linear(rgb.redComponent) + 0.7152 * linear(rgb.greenComponent)
+            + 0.0722 * linear(rgb.blueComponent)
+        return luminance > 0.6
+    }
+
+    private func logRefusal(_ error: any Error) {
+        guard !loggedRefusal else { return }
+        loggedRefusal = true
+        logger.notice(
+            "Reminders show the calendar dot; the communication picture was refused: \(error.localizedDescription, privacy: .public)"
+        )
     }
 
     /// A PNG of a dot in `color`. The system moves the file into its own store when the request is
