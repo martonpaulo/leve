@@ -230,7 +230,8 @@ final class ReminderScheduler: NSObject, UNUserNotificationCenterDelegate {
         func linear(_ channel: CGFloat) -> CGFloat {
             channel <= 0.04045 ? channel / 12.92 : pow((channel + 0.055) / 1.055, 2.4)
         }
-        let luminance = 0.2126 * linear(rgb.redComponent) + 0.7152 * linear(rgb.greenComponent)
+        let luminance =
+            0.2126 * linear(rgb.redComponent) + 0.7152 * linear(rgb.greenComponent)
             + 0.0722 * linear(rgb.blueComponent)
         return luminance > 0.6
     }
