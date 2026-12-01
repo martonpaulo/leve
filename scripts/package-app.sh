@@ -68,6 +68,7 @@ USAGE
 app=''
 archive=''
 identity=${LOCAL_SIGNING_IDENTITY:-${DEVELOPER_ID_IDENTITY:--}}
+identity_given=0
 version=''
 build_number=''
 release_date=''
@@ -78,7 +79,7 @@ while [[ $# -gt 0 ]]; do
   case $1 in
     --output) need_value "$@"; app=$2; shift 2 ;;
     --archive) need_value "$@"; archive=$2; shift 2 ;;
-    --identity) need_value "$@"; identity=$2; shift 2 ;;
+    --identity) need_value "$@"; identity=$2; identity_given=1; shift 2 ;;
     --version) need_value "$@"; version=$2; shift 2 ;;
     --build-number) need_value "$@"; build_number=$2; shift 2 ;;
     --release-date)
@@ -96,6 +97,11 @@ while [[ $# -gt 0 ]]; do
 done
 if [[ -n $version && -z $build_number || -z $version && -n $build_number ]]; then
   fail_usage '--version and --build-number must be given together'
+fi
+# Only an identity taken from DEVELOPER_ID_IDENTITY must be a release one; --identity and
+# LOCAL_SIGNING_IDENTITY take any (#2291).
+if (( ! identity_given )) && [[ -z ${LOCAL_SIGNING_IDENTITY:-} ]]; then
+  require_release_identity "${DEVELOPER_ID_IDENTITY:-}"
 fi
 
 [[ -f $PLIST ]] || { echo "error: $PLIST not found; run this from an app repository" >&2; exit 1; }
