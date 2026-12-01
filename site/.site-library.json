@@ -1,12 +1,12 @@
 {
   "generator": "skill-deck skills/bench-setup/scripts/site.mjs",
-  "revision": "edc93fc8dcb34c496cc4aabfae92d957370bab68",
+  "revision": "4e59cc3b306ebf2ad936b6030ca70d21b2844ce8",
   "appearance": "light",
   "files": {
     "404.html": "6663a20387e6f3bf1d0696bacfcddad7f2d8cca097d7f0b33dbafbe125521e52",
     "index.html": "ddd086855f39a5fb3962c258eb9e2bdbcbe853f91c00413dc8ff86e1bda9c41c",
     "scripts/main.js": "38fe4f9ad780f3702d2ac5146bbae8dfd7d259841f1f86faa6b1aa0056c75204",
     "styles/accent.css": "e84f0b5a1c506536d68e94eeccfaa7ad9815e1b66f34969b23739b3d8bd41d7e",
-    "styles/main.css": "fc730a0525707220fe14024eb902ead60076a02d29b427c0860546cdcdc520b8"
+    "styles/main.css": "9192d4ed794a902d814e28bdc779057ac1c29ad2797d6b021d1526238af5b8ac"
   }
 }
