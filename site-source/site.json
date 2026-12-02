@@ -43,7 +43,7 @@
   "pages": [
     {
       "path": "index.html",
-      "title": "Leve · Today’s time and events in the Mac menu bar",
+      "title": "Leve | Today’s time and events in the Mac menu bar",
       "description": "Leve keeps today’s time and today’s events at the edge of your attention, in the macOS menu bar, so deep focus never costs you a meeting. Free and open source.",
       "sections": [
         { "type": "fragment", "name": "hero" },
@@ -69,7 +69,7 @@
     },
     {
       "path": "404.html",
-      "title": "Page not found · Leve",
+      "title": "Page not found | Leve",
       "description": "The page you asked for does not exist on the Leve website.",
       "noindex": true,
       "sections": [{ "type": "fragment", "name": "not-found" }]
