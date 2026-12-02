@@ -8,7 +8,11 @@
     "category": "UtilitiesApplication",
     "operatingSystem": "macOS 27 or later",
     "license": { "name": "MIT", "url": "https://github.com/martonpaulo/leve/blob/main/LICENSE" },
-    "author": { "name": "Marton Paulo", "url": "https://martonpaulo.com", "id": "https://martonpaulo.com/#person" }
+    "author": { "name": "Marton Paulo", "url": "https://martonpaulo.com", "id": "https://martonpaulo.com/#person" },
+    "socialCard": {
+      "path": "/social-card.jpg",
+      "alt": "The words For Mac, open source, Leve, The time left before your next event, beside a drawing of the menu bar saying in 12 min and its menu, Free until 2:00 PM, with three events."
+    }
   },
   "theme": {
     "mode": "light",

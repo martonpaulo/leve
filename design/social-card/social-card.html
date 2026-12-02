@@ -1,0 +1,77 @@
+<!doctype html>
+<!-- Leve social card. Source of truth for site/social-card.jpg (1200x630), the picture
+     martonpaulo.com shows for Leve (martonpaulo/martonpaulo.github.io#63). Never edit the JPEG.
+     Render on a Mac (the drawn interface uses the system font): scripts/social-card.sh
+     System, grid and contrast rules: the social card standard (skill-deck#261).
+     Fonts: Gabarito and Figtree (OFL, fonts/*-OFL.txt), the typefaces of martonpaulo.com. -->
+<meta charset="utf-8">
+<title>Leve social card</title>
+<style>
+@font-face { font-family: "Gabarito"; font-weight: 700; src: url(fonts/gabarito-latin-700-normal.woff2); }
+@font-face { font-family: "Figtree"; font-weight: 400; src: url(fonts/figtree-latin-400-normal.woff2); }
+@font-face { font-family: "Figtree"; font-weight: 500; src: url(fonts/figtree-latin-500-normal.woff2); }
+@font-face { font-family: "Figtree"; font-weight: 600; src: url(fonts/figtree-latin-600-normal.woff2); }
+@font-face { font-family: "Figtree"; font-weight: 700; src: url(fonts/figtree-latin-700-normal.woff2); }
+html, body { margin: 0; }
+.card { position: relative; width: 1200px; height: 630px; overflow: hidden; font-family: "Figtree", sans-serif;
+        color: var(--ink); background: var(--gradient); }
+.card::before { content: ""; position: absolute; inset: 0; background: var(--glow, none); }
+/* One grid for every card: the copy block is centred vertically in a 440px column at x=96;
+   the product visual always starts at x=600, a fixed gutter. */
+.copy { position: absolute; left: 96px; top: 50%; transform: translateY(-50%); width: 440px; z-index: 2; }
+.eyebrow { display: inline-block; margin: 0 0 20px; padding: 8px 16px; border-radius: 999px;
+           background: var(--pill-bg); border: 1px solid var(--pill-line);
+           font-weight: 700; font-size: 19px; letter-spacing: .1em; text-transform: uppercase; }
+h1 { margin: 0; font: 700 88px/1 "Gabarito", sans-serif; letter-spacing: -0.03em; }
+.promise { margin: 20px 0 0; font-weight: 500; font-size: 38px; line-height: 1.2; letter-spacing: -0.01em;
+           color: var(--ink-soft); text-wrap: balance; }
+.domain { margin: 34px 0 0; font-size: 24px; font-weight: 500; color: var(--ink-soft); }
+/* The drawn interface: the system font, the way the real app renders. */
+.ui { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; color: #1f2937; }
+.bar { display: inline-block; height: 10px; border-radius: 5px; background: #c9ccd3; }
+
+.card { --gradient: linear-gradient(135deg,#0b6f7a 0%,#12808a 45%,#3aa9ad 100%); --glow: radial-gradient(620px 480px at 94% 88%,rgba(214,246,240,.24),transparent 62%); --ink: #fff; --ink-soft: rgba(255,255,255,.92);
+        --pill-bg: rgba(255,255,255,.14); --pill-line: rgba(255,255,255,.38); }
+/* The menu bar runs off the card's right edge, as the top of a screen does. */
+.menubar { position: absolute; left: 600px; right: 0; top: 118px; height: 48px; padding: 0 28px; box-sizing: border-box;
+           display: flex; align-items: center; justify-content: flex-end; gap: 26px; font-size: 19px; color: #111827;
+           background: rgba(246,248,248,.86); border-radius: 14px 0 0 14px; }
+.menubar .item { display: flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 8px; }
+.menubar .leve { background: rgba(17,24,39,.12); font-weight: 600; }
+.menubar .dim { color: #4b5563; }
+.menu { position: absolute; left: 690px; top: 180px; width: 400px; padding: 10px 0; box-sizing: border-box;
+        background: #f6f6f8; border-radius: 16px; font-size: 18px;
+        box-shadow: 0 40px 80px rgba(15,23,42,.30), 0 8px 20px rgba(15,23,42,.12); }
+.menu .row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 9px 22px; }
+.menu .head { font-weight: 600; font-size: 20px; }
+.menu .label { font-size: 14px; font-weight: 600; color: #6b7280; padding-bottom: 2px; }
+.menu .time { font-variant-numeric: tabular-nums; color: #374151; white-space: nowrap; }
+.menu .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.menu .ev { display: flex; align-items: center; gap: 12px; flex: 1; }
+.menu .join { padding: 5px 14px; border-radius: 8px; background: #0b6f7a; color: #fff; font-weight: 600; font-size: 16px; }
+.menu .sep { height: 1px; background: #e3e3e6; margin: 8px 0; }
+.menu .muted { color: #4b5563; }
+</style>
+<div class="card">
+  <div class="copy">
+    <p class="eyebrow">For Mac · Open source</p>
+    <h1>Leve</h1>
+    <p class="promise">The time left before your next event</p>
+    <p class="domain">leve.martonpaulo.com</p>
+  </div>
+  <div class="menubar ui">
+    <span class="item leve"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-14 15-14 0 9-5 14-12 14-1 0-2 0-3 0zm2-2c3-4 6-6 10-8" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>in 12 min</span>
+    <span class="item dim">Wed 1:48 PM</span>
+  </div>
+  <div class="menu ui">
+    <div class="row head"><span>Free until 2:00 PM</span></div>
+    <div class="sep"></div>
+    <div class="row label"><span>Today</span></div>
+    <div class="row"><span class="ev"><span class="dot" style="background:#3b82f6"></span><span class="bar" style="width:110px"></span></span><span class="time">2:00 PM</span><span class="join">Join</span></div>
+    <div class="row"><span class="ev"><span class="dot" style="background:#f59e0b"></span><span class="bar" style="width:120px"></span></span><span class="time">4:15 PM</span></div>
+    <div class="row"><span class="ev"><span class="dot" style="background:#10b981"></span><span class="bar" style="width:170px"></span></span><span class="time">5:30 PM</span></div>
+    <div class="sep"></div>
+    <div class="row muted"><span>Alerts</span><span>›</span></div>
+    <div class="row muted"><span>Settings…</span><span>⌘,</span></div>
+  </div>
+</div>
