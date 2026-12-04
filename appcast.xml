@@ -5,5 +5,15 @@
     <link>https://github.com/martonpaulo/leve</link>
     <description>Most recent updates to Leve</description>
     <language>en</language>
+    <item>
+      <title>0.3.2</title>
+      <pubDate>Fri, 04 Dec 2026 23:52:36 +0000</pubDate>
+      <sparkle:releaseNotesLink>https://github.com/martonpaulo/leve/releases/tag/v0.3.2</sparkle:releaseNotesLink>
+      <sparkle:version>302</sparkle:version>
+      <sparkle:shortVersionString>0.3.2</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+      <enclosure url="https://github.com/martonpaulo/leve/releases/download/v0.3.2/Leve-0.3.2.zip" sparkle:edSignature="ilSeL5A5V7HoXFAH0aFgr5kF7T2g7DqRtQHFPeyNCRV/qnHRVVQZGUlKuMBvB+vh1j8nv1Ou+HQzKKafYJi5AA==" length="3374234" type="application/octet-stream"/>
+    </item>
   </channel>
 </rss>
