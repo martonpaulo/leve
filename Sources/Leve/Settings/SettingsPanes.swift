@@ -462,6 +462,14 @@ struct AboutPane: View {
                 .padding(.vertical, 4)
             }
             updatesSection
+            // A menu bar app shows no main menu, so its Help menu item lives here (#40).
+            Section {
+                Button(Copy.reportBug) {
+                    if let url = bugReportURL { NSWorkspace.shared.open(url) }
+                }
+            } footer: {
+                Text(Copy.reportBugFooter).settingsNote()
+            }
             Section {
                 Toggle(Copy.debugMenu, isOn: $preferences.debugMenu)
             } header: {
@@ -509,6 +517,16 @@ struct AboutPane: View {
         let build = info["CFBundleVersion"] as? String ?? "–"
         let label = build == version ? Copy.version(version) : Copy.version(version, build: build)
         return Copy.versionLine(label, released: releaseDate)
+    }
+
+    /// The prefilled bug form (`BugReport`): the version, build and release date, and the macOS version.
+    private var bugReportURL: URL? {
+        let version = BugReport.versionField(
+            version: info["CFBundleShortVersionString"] as? String ?? "",
+            build: info["CFBundleVersion"] as? String ?? "",
+            releaseDate: info["AppReleaseDate"] as? String)
+        return BugReport.url(
+            version: version, system: BugReport.systemField(ProcessInfo.processInfo.operatingSystemVersion))
     }
 
     /// Parsed and shown in UTC, so the date never shifts by a day.

@@ -35,7 +35,7 @@
   "footer": {
     "html": "Developed by Marton Paulo · MIT licensed · © <span data-site-year>2026</span> Leve contributors.",
     "links": [
-      { "label": "Report an Issue…", "href": "https://github.com/martonpaulo/leve/issues/new" },
+      { "label": "Report a bug", "href": "https://github.com/martonpaulo/leve/issues/new?template=bug_report.yml&title=Leve%3A%20" },
       { "label": "GitHub", "href": "https://github.com/martonpaulo/leve" },
       { "label": "martonpaulo.com", "href": "https://martonpaulo.com" }
     ]

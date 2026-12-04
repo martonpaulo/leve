@@ -422,6 +422,11 @@ enum Copy {
         return String(localized: "Last checked \(relative).")
     }
 
+    static let reportBug = String(localized: "Report a Bug…")
+    static let reportBugFooter = String(
+        localized:
+            "Opens GitHub’s bug form in your browser with Leve’s version and the macOS version filled in. You read it before you send it.")
+
     static let noCalendars = String(localized: "No calendars found on this Mac.")
     static let aboutDescription = String(
         localized:
