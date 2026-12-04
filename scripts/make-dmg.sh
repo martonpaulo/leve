@@ -67,6 +67,7 @@ while [[ $# -gt 0 ]]; do
     *) fail_usage "unknown option $1" ;;
   esac
 done
+require_release_identity "${DEVELOPER_ID_IDENTITY:-}"
 
 [[ -f $PLIST ]] || { echo "error: $PLIST not found; run this from an app repository" >&2; exit 1; }
 read_key() { # $1 key, $2 plist
