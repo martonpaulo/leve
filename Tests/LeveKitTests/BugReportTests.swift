@@ -31,12 +31,13 @@ import Testing
         #expect(!url.absoluteString.contains(" "))
     }
 
-    @Test(arguments: [
-        ("0.2.1", "201", "2026-11-29", "0.2.1 (201), 2026-11-29"),
-        ("0.2.1", "0.2.1", nil, "0.2.1"),
-        ("0.2.1", "", nil, "0.2.1"),
-        ("0.2.1", "201", "", "0.2.1 (201)"),
-    ] as [(String, String, String?, String)])
+    @Test(
+        arguments: [
+            ("0.2.1", "201", "2026-11-29", "0.2.1 (201), 2026-11-29"),
+            ("0.2.1", "0.2.1", nil, "0.2.1"),
+            ("0.2.1", "", nil, "0.2.1"),
+            ("0.2.1", "201", "", "0.2.1 (201)"),
+        ] as [(String, String, String?, String)])
     func theVersionField(version: String, build: String, date: String?, expected: String) {
         #expect(BugReport.versionField(version: version, build: build, releaseDate: date) == expected)
     }
