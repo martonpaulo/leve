@@ -5,9 +5,20 @@ and Leve uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-05
+
 ### Added
 
 - The break screen offers Pause Music and Videos whenever sound plays.
+- Working hours in Settings, General, 9:00 AM to 6:00 PM from Monday to Friday by default. Outside
+  them the menu bar leaf becomes a moon, and the menu says "Working until 6:00 PM" or "Off work
+  until Mon 9:00 AM".
+- An optional count of today's pending all-day events, such as "(2)", next to the menu bar icon.
+- An optional "Nothing else today" beside the menu bar icon once no event with alerts is left today.
+- A Hidden events section in the menu lists each event hidden today, and a click shows that one
+  event again.
+- Report a Bug… in Settings, About opens a bug form with Leve's and macOS's versions filled in.
+- A website, <https://leve.martonpaulo.com/>.
 
 ### Changed
 
