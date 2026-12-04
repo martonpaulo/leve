@@ -1213,6 +1213,16 @@
         }
       }
     },
+    "Opens GitHub’s bug form in your browser with Leve’s version and the macOS version filled in. You read it before you send it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens GitHub’s bug form in your browser with Leve’s version and the macOS version filled in. You read it before you send it."
+          }
+        }
+      }
+    },
     "Outside them, the leaf becomes a moon." : {
       "localizations" : {
         "en" : {
@@ -1330,6 +1340,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remind me to take breaks"
+          }
+        }
+      }
+    },
+    "Report a Bug…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report a Bug…"
           }
         }
       }
