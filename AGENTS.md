@@ -10,7 +10,7 @@
 - Benefit-first description: Today's time and today's events at the edge of your attention, in the macOS menu bar, so deep focus never costs you a meeting.
 - Repository: `martonpaulo/leve` (public since 2026-10-05, Decided on [#6](https://github.com/martonpaulo/leve/issues/6))
 - Public identifiers: bundle identifier `com.martonpaulo.leve`; executable `Leve`; app `Leve.app`.
-- Landing page: <https://leve.martonpaulo.com/> (`site/CNAME`), published from `site/` by `.github/workflows/deploy.yml` after `Validate` passes on `main` ([#28](https://github.com/martonpaulo/leve/issues/28)). `site-source/` holds its content; Workbench's `bench-setup/scripts/site.mjs build` writes `site/`, and `scripts/validate-site.sh` checks it. Until the first published release the page says so and has no download button.
+- Landing page: <https://leve.martonpaulo.com/> (`site/CNAME`), published from `site/` by `.github/workflows/deploy.yml` after `Validate` passes on `main` ([#28](https://github.com/martonpaulo/leve/issues/28)). `site-source/` holds its content; Workbench's `bench-setup/scripts/site.mjs build` writes `site/`, and `scripts/validate-site.sh` checks it. The page links the latest release's disk image and the Homebrew cask; a release moves its version in `site-source/`.
 - License: `MIT`
 - Copyright: 2026 Marton Paulo
 - Development language: English.

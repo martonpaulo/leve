@@ -40,8 +40,8 @@
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "macOS 27 or later",
     "url": "https://leve.martonpaulo.com/",
-    "downloadUrl": "https://github.com/martonpaulo/leve/releases",
-    "softwareVersion": "0.2.0",
+    "downloadUrl": "https://github.com/martonpaulo/leve/releases/latest/download/Leve-0.3.2.dmg",
+    "softwareVersion": "0.3.2",
     "description": "Leve keeps today’s time and today’s events at the edge of your attention, in the macOS menu bar, so deep focus never costs you a meeting. Free and open source.",
     "license": "https://github.com/martonpaulo/leve/blob/main/LICENSE",
     "isAccessibleForFree": true,
@@ -86,9 +86,9 @@
         <p class="eyebrow">A calm menu bar app for macOS</p>
         <h1 id="hero-title">Deep focus never costs you a meeting.</h1>
         <p class="hero-summary">Today’s time and today’s events at the edge of your attention, in the macOS menu bar. Free and open source, with no telemetry, for Apple silicon Macs with macOS 27 or later.</p>
-        <p class="pill">Not released yet</p>
         <div class="actions">
-          <a class="button secondary" href="#get">How to get it</a>
+          <a target="_blank" class="button primary" href="https://github.com/martonpaulo/leve/releases/latest/download/Leve-0.3.2.dmg" rel="noopener">Download Leve <span data-site-version>0.3.2</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+          <a class="button secondary" href="#get">Other ways to get it</a>
         </div>
       </div>
     </section>
@@ -150,11 +150,15 @@
 
     <section class="download section reveal" id="get" aria-labelledby="get-title">
       <img src="/assets/app-icon.png" alt="" width="96" height="96" loading="lazy">
-      <p class="eyebrow">Not released yet</p>
-      <h2 id="get-title">There is no download yet.</h2>
-      <p>Leve has no published release, so there is no disk image to download. The first release will be a signed and notarized disk image on GitHub, with a Homebrew cask, and Leve will update itself. It needs macOS 27 or later on a Mac with Apple silicon.</p>
-      <p class="command-label">Until then, build it from source with Xcode 27:</p>
-      <p class="command" data-copy><span class="command-prompt" aria-hidden="true">$</span><code>git clone https://github.com/martonpaulo/leve.git &amp;&amp; cd leve &amp;&amp; make install</code><span class="command-action" aria-hidden="true"><span class="command-icon"></span><span class="command-done">Copied!</span></span><span class="visually-hidden" aria-live="polite"></span></p>
+      <p class="eyebrow">Latest release</p>
+      <h2 id="get-title">Leve <span data-site-version>0.3.2</span></h2>
+      <p>For macOS 27 or later on a Mac with Apple silicon. Signed with Developer ID, notarized by Apple, and delivered as a disk image you drag to Applications. Leve updates itself.</p>
+      <div class="actions">
+        <a target="_blank" class="button primary" href="https://github.com/martonpaulo/leve/releases/latest/download/Leve-0.3.2.dmg" rel="noopener">Download Leve <span data-site-version>0.3.2</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+        <a target="_blank" class="button secondary" href="https://github.com/martonpaulo/leve/releases/tag/v0.3.2" rel="noopener">Release notes<span class="visually-hidden"> (opens in a new tab)</span></a>
+      </div>
+      <p class="command-label">Or with <a target="_blank" href="https://github.com/martonpaulo/homebrew-tap" rel="noopener">Homebrew<span class="visually-hidden"> (opens in a new tab)</span></a>:</p>
+      <p class="command" data-copy><span class="command-prompt" aria-hidden="true">$</span><code>brew install <span class="flag">--cask</span> martonpaulo/tap/leve</code><span class="command-action" aria-hidden="true"><span class="command-icon"></span><span class="command-done">Copied!</span></span><span class="visually-hidden" aria-live="polite"></span></p>
     </section>
 
     <section class="section reveal open-source" aria-labelledby="prose-title">
