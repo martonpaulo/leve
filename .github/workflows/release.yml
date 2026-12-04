@@ -154,11 +154,21 @@ jobs:
             printf '%s\n' "$listing" >&2
             exit 1
           fi
-          echo "DEVELOPER_ID_IDENTITY=$want" >> "$GITHUB_ENV"
-          echo "signing with the identity whose SHA-1 is $want"
+          # package-app.sh and make-dmg.sh accept only a "Developer ID Application:" name in
+          # DEVELOPER_ID_IDENTITY (workbench#2291), so the step signs by the name of the identity
+          # the fingerprint selected, and only when no other valid identity in the search list
+          # carries that name, so the name still names exactly that leaf.
+          name=$(printf '%s\n' "$listing" | awk -v want="$want" -F'"' '$0 ~ " " want " " { print $2; exit }')
+          same_name=$(security find-identity -v -p codesigning | awk -F'"' -v name="$name" '$2 == name { n++ } END { print n + 0 }')
+          if [ -z "$name" ] || [ "$same_name" != 1 ]; then
+            echo "error: the identity with SHA-1 $want is named \"$name\", and $same_name valid identities carry that name; expected exactly 1" >&2
+            exit 1
+          fi
+          echo "DEVELOPER_ID_IDENTITY=$name" >> "$GITHUB_ENV"
+          echo "signing with $name, the only identity of that name, SHA-1 $want"
 
-      # A fingerprint does not start with "Developer ID Application:", so --hardened turns the
-      # hardened runtime and the secure timestamp on.
+      # --hardened turns the hardened runtime and the secure timestamp on; a "Developer ID
+      # Application:" identity gets them anyway.
       - name: Build and package
         run: |
           scripts/package-app.sh --hardened --version "${{ steps.version.outputs.version }}" \
