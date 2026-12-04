@@ -5,7 +5,10 @@ and Leve uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-## [0.3.0] - 2026-12-05
+## [0.3.1] - 2026-12-05
+
+The first published release of Leve. The 0.2.0 and 0.3.0 releases stopped before they were
+published, so 0.3.1 carries the changes of both.
 
 ### Added
 
