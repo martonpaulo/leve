@@ -41,7 +41,7 @@ scripts/validate-site.sh >/dev/null || fail "site/ fails scripts/validate-site.s
 # scripts/text_width_check.py is skill-deck's canonical copy; never edit it here.
 python3 scripts/text_width_check.py site || fail "site/ fails scripts/text_width_check.py"
 # The outward-link arrow keeps the link's forced colour, or it vanishes in forced-colors mode (#38).
-arrow_rule=$(awk '/^a\[href\^="http"\]::after \{/,/^\}/' site/styles/main.css)
+arrow_rule=$(awk '/^a\[href\^="http"\](:not\(\[data-site\]\))?::after \{/,/^\}/' site/styles/main.css)
 grep -qF 'forced-color-adjust: preserve-parent-color;' <<<"$arrow_rule" \
   || fail "site/styles/main.css: the outward-link arrow rule lacks forced-color-adjust: preserve-parent-color"
 
