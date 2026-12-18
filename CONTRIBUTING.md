@@ -34,8 +34,7 @@ Leve opens in the menu bar and asks for calendar and notification access once.
 
 | Name | Where | What for |
 | :--- | :--- | :--- |
-| `LOCAL_SIGNING_IDENTITY` | untracked `.env` | An Apple Development identity: a stable code signature, so macOS keeps Leve's permissions across rebuilds. |
-| `DEVELOPER_ID_IDENTITY` | untracked `.env`; the release workflow sets its own | The Developer ID Application identity, used when `LOCAL_SIGNING_IDENTITY` is empty; with neither, the build is ad-hoc. |
+| `DEVELOPER_ID_IDENTITY` | the shell; the release workflow sets its own | Optional. A Developer ID Application certificate, by name or SHA-1, to choose between several; unset, the script finds the only one in the Keychain. |
 | `NOTARY_PROFILE` | the shell | The `notarytool` Keychain profile for a local notarization rehearsal; `skd-notary` by default. |
 | `DEVELOPER_ID_CERT_P12`, `DEVELOPER_ID_CERT_PASSWORD` | GitHub secrets | The Developer ID Application certificate, as base64 `.p12`, and its password, for `release.yml`. |
 | `NOTARY_API_KEY`, `NOTARY_API_KEY_ID`, `NOTARY_API_ISSUER_ID` | GitHub secrets | The team App Store Connect API key, for notarization in `release.yml` and `notary-check.yml`. |
