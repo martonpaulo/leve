@@ -1,4 +1,4 @@
-// swift-tools-version:6.4
+// swift-tools-version:6.2
 import PackageDescription
 
 let swiftSettings: [SwiftSetting] = [
@@ -9,7 +9,7 @@ let swiftSettings: [SwiftSetting] = [
 let package = Package(
     name: "Leve",
     platforms: [
-        .macOS(.v27)
+        .macOS(.v26)
     ],
     dependencies: [
         // The one runtime dependency: automatic updates, the same version as WindowHop (#7).

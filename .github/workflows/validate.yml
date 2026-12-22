@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 
-# The Xcode pin: Leve needs the macOS 27 SDK, which only the `xcode-27` image carries (a public
+# The Xcode pin: the newest SDK builds Leve, and only the `xcode-27` image carries it (a public
 # preview: https://github.com/actions/runner-images/issues/14404). The job checks the version it
 # got rather than a path, because the preview image's install path is not documented yet. Change
 # XCODE_VERSION here, in release.yml and in notary-check.yml together.
@@ -91,3 +91,37 @@ jobs:
           swift format --version
       - name: Check (build, lint, tests, invariants)
         run: make check
+      # A test build, signed ad hoc: a release signs its own. package-app.sh refuses an app that does
+      # not run on macOS 26 with either processor (#47).
+      - name: Package the app
+        run: scripts/package-app.sh --archive artifacts/Leve-test.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Leve-test
+          path: artifacts/Leve-test.zip
+          retention-days: 1
+
+  # The packaged app itself opens on the oldest macOS it supports, with each processor, and the tests
+  # pass there (#47). macOS 26 has no Xcode 27, so the tests build with its own newest Xcode.
+  mac-26:
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26, macos-26-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Leve-test
+          path: artifacts
+      - name: Open the packaged app
+        run: |
+          ditto -x -k artifacts/Leve-test.zip build
+          scripts/verify-minimum-macos.sh --app build/Leve.app --launch
+      - name: Test
+        run: make test

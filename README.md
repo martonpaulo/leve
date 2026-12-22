@@ -21,7 +21,8 @@ It reads today's events only, never changes your calendars, and has no window to
 
 ## Requirements
 
-macOS 27 or later on a Mac with Apple silicon.
+macOS 26 or later, on a Mac with Apple silicon or an Intel processor. The latest release, 0.3.2, still
+needs macOS 27 and Apple silicon.
 
 ## Install
 
@@ -41,7 +42,7 @@ If Leve is already installed from the disk image, let Homebrew manage that copy:
 brew install --cask --adopt martonpaulo/tap/leve
 ```
 
-Or build it from source, with Xcode 27 ([`CONTRIBUTING.md`](CONTRIBUTING.md)):
+Or build it from source, with Xcode 26 or later ([`CONTRIBUTING.md`](CONTRIBUTING.md)):
 
 ```bash
 git clone https://github.com/martonpaulo/leve.git && cd leve && make install

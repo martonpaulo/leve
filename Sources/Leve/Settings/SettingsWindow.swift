@@ -5,13 +5,14 @@ import SwiftUI
 /// Settings and the settings of Safari or Mail. It activates and becomes key when shown, so its
 /// controls draw as active; a SwiftUI `Settings` scene in a menu bar app opened inactive and dim.
 /// Each pane is as tall as its content, and the window keeps its position across launches.
-final class SettingsWindowController {
+final class SettingsWindowController: NSObject, NSWindowDelegate {
     private static let frameAutosaveName = "LeveSettings"
     private let model: AppModel
     private var window: NSWindow?
 
     init(model: AppModel) {
         self.model = model
+        super.init()
     }
 
     /// Shows the window on its saved pane, or on `pane` when one is asked for, such as Breaks from
@@ -41,7 +42,26 @@ final class SettingsWindowController {
             window.center()
         }
         window.setFrameAutosaveName(Self.frameAutosaveName)
+        window.delegate = self
+        keepOnScreen(window)
         return window
+    }
+
+    func windowDidResize(_ notification: Notification) {
+        if let window = notification.object as? NSWindow { keepOnScreen(window) }
+    }
+
+    /// A taller pane grows the window down from its top edge, past the bottom of a small display.
+    private func keepOnScreen(_ window: NSWindow) {
+        guard let visible = (window.screen ?? NSScreen.main)?.visibleFrame else { return }
+        let frame = Self.frame(window.frame, keptIn: visible)
+        if frame != window.frame { window.setFrameOrigin(frame.origin) }
+    }
+
+    /// `frame` moved up until its bottom edge is inside `visible`, never past the top edge.
+    static func frame(_ frame: CGRect, keptIn visible: CGRect) -> CGRect {
+        guard frame.minY < visible.minY else { return frame }
+        return frame.offsetBy(dx: 0, dy: min(visible.minY, visible.maxY - frame.height) - frame.minY)
     }
 }
 

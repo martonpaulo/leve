@@ -102,7 +102,9 @@ The owner stops missing meetings while working, and does not open Calendar to ch
 
 ## Constraints
 
-- macOS 27 or later, Apple Silicon, built with SwiftPM (tools 6.4, macOS 27 SDK).
+- macOS 26 or later, on Apple silicon and Intel, in one universal app ([#47](https://github.com/martonpaulo/leve/issues/47)).
+  Built with SwiftPM (tools 6.2) and the newest SDK; `scripts/verify-minimum-macos.sh` refuses a
+  packaged app that needs more.
 - Calendar access through EventKit (read-only) and notifications through UserNotifications.
 - Distributed directly, like WindowHop: a Developer ID signed and notarized disk image on GitHub
   Releases, the Homebrew cask `martonpaulo/tap/leve`, and Sparkle updates ([#7](https://github.com/martonpaulo/leve/issues/7)). The release policy

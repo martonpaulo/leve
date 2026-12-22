@@ -15,6 +15,13 @@ IFS=. read -r v_major v_minor v_patch <<<"$version"
 derived=$((10#$v_major * 10000 + 10#$v_minor * 100 + 10#$v_patch))
 [[ $build == "$derived" ]] || fail "CFBundleVersion ($build) is not $derived for version $version"
 
+# 0.3.2, the latest release, needs macOS 27 and Apple silicon, and the page offers its download, so the
+# page changes with the next release and not before it (#47).
+if [[ $version != 0.3.2 ]]; then
+  stale=$(grep -rlE 'macOS 27 (or later|and Apple silicon)|Apple silicon Macs' README.md site-source || true)
+  [[ -z $stale ]] || fail "these still ask for macOS 27 or Apple silicon; $version runs on macOS 26 or later, on Apple silicon or Intel: ${stale//$'\n'/ }"
+fi
+
 agents_bytes=$(wc -c <AGENTS.md | tr -d ' ')
 (( agents_bytes <= 24000 )) || fail "AGENTS.md is $agents_bytes bytes; Antigravity CLI loads at most 24000"
 [[ -L CLAUDE.md && $(readlink CLAUDE.md) == AGENTS.md ]] || fail "CLAUDE.md must be a symlink to AGENTS.md"

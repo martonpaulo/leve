@@ -5,6 +5,15 @@ and Leve uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Leve now runs on macOS 26 and later, on Macs with Apple silicon and on Intel Macs. It needed
+  macOS 27 and Apple silicon before.
+
+### Fixed
+
+- On a small display, Settings moves up so that its lower part stays on the screen.
+
 ## [0.3.2] - 2026-12-05
 
 The first published release of Leve. The 0.2.0, 0.3.0 and 0.3.1 releases stopped before they were
