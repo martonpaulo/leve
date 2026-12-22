@@ -29,3 +29,7 @@ DerivedData/
 # Agent-local settings, disposable experiments and handoff notes
 .claude/settings.local.json
 .scratch/
+lan/
+cloud/
+.cache/
+/notes
