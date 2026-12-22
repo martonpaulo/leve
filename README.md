@@ -21,8 +21,7 @@ It reads today's events only, never changes your calendars, and has no window to
 
 ## Requirements
 
-macOS 26 or later, on a Mac with Apple silicon or an Intel processor. The latest release, 0.3.2, still
-needs macOS 27 and Apple silicon.
+macOS 26 or later, on a Mac with Apple silicon or an Intel processor.
 
 ## Install
 

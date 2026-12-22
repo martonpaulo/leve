@@ -5,6 +5,8 @@ and Leve uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-22
+
 ### Changed
 
 - Leve now runs on macOS 26 and later, on Macs with Apple silicon and on Intel Macs. It needed
