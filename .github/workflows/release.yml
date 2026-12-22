@@ -20,9 +20,11 @@ env:
 jobs:
   release:
     runs-on: xcode-27
-    # Publishing the release and its appcast commit needs write access, for this job alone.
+    # Publishing the release and its appcast commit needs write access, for this job alone, and
+    # `actions` starts the site's deploy.
     permissions:
       contents: write
+      actions: write
     # Optional: a fine-grained token with Contents read and write on martonpaulo/homebrew-tap.
     # A secret cannot appear in a step's `if:`, so it is exposed here and tested as env.
     env:
@@ -305,6 +307,13 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git commit -am "chore: Leve $VERSION"
           git push origin HEAD
+
+      # The appcast commit is pushed with GITHUB_TOKEN, which starts no workflow, and the release
+      # commit's own deploy waited for the disk image. The download links resolve from here on.
+      - name: Publish the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main -R "$GITHUB_REPOSITORY"
 
       - name: Remove the notary API key
         if: always()

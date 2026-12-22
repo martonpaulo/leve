@@ -55,6 +55,15 @@ jobs:
           # Manual dispatch is the explicit recovery path: always publish.
           [ "$EVENT" = workflow_dispatch ] && publish true "manual dispatch"
 
+          # A version bump is pushed before release.yml builds the disk image, and the page links
+          # Leve-<version>.dmg. Wait for that file: release.yml dispatches this workflow once the
+          # release is published, as WindowHop's does. Skipping keeps the run green.
+          VERSION=$(git show "$HEAD_SHA:Support/Info.plist" \
+            | sed -n '/CFBundleShortVersionString/{n;s/.*<string>\(.*\)<\/string>.*/\1/p;}')
+          DMG="https://github.com/$REPO/releases/download/v$VERSION/Leve-$VERSION.dmg"
+          curl -sfIL -o /dev/null "$DMG" \
+            || publish false "Leve-$VERSION.dmg is not published yet; release.yml deploys after the release"
+
           # Newest first. Superseded deployments later turn `inactive`, so look for any `success`
           # status rather than the latest one; failed and cancelled deployments never reach it.
           deployments=$(gh api "repos/$REPO/deployments?environment=github-pages&per_page=30" \
