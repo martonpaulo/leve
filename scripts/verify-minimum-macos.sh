@@ -45,7 +45,7 @@ while [[ $# -gt 0 ]]; do
     --seconds) need_value "$@"; seconds=$2; shift 2 ;;
     --launch) launch=1; shift ;;
     --help) usage; exit 0 ;;
-    *) fail_usage "not an option: $1" ;;
+    *) fail_usage "unknown option $1" ;;
   esac
 done
 [[ -n $app ]] || fail_usage '--app is required'
