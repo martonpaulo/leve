@@ -31,6 +31,11 @@ while IFS= read -r line; do
   [[ $module == Foundation ]] || fail "Sources/LeveKit imports $module; it may import only Foundation"
 done < <(grep -rhoE '^import [A-Za-z]+' Sources/LeveKit | sort -u)
 
+# A cloud session tests LeveKit with the compiler of the Linux job (#46).
+swift_image=$(sed -n 's/^IMAGE="\(.*\)"$/\1/p' scripts/cloud-swift.sh)
+grep -qxF "    container: $swift_image" .github/workflows/validate.yml \
+  || fail "scripts/cloud-swift.sh and the kit-linux job of validate.yml name different Swift images"
+
 plutil -lint -s Support/Info.plist Support/Leve.entitlements || fail "a property list in Support/ is invalid"
 
 # release-notes.sh --check requires a released version whose heading equals the app version, so

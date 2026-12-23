@@ -6,23 +6,30 @@ let swiftSettings: [SwiftSetting] = [
     .treatAllWarnings(as: .error),
 ]
 
-let package = Package(
-    name: "Leve",
-    platforms: [
-        .macOS(.v26)
-    ],
-    dependencies: [
+var dependencies: [Package.Dependency] = []
+// Pure logic and its tests, for macOS and Linux (#46). The Kit imports only Foundation, which
+// scripts/validate.sh checks. It keeps the nonisolated default, so its callers decide isolation.
+var targets: [Target] = [
+    .target(
+        name: "LeveKit",
+        path: "Sources/LeveKit",
+        swiftSettings: swiftSettings
+    ),
+    .testTarget(
+        name: "LeveKitTests",
+        dependencies: ["LeveKit"],
+        path: "Tests/LeveKitTests",
+        swiftSettings: swiftSettings
+    ),
+]
+
+// The app, its tests and Sparkle need macOS, so Linux sees a package without them. There SwiftPM would
+// delete the pins it does not use from Package.resolved; `make kit-test` keeps the file.
+#if os(macOS)
+    dependencies.append(
         // The one runtime dependency: automatic updates, the same version as WindowHop (#7).
-        .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.10.0")
-    ],
-    targets: [
-        // Pure logic: it imports only Foundation (AGENTS.md, "Architecture"). It keeps the
-        // nonisolated default, so its callers decide isolation.
-        .target(
-            name: "LeveKit",
-            path: "Sources/LeveKit",
-            swiftSettings: swiftSettings
-        ),
+        .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.10.0"))
+    targets += [
         .executableTarget(
             name: "Leve",
             dependencies: [
@@ -36,12 +43,6 @@ let package = Package(
                 .unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])
             ]
         ),
-        .testTarget(
-            name: "LeveKitTests",
-            dependencies: ["LeveKit"],
-            path: "Tests/LeveKitTests",
-            swiftSettings: swiftSettings
-        ),
         // The settings owners in the app target, through `@testable import Leve`.
         .testTarget(
             name: "LeveTests",
@@ -50,4 +51,13 @@ let package = Package(
             swiftSettings: swiftSettings
         ),
     ]
+#endif
+
+let package = Package(
+    name: "Leve",
+    platforms: [
+        .macOS(.v26)
+    ],
+    dependencies: dependencies,
+    targets: targets
 )

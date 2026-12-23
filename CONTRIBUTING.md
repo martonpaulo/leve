@@ -17,9 +17,10 @@ Leve opens in the menu bar and asks for calendar and notification access once.
 | `make check` | Runs build, lint, tests and the repository checks; the gate before every commit. |
 | `make build` | Builds the package and fails on any warning. |
 | `make test` | Runs the Swift Testing suites. |
+| `make kit-test` | Builds the logic target `LeveKit` and runs its tests, without the app. It works on Linux too, with Swift 6.2 or later; there, use it and not a plain `swift build`, which deletes `Package.resolved`. |
 | `make lint` | Runs SwiftLint and swift-format lint without changing files. |
 | `make format` | Rewrites the sources with swift-format. |
-| `make validate` | Checks the version, build number, agent rules, the logic target's imports and the changelog. |
+| `make validate` | Checks the version, build number, agent rules, the logic target's imports, the layers in `scripts/swift_layers.json` and the changelog. |
 | `make app` | Builds and signs `build/Leve.app` and its update archive; `FORCE=1` replaces them. |
 | `make dmg` | Builds the branded disk image `artifacts/Leve-<version>.dmg` from `build/Leve.app`, for a local rehearsal (Node 24 or older). |
 | `make keys` | Checks once per Mac that the Sparkle key in the login Keychain matches `SUPublicEDKey`. |

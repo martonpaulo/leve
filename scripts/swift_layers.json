@@ -1,0 +1,12 @@
+{
+  "layers": [
+    {"name": "logic", "targets": ["LeveKit"], "may_depend_on": [],
+     "forbidden_imports": ["AppKit", "UIKit", "SwiftUI", "AVFAudio", "Carbon", "CoreAudio", "CoreGraphics",
+                           "CoreServices", "EventKit", "Intents", "OSLog", "Observation", "ServiceManagement",
+                           "Sparkle", "UserNotifications", "os"]},
+    {"name": "app", "targets": ["Leve"], "may_depend_on": ["logic"]}
+  ],
+  "adapters": [],
+  "helpers": {},
+  "allowed": []
+}

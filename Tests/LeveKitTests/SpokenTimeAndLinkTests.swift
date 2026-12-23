@@ -40,6 +40,42 @@ import Testing
     @Test func noLinkWhenThereIsNone() {
         #expect(MeetingLink.resolve(url: nil, location: "Room 4", notes: "Bring coffee") == nil)
     }
+
+    /// macOS finds links with NSDataDetector and Linux with a pattern, so one table holds both (#46).
+    @Test(arguments: [
+        ("Join: https://zoom.us/j/1?pwd=a.b.", "https://zoom.us/j/1?pwd=a.b"),
+        ("Join https://zoom.us/j/1, then wait", "https://zoom.us/j/1"),
+        ("(https://zoom.us/j/1)", "https://zoom.us/j/1"),
+        ("[Join](https://zoom.us/j/1)", "https://zoom.us/j/1"),
+        ("<a href=\"https://zoom.us/j/1\">Join</a>", "https://zoom.us/j/1"),
+        ("Join 'https://zoom.us/j/1'!", "https://zoom.us/j/1"),
+        ("https://example.com/wiki/A_(b)", "https://example.com/wiki/A_(b)"),
+        ("https://example.com:8080/é", "https://example.com:8080/%C3%A9"),
+        ("HTTPS://Zoom.us/J/1", "HTTPS://Zoom.us/J/1"),
+        ("zoommtg://zoom.us/join?confno=1", "zoommtg://zoom.us/join?confno=1"),
+        ("msteams://teams.microsoft.com/l/x", "msteams://teams.microsoft.com/l/x"),
+    ])
+    func theLinkEndsWhereTheAddressEnds(notes: String, address: String) {
+        #expect(MeetingLink.resolve(url: nil, location: nil, notes: notes)?.url.absoluteString == address)
+    }
+
+    @Test(arguments: [
+        ("Join meet.google.com/abc-defg-hij.", MeetingProvider.googleMeet, "meet.google.com", "/abc-defg-hij"),
+        ("us02web.zoom.us/j/1", .zoom, "us02web.zoom.us", "/j/1"),
+        ("acme.webex.com/meet/jo", .webex, "acme.webex.com", "/meet/jo"),
+        ("www.example.com/a", .other, "www.example.com", "/a"),
+    ])
+    func anAddressWithoutASchemeIsALink(notes: String, provider: MeetingProvider, host: String, path: String) {
+        let link = MeetingLink.resolve(url: nil, location: nil, notes: notes)
+        #expect(link?.provider == provider)
+        #expect(link?.url.host() == host)
+        #expect(link?.url.path() == path)
+    }
+
+    @Test(arguments: ["me@zoom.us", "me@mail.zoom.us", "ftp://zoom.us/a", "https://", "notes.txt", "192.0.2.1"])
+    func textThatIsNoWebLink(notes: String) {
+        #expect(MeetingLink.resolve(url: nil, location: nil, notes: notes) == nil)
+    }
 }
 
 @Suite struct SpokenAlertTests {

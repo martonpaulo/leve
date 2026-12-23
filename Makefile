@@ -3,7 +3,7 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help build test lint format validate check app dmg icon keys appcast strings install uninstall run clean
+.PHONY: help build test kit-test lint format validate check app dmg icon keys appcast strings install uninstall run clean
 
 # Any compiler warning fails `build` and `test`: Package.swift turns warnings into errors, and
 # scripts/fail-on-warnings.sh fails on any `warning:` line that still points into a project file.
@@ -33,6 +33,9 @@ build: ## Build (CONFIGURATION=debug|release); fails on any warning in a project
 test: ## Swift Testing suites; fail on any warning
 	@scripts/fail-on-warnings.sh -- swift test
 
+kit-test: ## Build LeveKit and run its tests only, on macOS or Linux; fail on any warning
+	@scripts/kit-test.sh
+
 lint: ## SwiftLint, then swift-format lint; read-only, fails on any finding
 	@swiftlint lint --strict --quiet
 	@swift format lint --strict --recursive $(SWIFT_SOURCES)
@@ -40,8 +43,9 @@ lint: ## SwiftLint, then swift-format lint; read-only, fails on any finding
 format: ## Rewrite the sources with swift-format (the only target that edits sources)
 	@swift format format --in-place --recursive $(SWIFT_SOURCES)
 
-validate: ## Repository invariants (scripts/validate.sh) and the fleet's text, link, DRY, sleep, shortcut and text-width checks; no compiler, seconds
+validate: ## Repository invariants (scripts/validate.sh) and the fleet's layer, text, link, DRY, sleep, shortcut and text-width checks; no compiler, seconds
 	@scripts/validate.sh
+	@python3 scripts/swift_layers.py
 	@python3 scripts/text_check.py .
 	@python3 scripts/issue_links.py .
 	@python3 scripts/dry_check.py >/dev/null

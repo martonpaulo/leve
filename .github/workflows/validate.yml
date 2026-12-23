@@ -60,6 +60,23 @@ jobs:
             echo "swift=false" >> "$GITHUB_OUTPUT"
           fi
 
+  # LeveKit and its tests on Linux, without the app, and the layers that keep it buildable there (#46).
+  kit-linux:
+    needs: scope
+    if: needs.scope.outputs.swift == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The official Swift image, by digest; scripts/cloud-swift.sh installs the same one in a cloud session.
+    container: swift:6.4.4-noble@sha256:e07ac763adda3fdc4ab1ae864b81310cfb4774d08528a8f34b1a26b6072e107f
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Python, which the image lacks
+        run: apt-get update && apt-get install -y python3
+      - name: Layer check
+        run: python3 scripts/swift_layers.py
+      - name: Build and test LeveKit
+        run: scripts/kit-test.sh
+
   check:
     needs: scope
     if: needs.scope.outputs.swift == 'true'
