@@ -3,7 +3,7 @@
 // the private D-Bus session of `scripts/gnome-test.sh --session`; it never reaches the session in use.
 //
 //   gjs -m probe.js state | open-menu | close-menu | dismiss-alert | take-break | press-pause | windows |
-//       close-windows | leftovers
+//       close-windows | leftovers | collect
 //   gjs -m probe.js shot FILE
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -72,6 +72,8 @@ const SNIPPETS = {
         global.get_window_actors().forEach(a => a.meta_window.delete(global.get_current_time()));
         return true;
     })()`,
+    // A full collection, as the Shell runs by itself: an object that ends badly there ends the Shell.
+    collect: `(() => { imports.system.gc(); return true; })()`,
     leftovers: `(() => {
         const classes = ['leve-panel', 'leve-overlay', 'leve-calendar-dot', 'leve-breath', 'leve-menu-note'];
         return {

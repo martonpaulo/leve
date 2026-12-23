@@ -66,6 +66,7 @@ export class CalendarReader {
         this._clients = new Map();
         this._views = [];
         this._registryIds = [];
+        this._shutdownId = 0;
         this._reloadId = 0;
         this._cancellable = null;
         this._range = null;
@@ -75,6 +76,8 @@ export class CalendarReader {
     async start(now, zone) {
         this._cancellable = new Gio.Cancellable();
         this._zone = zone;
+        // The Shell does not turn extensions off when the session ends, and stop() must still run.
+        this._shutdownId = global.connect('shutdown', () => this.stop());
         try {
             this._registry = await EDataServer.SourceRegistry.new(this._cancellable);
         } catch (error) {
@@ -91,6 +94,9 @@ export class CalendarReader {
     }
 
     stop() {
+        if (this._shutdownId)
+            global.disconnect(this._shutdownId);
+        this._shutdownId = 0;
         this._cancellable?.cancel();
         this._cancellable = null;
         if (this._reloadId)
@@ -101,6 +107,9 @@ export class CalendarReader {
         this._registryIds = [];
         this._stopViews();
         this._clients.clear();
+        // Ended here, never by the collector: the registry's dispose runs a main loop, and a main loop
+        // inside a collection ends the Shell.
+        this._registry?.run_dispose();
         this._registry = null;
     }
 

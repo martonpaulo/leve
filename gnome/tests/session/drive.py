@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import os
 import pathlib
+import signal
 import subprocess
 import sys
 import time
@@ -191,6 +192,14 @@ def main() -> int:
         leve_children = [c for c in children if c and any(n in c for n in ("espeak", "spd-say", "gjs"))]
         check("turning it off leaves no Leve process", not leve_children, children)
         shot("7-turned-off.png")
+        # A locked screen turns the extension off too, so the Shell must outlive the collection that follows.
+        for _ in range(3):
+            probe("collect")
+        check("the Shell goes on after it collects what Leve left", shell.poll() is None, shell.poll())
+        # On again, so that the Shell also ends with Leve running, as when the person logs out.
+        run("gnome-extensions", "enable", UUID)
+        wait_for(lambda: probe("state")["state"] == ACTIVE, 10, "the extension starts again")
+        wait_for(lambda: any("min" in t for t in probe("state")["panel"] or []), 30, "the events are read again")
     except (TimeoutError, RuntimeError, KeyError) as error:
         check("the session test ran to its end", False, str(error))
     finally:
@@ -204,6 +213,7 @@ def main() -> int:
             shell.kill()
             shell.wait(timeout=10)
         log.close()
+    check("the Shell ends without a crash", shell.returncode in (0, -signal.SIGTERM), shell.returncode)
 
     text = (ROOT / "shell.log").read_text(encoding="utf-8", errors="replace")
     errors = [line for line in text.splitlines() if "JS ERROR" in line or (UUID in line and "rror" in line)
