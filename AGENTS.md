@@ -36,7 +36,7 @@
   - Team ID: `TBN79KU9ML`.
   - Bundle identifier: `com.martonpaulo.leve`; the embedded Sparkle code is verified to be signed by the same team.
   - Build and package command: `make dmg` (`scripts/package-app.sh`, then `scripts/make-dmg.sh`); `scripts/verify-release-identity.sh` and `scripts/verify-dmg-branding.sh` check the result. Every build is signed with the Keychain's Developer ID Application certificate, which `package-app.sh` finds; only a CI test build may be ad hoc. `make install` checks that signature (`package-app.sh --check-signature`) before it replaces the app in `/Applications`.
-  - Entitlements and hardened runtime: `Support/Leve.entitlements` (calendar access) on the app, never on the nested Sparkle code; hardened runtime on for every Developer ID signature.
+  - Entitlements and hardened runtime: `Support/Leve.entitlements` (App Sandbox and calendar access) on the app, never on the nested Sparkle code; `scripts/entitlements_check.py` records why each is there and refuses any other ([#54](https://github.com/martonpaulo/leve/issues/54)); hardened runtime on for every Developer ID signature.
   - Keychain profile: `skd-notary`, for local rehearsals only; CI notarizes with the team API key from the `NOTARY_API_KEY*` secrets.
   - Release workflow: `.github/workflows/release.yml`, run by a `vX.Y.Z` tag on the current `main` commit, pushed or dispatched by hand on that tag. It is the only thing that publishes; the local scripts rehearse and diagnose.
   - Update feed: Sparkle, from `appcast.xml` on `raw.githubusercontent.com` (`main`), written by `release.yml` only after the update ZIP is downloadable; each entry's notes are its GitHub release page. Leve shares WindowHop's EdDSA key pair (`SUPublicEDKey`).

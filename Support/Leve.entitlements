@@ -2,7 +2,11 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- The hardened runtime blocks calendar access without this resource-access entitlement. -->
+	<!-- The Mac App Store requires the App Sandbox (#54). scripts/validate.sh refuses any entitlement
+	     here that it does not list with a reason, and every temporary exception. -->
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<!-- The sandbox and the hardened runtime both block calendar access without this entitlement. -->
 	<key>com.apple.security.personal-information.calendars</key>
 	<true/>
 </dict>

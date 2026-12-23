@@ -141,6 +141,10 @@ The owner stops missing meetings while working, and does not open Calendar to ch
   Built with SwiftPM (tools 6.2) and the newest SDK; `scripts/verify-minimum-macos.sh` refuses a
   packaged app that needs more.
 - Calendar access through EventKit (read-only) and notifications through UserNotifications.
+- The Mac app runs in the App Sandbox, which the Mac App Store requires, with calendar access as its
+  only other entitlement and no temporary exception ([#54](https://github.com/martonpaulo/leve/issues/54)). A sandboxed app cannot install an update
+  through Sparkle without a temporary exception, so no direct download is released from this code
+  before [#55](https://github.com/martonpaulo/leve/issues/55) removes Sparkle.
 - On GNOME: GNOME Shell 51, calendars through Evolution Data Server (read-only), notifications
   through GNOME's message tray, settings in the extension's GSettings. No binary in the extension.
 - Distributed directly, like WindowHop: a Developer ID signed and notarized disk image on GitHub

@@ -41,6 +41,12 @@
 	<string>NSApplication</string>
 	<key>SUEnableAutomaticChecks</key>
 	<true/>
+	<!-- In the App Sandbox (#54), Sparkle's own services download and install, so Leve needs no
+	     network entitlement. Both leave with Sparkle (#55). -->
+	<key>SUEnableDownloaderService</key>
+	<true/>
+	<key>SUEnableInstallerLauncherService</key>
+	<true/>
 	<key>SUFeedURL</key>
 	<string>https://raw.githubusercontent.com/martonpaulo/leve/main/appcast.xml</string>
 	<key>SUPublicEDKey</key>

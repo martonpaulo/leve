@@ -36,7 +36,9 @@ swift_image=$(sed -n 's/^IMAGE="\(.*\)"$/\1/p' scripts/cloud-swift.sh)
 grep -qxF "    container: $swift_image" .github/workflows/validate.yml \
   || fail "scripts/cloud-swift.sh and the kit-linux job of validate.yml name different Swift images"
 
-plutil -lint -s Support/Info.plist Support/Leve.entitlements || fail "a property list in Support/ is invalid"
+plutil -lint -s Support/Info.plist Support/Leve.entitlements Support/Leve.provisioned.entitlements \
+  || fail "a property list in Support/ is invalid"
+python3 scripts/entitlements_check.py || fail "the entitlements differ from the recorded ones"
 
 # release-notes.sh --check requires a released version whose heading equals the app version, so
 # until the first release only the one `## [Unreleased]` heading is checked (#7).
