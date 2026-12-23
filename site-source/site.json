@@ -8,72 +8,167 @@
     "brew": "brew install --cask martonpaulo/tap/leve",
     "category": "UtilitiesApplication",
     "operatingSystem": "macOS 26 or later",
-    "license": { "name": "MIT", "url": "https://github.com/martonpaulo/leve/blob/main/LICENSE" },
-    "author": { "name": "Marton Paulo", "url": "https://martonpaulo.com", "id": "https://martonpaulo.com/#person" },
+    "license": {
+      "name": "MIT",
+      "url": "https://github.com/martonpaulo/leve/blob/main/LICENSE"
+    },
+    "author": {
+      "name": "Marton Paulo",
+      "url": "https://martonpaulo.com",
+      "id": "https://martonpaulo.com/#person"
+    },
     "socialCard": {
       "path": "/social-card.jpg",
-      "alt": "The words For Mac, open source, Leve, The time left before your next event, beside a drawing of the menu bar saying in 12 min and its menu, Free until 2:00 PM, with three events."
-    }
+      "alt": "Leve's icon and name, the words Deep focus never costs you a meeting, and Free for Mac and GNOME, beside a countdown ring that says Meeting in 0:42, with a leaf at the end of the time left."
+    },
+    "brewUrl": "https://github.com/martonpaulo/homebrew-tap"
   },
   "theme": {
     "mode": "light",
-    "background": { "light": "#f6fcfc" },
-    "accent": {
-      "light": { "accent": "#0b6f7a", "accent-hover": "#074b53", "button-primary-bg": "#0b6f7a", "button-primary-bg-hover": "#074b53" }
+    "look": {
+      "palette": {
+        "light": {
+          "page": "#e6f6f3",
+          "band": "#fbfefd",
+          "surface": "#d3eeea",
+          "text": "#0d3539",
+          "muted": "#0d3539",
+          "accent": "#0b6f7a",
+          "button": "#0b6f7a",
+          "buttonText": "#ffffff",
+          "focus": "#0b6f7a",
+          "hero": {
+            "page": "#cdece8",
+            "surface": "#d3eeea",
+            "text": "#0d3539",
+            "muted": "#0d3539",
+            "accent": "#0b6f7a",
+            "button": "#0b6f7a",
+            "buttonText": "#ffffff",
+            "focus": "#0b6f7a"
+          }
+        }
+      },
+      "font": {
+        "text": {
+          "family": "Hanken Grotesk",
+          "file": "/assets/fonts/hanken-grotesk.woff2",
+          "weight": "100 900",
+          "license": "/assets/fonts/HankenGrotesk-OFL.txt"
+        },
+        "titleWeight": "300"
+      },
+      "radius": "28px"
     }
   },
   "icons": [
-    { "rel": "icon", "href": "/favicon.ico", "sizes": "16x16 32x32 48x48" },
-    { "rel": "icon", "type": "image/png", "href": "/favicon-192.png", "sizes": "192x192" },
-    { "rel": "apple-touch-icon", "href": "/apple-touch-icon.png" }
+    {
+      "rel": "icon",
+      "href": "/favicon.ico",
+      "sizes": "16x16 32x32 48x48"
+    },
+    {
+      "rel": "icon",
+      "type": "image/png",
+      "href": "/favicon-192.png",
+      "sizes": "192x192"
+    },
+    {
+      "rel": "apple-touch-icon",
+      "href": "/apple-touch-icon.png"
+    }
   ],
-  "styles": ["/styles/calm.css"],
+  "styles": [
+    "/styles/site.css"
+  ],
   "nav": [
-    { "label": "Features", "href": "#features" },
-    { "label": "Privacy", "href": "#privacy" },
-    { "label": "Get Leve", "href": "#get" }
+    {
+      "label": "Privacy",
+      "href": "/privacy/"
+    }
   ],
   "footer": {
-    "html": "Developed by Marton Paulo · MIT licensed · © <span data-site-year>2026</span> Leve contributors.",
+    "html": "Developed by Marton Paulo. MIT licensed.",
     "links": [
-      { "label": "Report a bug", "href": "https://github.com/martonpaulo/leve/issues/new?template=bug_report.yml&title=Leve%3A%20" },
-      { "label": "GitHub", "href": "https://github.com/martonpaulo/leve" },
-      { "label": "martonpaulo.com", "href": "https://martonpaulo.com" }
+      {
+        "label": "Privacy",
+        "href": "/privacy/"
+      },
+      {
+        "label": "Report a bug",
+        "href": "https://github.com/martonpaulo/leve/issues/new?template=bug_report.yml&title=Leve%3A%20"
+      },
+      {
+        "label": "Source on GitHub",
+        "href": "https://github.com/martonpaulo/leve"
+      }
     ]
   },
   "pages": [
     {
       "path": "index.html",
-      "title": "Leve | Today’s time and events in the Mac menu bar",
+      "title": "Leve | Time until your next event, in the Mac menu bar",
       "description": "Leve keeps today’s time and today’s events at the edge of your attention, in the macOS menu bar, so deep focus never costs you a meeting. Free and open source.",
       "sections": [
-        { "type": "fragment", "name": "hero" },
-        { "type": "features", "id": "features", "eyebrow": "What it does", "title": "Time stays in view, quietly.", "lead": "When you hyperfocus, time disappears. Leve keeps it in view without asking for attention. It has no window to manage.", "cards": [
-          { "title": "One short line in the menu bar", "text": "It says “Free until 2:00 PM”, “in 12 min” or “20 min left”, never the event’s name, so it is safe on a shared screen.", "glyph": "glyph-menubar", "visual": "visual-menubar", "wide": true },
-          { "title": "A notification first", "text": "A notification arrives a few minutes before each event.", "glyph": "glyph-bell" },
-          { "title": "A calm full screen", "text": "Just before an event, a calm alert covers every display, with a Join button, until you join or close it.", "glyph": "glyph-display" },
-          { "title": "It says the time", "text": "Leve says the time on the half hour during the day, says the next event two minutes before it starts, and stays quiet during events.", "glyph": "glyph-voice", "visual": "visual-voice", "wide": true },
-          { "title": "Breaks, when you want them", "text": "Leve can ask for a break after a stretch of work. Take It Later leaves “Break due” beside the icon until you take it. A break never pauses your music on its own.", "glyph": "glyph-break", "visual": "visual-break", "wide": true },
-          { "title": "Each calendar its own level", "text": "All alerts, No full screen, No alerts, or Hidden, for each calendar. Pause everything for 30 minutes, an hour, or until tomorrow.", "glyph": "glyph-calendar" }
-        ] },
-        { "type": "prose", "id": "privacy", "eyebrow": "Privacy", "title": "Your calendars stay on your Mac.", "paragraphs": [
-          { "text": "Leve reads today’s events from the calendars on this Mac and keeps its settings on this Mac. It never changes your calendars." },
-          { "text": "The only thing it sends over the network is the update check: it reads Leve’s update feed on GitHub, once a day or when you choose Check for Updates… in the menu. Nothing about you, your Mac or your calendars leaves it. You can turn automatic checks off in Settings." },
-          { "text": "Today only, by design: no tasks, no notes, no event editing, nothing about tomorrow until midnight." }
-        ] },
-        { "type": "fragment", "name": "get" },
-        { "type": "prose", "class": "open-source", "eyebrow": "Open source", "title": "Built in public.", "paragraphs": [
-          { "html": "Leve is <a target=\"_blank\" href=\"https://github.com/martonpaulo/leve/blob/main/LICENSE\" rel=\"noopener\">MIT</a> licensed software developed by Marton Paulo." },
-          { "text": "No telemetry. No account. Update checks are Leve’s only network activity." }
-        ] }
+        {
+          "type": "hero",
+          "title": "Deep focus never costs you a meeting",
+          "note": "Free, for macOS 26 or later",
+          "stats": false,
+          "demo": "demo",
+          "demoLabel": "What Leve shows in the hour before an event"
+        },
+        {
+          "type": "fragment",
+          "name": "line"
+        },
+        {
+          "type": "fragment",
+          "name": "voice"
+        },
+        {
+          "type": "fragment",
+          "name": "calendars"
+        },
+        {
+          "type": "install",
+          "id": "install",
+          "title": "Install it",
+          "text": "You need a Mac with macOS 26 or later.",
+          "note": "[Install on GNOME](https://github.com/martonpaulo/leve#on-gnome)",
+          "steps": [
+            "**Open Leve** Drag it to Applications first. The leaf appears in the menu bar.",
+            "**Let it read your calendars** macOS asks you once.",
+            "**Read the line beside the leaf** It says how long you are free."
+          ]
+        },
+        {
+          "type": "questions",
+          "id": "know",
+          "title": "Good to know",
+          "items": [
+            {
+              "question": "Is it free?",
+              "answer": "Yes. There is no paid version, and anyone can read the code."
+            },
+            {
+              "question": "Is it private?",
+              "answer": "Yes. Your events stay on your Mac. There is no account and no tracking. Read the [privacy policy](/privacy/)."
+            },
+            {
+              "question": "Does it change my calendars?",
+              "answer": "No. It only reads them."
+            },
+            {
+              "question": "Does it show tomorrow?",
+              "answer": "No. Tomorrow appears after midnight."
+            }
+          ]
+        }
       ]
-    },
-    {
-      "path": "404.html",
-      "title": "Page not found | Leve",
-      "description": "The page you asked for does not exist on the Leve website.",
-      "noindex": true,
-      "sections": [{ "type": "fragment", "name": "not-found" }]
     }
+  ],
+  "homeScripts": [
+    "/scripts/demo.js"
   ]
 }

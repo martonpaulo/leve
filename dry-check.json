@@ -49,7 +49,7 @@
     "number": 1
    },
    "scripts/validate-site.sh": {
-    "repeated": 4,
+    "repeated": 1,
     "url": 1
    },
    "scripts/verify-dmg-branding.sh": {

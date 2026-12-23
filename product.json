@@ -1,0 +1,25 @@
+{
+  "id": "leve",
+  "form": "public-site",
+  "paths": [
+    "/",
+    "/privacy/",
+    "/404.html",
+    "/robots.txt",
+    "/sitemap.xml"
+  ],
+  "report_bug": "https://github.com/martonpaulo/leve/issues/new?template=bug_report.yml",
+  "privacy": {
+    "summary": "Leve has no account and no tracking. It reads your calendars only to tell you about the events of the day.",
+    "collected": [],
+    "kept": "Your events and your settings stay on your computer. Leve only reads your calendars and never changes them. To offer Pause Music and Videos, it checks on your computer if an app plays sound. If you press that button, it asks your music players and browser tabs to pause, and nothing about them leaves your computer.",
+    "services": [
+      "GitHub serves this site, the download and the update check. GitHub receives each request, with your IP address, as its privacy statement describes. You can turn off automatic update checks in Settings.",
+      "The GNOME extension makes no network request."
+    ],
+    "retention": "Leve keeps no data about you, so it deletes none. Your settings stay until you remove the app and its settings.",
+    "rights": "Leve holds no data about you, so there is nothing to see, correct or delete here.",
+    "contact": "info+leve@martonpaulo.com",
+    "changed": "2026-12-23"
+  }
+}

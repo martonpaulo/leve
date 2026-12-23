@@ -3,7 +3,7 @@
 Research for [#34](https://github.com/martonpaulo/leve/issues/34), read on 2026-11-29 from each
 site's own stylesheet (the values below are copied from the CSS the page served that day). The
 goal: a page that feels light and quiet, like the app, adapted through the shared site library
-(`site-source/site.json` and Leve's own layer, `site/styles/calm.css`).
+(`site-source/site.json` and Leve's own layer, `site/styles/calm.css`, replaced on 2026-12-23 by `site/styles/site.css`, [#60](https://github.com/martonpaulo/leve/issues/60)).
 
 ## References
 

@@ -4,34 +4,37 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Leve | Today’s time and events in the Mac menu bar</title>
+  <title>Leve | Time until your next event, in the Mac menu bar</title>
   <meta name="description" content="Leve keeps today’s time and today’s events at the edge of your attention, in the macOS menu bar, so deep focus never costs you a meeting. Free and open source.">
   <link rel="canonical" href="https://leve.martonpaulo.com/">
-  <meta name="theme-color" content="#f6fcfc">
+  <meta name="theme-color" content="#cdece8">
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" type="image/png" href="/favicon-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Leve">
-  <meta property="og:title" content="Leve | Today’s time and events in the Mac menu bar">
+  <meta property="og:title" content="Leve | Time until your next event, in the Mac menu bar">
   <meta property="og:description" content="Leve keeps today’s time and today’s events at the edge of your attention, in the macOS menu bar, so deep focus never costs you a meeting. Free and open source.">
   <meta property="og:url" content="https://leve.martonpaulo.com/">
   <meta property="og:image" content="https://leve.martonpaulo.com/social-card.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The words For Mac, open source, Leve, The time left before your next event, beside a drawing of the menu bar saying in 12 min and its menu, Free until 2:00 PM, with three events.">
+  <meta property="og:image:alt" content="Leve's icon and name, the words Deep focus never costs you a meeting, and Free for Mac and GNOME, beside a countdown ring that says Meeting in 0:42, with a leaf at the end of the time left.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Leve | Today’s time and events in the Mac menu bar">
+  <meta name="twitter:title" content="Leve | Time until your next event, in the Mac menu bar">
   <meta name="twitter:description" content="Leve keeps today’s time and today’s events at the edge of your attention, in the macOS menu bar, so deep focus never costs you a meeting. Free and open source.">
   <meta name="twitter:image" content="https://leve.martonpaulo.com/social-card.jpg">
   <!-- Before the first paint and the stylesheets: the scroll-in motion hides sections only when
        this ran, and a stored appearance choice applies without a flash (#420). -->
   <script>(function () { document.documentElement.classList.add("js"); })();</script>
   <link rel="stylesheet" href="/styles/main.css">
+  <link rel="stylesheet" href="/styles/look.css">
   <link rel="stylesheet" href="/styles/accent.css">
-  <link rel="stylesheet" href="/styles/calm.css">
+  <link rel="stylesheet" href="/styles/site.css">
+  <script>(function () { var root = document.documentElement; var show = function () { root.classList.remove("font-wait"); }; if (!document.fonts) return; root.classList.add("font-wait"); setTimeout(show, 800); Promise.all(["100 1em \"Hanken Grotesk\""].map(function (font) { return document.fonts.load(font); })).then(show, show); })();</script>
   <script src="/scripts/main.js" defer></script>
+  <script src="/scripts/demo.js" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -63,7 +66,7 @@
   {"@context":"https://schema.org","@type":"WebSite","name":"Leve","url":"https://leve.martonpaulo.com/"}
   </script>
 </head>
-<body>
+<body class="home has-hero-colors">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="site-header-inner">
@@ -72,110 +75,129 @@
         <span>Leve</span>
       </a>
       <nav aria-label="Site pages">
-        <a href="#features">Features</a>
-        <a href="#privacy">Privacy</a>
-        <a href="#get">Get Leve</a>
+        <a href="/privacy/">Privacy</a>
       </nav>
     </div>
   </header>
 
   <main id="main">
     <section class="hero" id="top" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <img class="hero-icon" src="/assets/app-icon.png" width="128" height="128" alt="Leve application icon">
-        <p class="eyebrow">A calm menu bar app for macOS</p>
-        <h1 id="hero-title">Deep focus never costs you a meeting.</h1>
-        <p class="hero-summary">Today’s time and today’s events at the edge of your attention, in the macOS menu bar. Free and open source, with no telemetry, for macOS 26 or later, on Apple silicon and Intel.</p>
-        <div class="actions">
-          <a target="_blank" class="button primary" href="https://github.com/martonpaulo/leve/releases/latest/download/Leve-0.4.0.dmg" rel="noopener">Download Leve <span data-site-version>0.4.0</span><span class="visually-hidden"> (opens in a new tab)</span></a>
-          <a class="button secondary" href="#get">Other ways to get it</a>
+      <div class="hero-head">
+        <h1 id="hero-title">Deep focus never costs you a meeting</h1>
+        <div class="hero-get">
+          <a target="_blank" class="button primary" href="https://github.com/martonpaulo/leve/releases/latest/download/Leve-0.4.0.dmg" rel="noopener">Download for Mac<span class="visually-hidden"> (opens in a new tab)</span></a>
+          <p class="hero-note">Free, for macOS 26 or later</p>
+        </div>
+      </div>
+      <div class="demo" id="demo" role="region" aria-label="What Leve shows in the hour before an event">
+        <svg class="ripples" viewBox="0 0 2200 2200" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3"><circle cx="1100" cy="1100" r="430" opacity=".75"/><circle cx="1100" cy="1100" r="580" opacity=".6"/><circle cx="1100" cy="1100" r="740" opacity=".45"/><circle cx="1100" cy="1100" r="910" opacity=".3"/><circle cx="1100" cy="1100" r="1090" opacity=".2"/></g></svg>
+        <div class="task">
+          <p class="ask" id="demo-ask" hidden>Move the leaf to 2:00 PM</p>
+          <p id="demo-caption">You can work</p>
+        </div>
+        <div class="day">
+          <label class="visually-hidden" for="demo-time">Time of day</label>
+          <input id="demo-time" type="range" min="0" max="1000" step="10" value="0" aria-valuetext="1:00 PM, Free until 2:00 PM" autocomplete="off" disabled>
+          <div class="ends"><span>1:00 PM</span><span>2:00 PM, Design review</span></div>
+        </div>
+        <div class="screen" id="demo-screen" aria-hidden="true">
+          <div class="menu-bar">
+            <span class="leve"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M13.6 1.6c-5.9 0-10.1 2.6-10.1 7.2 0 1.3.4 2.4 1.1 3.2L2.3 14.3l.9.9 2.3-2.3c.8.6 1.9 1 3.1 1 4.6 0 6.2-4.8 5.4-12.3z"/></svg><b id="demo-line">Free until 2:00 PM</b></span>
+            <span id="demo-clock">1:00 PM</span>
+          </div>
+          <div class="work"><i class="title"></i><i></i><i style="width:94%"></i><i style="width:97%"></i><i style="width:62%"></i><i class="paragraph"></i><i style="width:91%"></i><i style="width:96%"></i><i style="width:38%"></i></div>
+          <div class="notice"><img src="/assets/app-icon.png" width="128" height="128" alt=""><span><b>Design review</b><span id="demo-notice">in 5 minutes</span></span></div>
+          <div class="full">
+            <strong>Design review</strong>
+            <p>2:00 PM to 2:30 PM</p>
+            <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="84" fill="none" stroke="#b5deda" stroke-width="11"/><circle id="demo-arc" cx="100" cy="100" r="84" fill="none" stroke="#0b6f7a" stroke-width="11" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100" transform="rotate(-90 100 100)"/><g id="demo-leaf"><path transform="translate(100 16) rotate(28) scale(3.1) translate(-8.6 -8)" fill="#fff" stroke="#0b6f7a" stroke-width=".8" stroke-linejoin="round" d="M13.6 1.6c-5.9 0-10.1 2.6-10.1 7.2 0 1.3.4 2.4 1.1 3.2L2.3 14.3l.9.9 2.3-2.3c.8.6 1.9 1 3.1 1 4.6 0 6.2-4.8 5.4-12.3z"/></g><text id="demo-seconds" x="100" y="117">1:00</text></svg>
+            <span class="join">Join</span>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="features section" id="features" aria-labelledby="features-title">
-      <p class="eyebrow">What it does</p>
-      <h2 id="features-title">Time stays in view, quietly.</h2>
-      <p>When you hyperfocus, time disappears. Leve keeps it in view without asking for attention. It has no window to manage.</p>
-      <div class="grid grid-3 bento">
-        <article class="card feature span-2 reveal">
-          <span class="glyph-tile" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M2.5 8h19M14 6h5"/></svg></span>
-          <h3>One short line in the menu bar</h3>
-          <p>It says “Free until 2:00 PM”, “in 12 min” or “20 min left”, never the event’s name, so it is safe on a shared screen.</p>
-          <ul class="feature-visual badge-row" aria-label="What the menu bar says">
-            <li class="pill">Free until 2:00 PM</li><li class="pill">in 12 min</li><li class="pill">20 min left</li>
-          </ul>
-        </article>
-        <article class="card feature reveal">
-          <span class="glyph-tile" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span>
-          <h3>A notification first</h3>
-          <p>A notification arrives a few minutes before each event.</p>
-        </article>
-        <article class="card feature reveal">
-          <span class="glyph-tile" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M9 21h6M12 17v4"/><circle cx="12" cy="10.5" r="3"/></svg></span>
-          <h3>A calm full screen</h3>
-          <p>Just before an event, a calm alert covers every display, with a Join button, until you join or close it.</p>
-        </article>
-        <article class="card feature span-2 reveal">
-          <span class="glyph-tile" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 9.5h3l4.5-4v13L7 14.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></span>
-          <h3>It says the time</h3>
-          <p>Leve says the time on the half hour during the day, says the next event two minutes before it starts, and stays quiet during events.</p>
-          <ul class="feature-visual badge-row" aria-label="What Leve says">
-            <li class="pill">It’s 10 o’clock</li><li class="pill">It’s 10:30</li><li class="pill">Standup in 2 minutes</li>
-          </ul>
-        </article>
-        <article class="card feature span-2 reveal">
-          <span class="glyph-tile" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/></svg></span>
-          <h3>Breaks, when you want them</h3>
-          <p>Leve can ask for a break after a stretch of work. Take It Later leaves “Break due” beside the icon until you take it. A break never pauses your music on its own.</p>
-          <ul class="feature-visual badge-row" aria-label="The break screen’s buttons">
-            <li class="pill">Skip This Break</li><li class="pill">Take It Later</li><li class="pill">Pause Music and Videos</li>
-          </ul>
-        </article>
-        <article class="card feature reveal">
-          <span class="glyph-tile" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
-          <h3>Each calendar its own level</h3>
-          <p>All alerts, No full screen, No alerts, or Hidden, for each calendar. Pause everything for 30 minutes, an hour, or until tomorrow.</p>
-        </article>
+    <section class="section" id="line" aria-labelledby="line-title">
+      <h2 id="line-title">One short line in the menu bar</h2>
+      <p>Leve never writes the name of the event there, so the line does not show it on a shared screen.</p>
+      <ul class="says" role="list"><li>Free until 2:00 PM</li><li>in 12 min</li><li>20 min left</li></ul>
+    </section>
+
+    <section class="section" id="voice" aria-labelledby="voice-title">
+      <h2 id="voice-title">It says the time, and stays quiet in events</h2>
+      <p>Leve says the time on the half hour, except during events. It also names the next event two minutes before it starts, even during another one.</p>
+      <p class="visually-hidden">Leve says: It’s 10 o’clock. It’s 10:30. Standup in 2 minutes. During Standup, it does not say the time.</p>
+      <svg class="voice is-wide" viewBox="0 0 1200 320" aria-hidden="true"><path d="M0 150H1200" stroke="#9fd3cf" stroke-width="4"/><g fill="none" stroke="#0b6f7a" stroke-width="4">
+        <g transform="translate(110 150)"><circle r="16" fill="#0b6f7a"/><circle r="40"/><circle r="68" opacity=".6"/><circle r="98" opacity=".3"/><text y="152" stroke="none">It’s 10 o’clock</text></g>
+        <g transform="translate(400 150)"><circle r="16" fill="#0b6f7a"/><circle r="40"/><circle r="68" opacity=".6"/><circle r="98" opacity=".3"/><text y="152" stroke="none">It’s 10:30</text></g>
+        <g transform="translate(690 150)"><circle r="16" fill="#0b6f7a"/><circle r="40"/><circle r="68" opacity=".6"/><circle r="98" opacity=".3"/><text y="152" stroke="none">Standup in 2 minutes</text></g>
+      </g><path d="M830 150H1180" stroke="#0b6f7a" stroke-width="14" stroke-linecap="round"/><text x="1005" y="302">Quiet during Standup</text></svg>
+      <svg class="voice is-tall" viewBox="0 0 400 560" aria-hidden="true"><path d="M70 0V560" stroke="#9fd3cf" stroke-width="3"/><g fill="none" stroke="#0b6f7a" stroke-width="3">
+        <g transform="translate(70 64)"><circle r="11" fill="#0b6f7a"/><circle r="26"/><circle r="42" opacity=".6"/><circle r="58" opacity=".3"/><text x="92" y="8" stroke="none">It’s 10 o’clock</text></g>
+        <g transform="translate(70 200)"><circle r="11" fill="#0b6f7a"/><circle r="26"/><circle r="42" opacity=".6"/><circle r="58" opacity=".3"/><text x="92" y="8" stroke="none">It’s 10:30</text></g>
+        <g transform="translate(70 336)"><circle r="11" fill="#0b6f7a"/><circle r="26"/><circle r="42" opacity=".6"/><circle r="58" opacity=".3"/><text x="92" y="8" stroke="none">Standup in 2 minutes</text></g>
+      </g><path d="M70 420V552" stroke="#0b6f7a" stroke-width="12" stroke-linecap="round"/><text x="162" y="494">Quiet during Standup</text></svg>
+    </section>
+
+    <section class="section" id="calendars" aria-labelledby="calendars-title">
+      <h2 id="calendars-title">You choose how much each calendar can interrupt</h2>
+      <ul class="calendars" role="list">
+        <li style="--dot:#0b6f7a">Work <span>All alerts</span></li>
+        <li style="--dot:#e58a4e">Family <span>No full screen</span></li>
+        <li style="--dot:#8a78d6">Birthdays <span>Hidden</span></li>
+      </ul>
+    </section>
+
+    <section class="section" id="install" aria-labelledby="install-title">
+      <div class="install-columns">
+        <div class="install-get">
+          <h2 id="install-title">Install it</h2>
+          <p>You need a Mac with macOS 26 or later.</p>
+          <div class="actions">
+            <a target="_blank" class="button primary" href="https://github.com/martonpaulo/leve/releases/latest/download/Leve-0.4.0.dmg" rel="noopener">Download Leve <span data-site-version>0.4.0</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+          </div>
+          <p class="command-label">Or with <a target="_blank" href="https://github.com/martonpaulo/homebrew-tap" rel="noopener">Homebrew<span class="visually-hidden"> (opens in a new tab)</span></a>:</p>
+          <p class="command" data-copy><span class="command-prompt" aria-hidden="true">$</span><code>brew install --cask martonpaulo/<wbr>tap/<wbr>leve</code><span class="command-action" aria-hidden="true"><span class="command-icon"></span></span><span class="visually-hidden" aria-live="polite"></span></p>
+          <p class="command-note"><a target="_blank" href="https://github.com/martonpaulo/leve#on-gnome" rel="noopener">Install on GNOME<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+        </div>
+        <ol class="install-steps">
+          <li><strong>Open Leve</strong> Drag it to Applications first. The leaf appears in the menu bar.</li>
+          <li><strong>Let it read your calendars</strong> macOS asks you once.</li>
+          <li><strong>Read the line beside the leaf</strong> It says how long you are free.</li>
+        </ol>
       </div>
     </section>
 
-    <section class="section reveal" id="privacy" aria-labelledby="privacy-title">
-      <p class="eyebrow">Privacy</p>
-      <h2 id="privacy-title">Your calendars stay on your Mac.</h2>
-      <p>Leve reads today’s events from the calendars on this Mac and keeps its settings on this Mac. It never changes your calendars.</p>
-      <p>The only thing it sends over the network is the update check: it reads Leve’s update feed on GitHub, once a day or when you choose Check for Updates… in the menu. Nothing about you, your Mac or your calendars leaves it. You can turn automatic checks off in Settings.</p>
-      <p>Today only, by design: no tasks, no notes, no event editing, nothing about tomorrow until midnight.</p>
-    </section>
-
-    <section class="download section reveal" id="get" aria-labelledby="get-title">
-      <img src="/assets/app-icon.png" alt="" width="96" height="96" loading="lazy">
-      <p class="eyebrow">Latest release</p>
-      <h2 id="get-title">Leve <span data-site-version>0.4.0</span></h2>
-      <p>For macOS 26 or later, on a Mac with Apple silicon or an Intel processor. Signed with Developer ID, notarized by Apple, and delivered as a disk image you drag to Applications. Leve updates itself.</p>
-      <div class="actions">
-        <a target="_blank" class="button primary" href="https://github.com/martonpaulo/leve/releases/latest/download/Leve-0.4.0.dmg" rel="noopener">Download Leve <span data-site-version>0.4.0</span><span class="visually-hidden"> (opens in a new tab)</span></a>
-        <a target="_blank" class="button secondary" href="https://github.com/martonpaulo/leve/releases/tag/v0.4.0" rel="noopener">Release notes<span class="visually-hidden"> (opens in a new tab)</span></a>
+    <section class="section" id="know" aria-labelledby="know-title">
+      <h2 id="know-title">Good to know</h2>
+      <div class="questions">
+        <div>
+          <h3>Is it free?</h3>
+          <p>Yes. There is no paid version, and anyone can read the code.</p>
+        </div>
+        <div>
+          <h3>Is it private?</h3>
+          <p>Yes. Your events stay on your Mac. There is no account and no tracking. Read the <a href="/privacy/">privacy policy</a>.</p>
+        </div>
+        <div>
+          <h3>Does it change my calendars?</h3>
+          <p>No. It only reads them.</p>
+        </div>
+        <div>
+          <h3>Does it show tomorrow?</h3>
+          <p>No. Tomorrow appears after midnight.</p>
+        </div>
       </div>
-      <p class="command-label">Or with <a target="_blank" href="https://github.com/martonpaulo/homebrew-tap" rel="noopener">Homebrew<span class="visually-hidden"> (opens in a new tab)</span></a>:</p>
-      <p class="command" data-copy><span class="command-prompt" aria-hidden="true">$</span><code>brew install <span class="flag">--cask</span> martonpaulo/tap/leve</code><span class="command-action" aria-hidden="true"><span class="command-icon"></span><span class="command-done">Copied!</span></span><span class="visually-hidden" aria-live="polite"></span></p>
-    </section>
-
-    <section class="section reveal open-source" aria-labelledby="prose-title">
-      <p class="eyebrow">Open source</p>
-      <h2 id="prose-title">Built in public.</h2>
-      <p>Leve is <a target="_blank" href="https://github.com/martonpaulo/leve/blob/main/LICENSE" rel="noopener">MIT<span class="visually-hidden"> (opens in a new tab)</span></a> licensed software developed by Marton Paulo.</p>
-      <p>No telemetry. No account. Update checks are Leve’s only network activity.</p>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="site-footer-inner">
-      <p>Developed by Marton Paulo · MIT licensed · © <span data-site-year>2026</span> Leve contributors.</p>
+      <p>Developed by <a target="_blank" href="https://martonpaulo.com" rel="author noopener">Marton Paulo<span class="visually-hidden"> (opens in a new tab)</span></a>. MIT licensed.</p>
       <nav aria-label="Site links">
+        <a href="/privacy/">Privacy</a>
         <a target="_blank" href="https://github.com/martonpaulo/leve/issues/new?template=bug_report.yml&amp;title=Leve%3A%20" rel="noopener">Report a bug<span class="visually-hidden"> (opens in a new tab)</span></a>
-        <a target="_blank" href="https://github.com/martonpaulo/leve" rel="noopener">GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>
-        <a target="_blank" href="https://martonpaulo.com" rel="noopener">martonpaulo.com<span class="visually-hidden"> (opens in a new tab)</span></a>
+        <a target="_blank" href="https://github.com/martonpaulo/leve" rel="noopener">Source on GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>
       </nav>
     </div>
   </footer>

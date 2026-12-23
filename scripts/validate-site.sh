@@ -12,13 +12,19 @@
 #   - Every indexed page: canonical and og:url equal its URL, sitemap.xml lists it, it has a title
 #     and a description, og:title and og:description equal them, twitter:title and
 #     twitter:description equal them when present, and no two indexed pages share a title.
+#   - Search (#2956), every indexed page: a title of at most 60 characters, a description of 110 to 160
+#     that no other page has, the card tags of public-pages.md with a local 1200x630 JPEG, and one h1
+#     with no heading level skipped. index.html has a WebSite node named as og:site_name and a
+#     SoftwareApplication node with its system and price, and its version when it has a download.
+#     No page has rating or review data, and every img has an alt, a width and a height.
+#   - Every page: its title, og:title and twitter:title use « | », never « · », as a separator (#2449).
 #   - sitemap.xml lists only indexed pages, or paths under a --generated prefix.
 #   - Every page: each external <a> has target="_blank" and rel="noopener"; each local src, href
 #     and srcset candidate resolves to a file (/x from the site root, anything else from the page's
 #     folder); a local href's #fragment names an id, or a legacy <a name>, in the page it reaches,
 #     the same page for a bare #fragment (#499); the header's link labels and the footer's links equal index.html's; every JSON-LD
 #     block parses; each [data-copy] command holds an [aria-live] status for its «Copied» (#2161).
-#   - Breadcrumb: index.html and 404.html have none. Every other page has one
+#   - Breadcrumb: index.html, 404.html and the kit's 410.html and callback/<service>/<state>.html have none (#2725). Every other page has one
 #     <nav aria-label="Breadcrumb"><ol>, whose first crumb is the product (og:site_name) linking to
 #     the home page and whose last crumb is the current page, not a link, with aria-current="page";
 #     and one BreadcrumbList JSON-LD node matching it item for item.
@@ -30,7 +36,7 @@
 #     of such a site also carries the appearance pre-paint script, an inline <script> in <head>
 #     before the first stylesheet that reads localStorage in try/catch and sets data-theme, and
 #     every page but an update page carries the System / Light / Dark control in its header, a
-#     named role="radiogroup" whose radios are system, light and dark (#420). A manifest that says
+#     named <select> whose options are system, light and dark (#420). A manifest that says
 #     `"appearance": "light"` (a light-only site, workbench#2238) needs neither.
 #   - Update pages: release-notes/<version>/update/index.html is the version section alone, for
 #     Sparkle's update window (render-release-notes.sh). It is exempt from header and footer parity
@@ -146,11 +152,13 @@ class Page(HTMLParser):
         self.refs = []  # (attribute, value)
         self.ids = set()  # every id, and every legacy <a name>, a #fragment can reach
         self.jsonld = []
+        self.headings = []  # each heading's level, in document order
+        self.images = []  # the attributes of each <img>
         self.header_links = None
         self.footer_links = None
         self.crumb_navs = []  # each a list of <ol>, each a list of <li> dicts
         self.pre_paint = []  # text of each inline <script> in <head> before the first stylesheet
-        self.theme_switches = []  # each the radio values of a role="radiogroup" with a name, in the header
+        self.theme_switches = []  # each the option values of a named <select>, in the header
         self.copies = []  # each [data-copy] element: {"text": [...], "live": bool}
         self._copy = None
         self._copy_tag = None
@@ -176,6 +184,10 @@ class Page(HTMLParser):
             a.setdefault(key, "" if value is None else value)
         if a.get("id"):
             self.ids.add(a["id"])
+        if re.match(r"h[1-6]$", tag):
+            self.headings.append(int(tag[1]))
+        elif tag == "img":
+            self.images.append(a)
         if self._copy is not None:
             if tag == self._copy_tag:
                 self._copy_depth += 1
@@ -209,9 +221,9 @@ class Page(HTMLParser):
         if self._group is not None:
             if tag == self._group_tag:
                 self._group_depth += 1
-            elif tag == "input" and a.get("type", "").lower() == "radio":
+            elif tag == "option":
                 self._group.append(a.get("value", ""))
-        elif (self._header_depth and a.get("role", "").lower() == "radiogroup"
+        elif (self._header_depth and tag == "select"
                 and collapse(a.get("aria-label") or a.get("aria-labelledby"))):
             self._group = []
             self._group_tag = tag
@@ -397,6 +409,94 @@ if noindex(home):
 if "404.html" in pages and not noindex(pages["404.html"]):
     fail("404.html", 'must carry <meta name="robots" content="noindex">')
 
+# Titles use « | », never the middle dot (#2449): every page's title and share titles.
+for rel in sorted(pages):
+    page = pages[rel]
+    for key, text in (("<title>", page.title), ("og:title", page.metas.get("og:title")), ("twitter:title", page.metas.get("twitter:title"))):
+        if text and " \u00b7 " in collapse(text):
+            fail(rel, "%s uses the middle dot separator; use ' | ': %s" % (key, collapse(text)))
+
+def nodes_of(value, kind):
+    """Every JSON-LD node of one type, at any depth."""
+    if isinstance(value, list):
+        return [node for item in value for node in nodes_of(item, kind)]
+    if not isinstance(value, dict):
+        return []
+    kinds = value.get("@type")
+    own = [value] if kind in (kinds if isinstance(kinds, list) else [kinds]) else []
+    return own + [node for item in value.values() for node in nodes_of(item, kind)]
+
+
+# What a search engine needs (#2956). The limits are check_public_page.py's, which reads the live page.
+TITLE_MAX = 60
+DESCRIPTION_MIN, DESCRIPTION_MAX = 110, 160
+CARD = {"og:image:type": "image/jpeg", "og:image:width": "1200", "og:image:height": "630", "twitter:card": "summary_large_image"}
+REVIEW_KEYS = ("aggregateRating", "review", "reviews", "ratingValue")
+descriptions = {}
+
+
+def check_search(rel):
+    page = pages[rel]
+    title, description = page.title or "", collapse(page.metas.get("description"))
+    if len(title) > TITLE_MAX:
+        fail(rel, "search: the title has %d characters, at most %d: %s" % (len(title), TITLE_MAX, title))
+    if not DESCRIPTION_MIN <= len(description) <= DESCRIPTION_MAX:
+        fail(rel, "search: the description has %d characters, not %d to %d" % (len(description), DESCRIPTION_MIN, DESCRIPTION_MAX))
+    if description in descriptions:
+        fail(rel, "search: the description is also %s's" % descriptions[description])
+    descriptions[description] = rel
+    card = collapse(page.metas.get("og:image"))
+    if not card.startswith(base) or not os.path.isfile(os.path.join(docs, card[len(base):].split("?")[0])):
+        fail(rel, "search: og:image must be a file of this site, such as %ssocial-card.jpg" % base)
+    for key, want in CARD.items():
+        if collapse(page.metas.get(key)) != want:
+            fail(rel, "search: %s must be %s" % (key, want))
+    if not collapse(page.metas.get("og:image:alt")):
+        fail(rel, "search: og:image:alt is missing")
+    if page.headings.count(1) != 1:
+        fail(rel, "search: needs exactly one h1, found %d" % page.headings.count(1))
+    for before, after in zip(page.headings, page.headings[1:]):
+        if after > before + 1:
+            fail(rel, "search: an h%d follows an h%d; a heading level is skipped" % (after, before))
+
+
+def check_search_home():
+    nodes = []
+    for block in home.jsonld:
+        try:
+            nodes.append(json.loads(block))
+        except ValueError:
+            return  # the JSON-LD check below names it
+    name = collapse(home.metas.get("og:site_name"))
+    if not any(node.get("name") == name and node.get("url") == base for node in nodes_of(nodes, "WebSite")):
+        fail("index.html", "search: needs a WebSite node named %s with url %s" % (name, base))
+    apps = nodes_of(nodes, "SoftwareApplication")
+    if len(apps) != 1:
+        fail("index.html", "search: needs one SoftwareApplication node, found %d" % len(apps))
+        return
+    app = apps[0]
+    for key in ("name", "applicationCategory", "operatingSystem", "offers") + (("softwareVersion",) if "downloadUrl" in app else ()):
+        if not app.get(key):
+            fail("index.html", "search: the SoftwareApplication node needs %s" % key)
+    if app.get("offers") and not all("price" in offer and "priceCurrency" in offer for offer in (app["offers"] if isinstance(app["offers"], list) else [app["offers"]])):
+        fail("index.html", "search: the offer needs price and priceCurrency")
+
+
+for rel in indexed:
+    check_search(rel)
+check_search_home()
+for rel in rels:
+    for block in pages[rel].jsonld:
+        for key in REVIEW_KEYS:
+            if '"%s"' % key in block:
+                fail(rel, "search: %s is data about reviews, and there are none" % key)
+    for image in pages[rel].images:
+        shown = image.get("src", "")[:60]
+        if "alt" not in image:
+            fail(rel, "search: an image has no alt: %s" % shown)
+        if not (image.get("width") and image.get("height")):
+            fail(rel, "search: an image has no width and height, so the page moves while it loads: %s" % shown)
+
 titles = {}
 for rel in indexed:
     page, url = pages[rel], page_url(rel)
@@ -516,7 +616,7 @@ for rel in rels:
                       "that applies the stored choice (localStorage in try/catch); rebuild with site.mjs")
         if not chromeless and not any(sorted(values) == ["dark", "light", "system"] for values in page.theme_switches):
             fail(rel, 'appearance: the header needs the System / Light / Dark control, a named '
-                      'role="radiogroup" with radio values system, light and dark; rebuild with site.mjs')
+                      '<select> with the options system, light and dark; rebuild with site.mjs')
 
     nodes = []
     for block in page.jsonld:
@@ -528,7 +628,7 @@ for rel in rels:
     if chromeless:
         continue
 
-    if rel in ("index.html", "404.html"):
+    if rel in ("index.html", "404.html", "410.html") or re.fullmatch(r"callback/[a-z0-9]+/[a-z-]+\.html", rel):
         if page.crumb_navs:
             fail(rel, "breadcrumb must not appear on this page")
         if nodes:
