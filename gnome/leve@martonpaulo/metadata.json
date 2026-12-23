@@ -1,0 +1,9 @@
+{
+  "uuid": "leve@martonpaulo",
+  "name": "Leve",
+  "description": "Today's time and today's events at the edge of your attention, in the top bar, so deep focus never costs you a meeting.\n\nA countdown in the top bar, a notification and a calm full screen before each event, breaks, and the time said on the half hour. It reads today's events from the calendars GNOME knows, never changes them, and sends nothing over the network.",
+  "shell-version": ["51"],
+  "url": "https://github.com/martonpaulo/leve",
+  "settings-schema": "org.gnome.shell.extensions.leve",
+  "version-name": "0.1.0"
+}

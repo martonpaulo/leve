@@ -1,0 +1,325 @@
+{
+  "about": [
+    "The shared table of Leve's rules (#50). Tests/LeveKitTests/SharedCaseTests.swift checks every expected value against",
+    "the Swift Kit, and gnome/tests/cases.test.js checks the GNOME extension's JavaScript rules against the same values.",
+    "A time 'HH:MM' or 'HH:MM:SS' is on the fixture day in the case's time zone (UTC unless 'timeZone' says otherwise);",
+    "'YYYY-MM-DDTHH:MM' is wall-clock time in that zone; a time ending in 'Z' is UTC.",
+    "An event defaults to 30 minutes, timed, busy, in the calendar 'work' with the rule 'everything' and no override;",
+    "its id is '<title>@<start in seconds>', as CalendarEvent.occurrenceID makes it. A title in 'delivered', 'handled'",
+    "or 'spoken' names that event's id."
+  ],
+  "day": "2026-10-03",
+  "attention": [
+    {"name": "everything", "rule": "everything", "override": null, "expect": {"listed": true, "alerting": true, "blocksScreen": true}},
+    {"name": "everything, silenced", "rule": "everything", "override": "silenced", "expect": {"listed": true, "alerting": false, "blocksScreen": false}},
+    {"name": "everything, hidden", "rule": "everything", "override": "hidden", "expect": {"listed": false, "alerting": false, "blocksScreen": false}},
+    {"name": "everything, no full screen", "rule": "everything", "override": "noFullScreen", "expect": {"listed": true, "alerting": true, "blocksScreen": false}},
+    {"name": "noFullScreen", "rule": "noFullScreen", "override": null, "expect": {"listed": true, "alerting": true, "blocksScreen": false}},
+    {"name": "noFullScreen, silenced", "rule": "noFullScreen", "override": "silenced", "expect": {"listed": true, "alerting": false, "blocksScreen": false}},
+    {"name": "noFullScreen, hidden", "rule": "noFullScreen", "override": "hidden", "expect": {"listed": false, "alerting": false, "blocksScreen": false}},
+    {"name": "noFullScreen, no full screen", "rule": "noFullScreen", "override": "noFullScreen", "expect": {"listed": true, "alerting": true, "blocksScreen": false}},
+    {"name": "menuOnly", "rule": "menuOnly", "override": null, "expect": {"listed": true, "alerting": false, "blocksScreen": false}},
+    {"name": "menuOnly, silenced", "rule": "menuOnly", "override": "silenced", "expect": {"listed": true, "alerting": false, "blocksScreen": false}},
+    {"name": "menuOnly, hidden", "rule": "menuOnly", "override": "hidden", "expect": {"listed": false, "alerting": false, "blocksScreen": false}},
+    {"name": "menuOnly, no full screen", "rule": "menuOnly", "override": "noFullScreen", "expect": {"listed": true, "alerting": false, "blocksScreen": false}},
+    {"name": "ignore", "rule": "ignore", "override": null, "expect": {"listed": false, "alerting": false, "blocksScreen": false}},
+    {"name": "ignore, silenced", "rule": "ignore", "override": "silenced", "expect": {"listed": false, "alerting": false, "blocksScreen": false}},
+    {"name": "ignore, hidden", "rule": "ignore", "override": "hidden", "expect": {"listed": false, "alerting": false, "blocksScreen": false}},
+    {"name": "an override never raises an ignored calendar", "rule": "ignore", "override": "noFullScreen", "expect": {"listed": false, "alerting": false, "blocksScreen": false}}
+  ],
+  "background": [
+    {"name": "a meeting", "event": {"title": "Standup", "start": "10:00"}, "expect": false},
+    {"name": "eight hours", "event": {"title": "Conference", "start": "09:00", "minutes": 480}, "expect": true},
+    {"name": "out of office", "event": {"title": "Away", "start": "10:00", "minutes": 60, "availability": "unavailable"}, "expect": true},
+    {"name": "three hours", "event": {"title": "Workshop", "start": "09:00", "minutes": 180}, "expect": false},
+    {"name": "exactly four hours", "event": {"title": "Block", "start": "09:00", "minutes": 240}, "expect": true},
+    {"name": "one minute under four hours", "event": {"title": "Block", "start": "09:00", "minutes": 239}, "expect": false},
+    {"name": "all day", "event": {"title": "Holiday", "start": "00:00", "minutes": 1440, "allDay": true}, "expect": true},
+    {"name": "tentative", "event": {"title": "Maybe", "start": "10:00", "availability": "tentative"}, "expect": false},
+    {"name": "free", "event": {"title": "Lunch", "start": "12:00", "availability": "free"}, "expect": false}
+  ],
+  "minutesUntilStart": [
+    {"name": "90 seconds is 2 minutes", "event": {"title": "Standup", "start": "10:00"}, "now": "09:58:30", "expect": 2},
+    {"name": "one second is 1 minute", "event": {"title": "Standup", "start": "10:00"}, "now": "09:59:59", "expect": 1},
+    {"name": "at the start", "event": {"title": "Standup", "start": "10:00"}, "now": "10:00", "expect": 0},
+    {"name": "a started event", "event": {"title": "Standup", "start": "10:00"}, "now": "10:05", "expect": 0},
+    {"name": "two hours", "event": {"title": "Standup", "start": "10:00"}, "now": "08:00", "expect": 120}
+  ],
+  "identity": [
+    {"name": "occurrence, series and choice", "event": {"title": "Standup", "start": "10:00"}, "expect": {"id": "Standup@1791021600", "seriesID": "Standup", "choiceKey": "Standup@2026-10-03"}},
+    {"name": "a moved event keeps its choice key", "event": {"title": "Standup", "start": "10:15"}, "expect": {"id": "Standup@1791022500", "seriesID": "Standup", "choiceKey": "Standup@2026-10-03"}},
+    {"name": "another day is another choice", "event": {"title": "Standup", "start": "2026-10-04T10:00"}, "expect": {"id": "Standup@1791108000", "seriesID": "Standup", "choiceKey": "Standup@2026-10-04"}},
+    {"name": "the choice key reads the local day", "timeZone": "Europe/Berlin", "event": {"title": "Late", "start": "2026-10-03T23:30Z"}, "expect": {"id": "Late@1791070200", "seriesID": "Late", "choiceKey": "Late@2026-10-04"}},
+    {"name": "an @ inside the title stays", "event": {"title": "a@b", "start": "10:00"}, "expect": {"id": "a@b@1791021600", "seriesID": "a@b", "choiceKey": "a@b@2026-10-03"}}
+  ],
+  "choiceKeyFromOccurrenceID": [
+    {"name": "an old occurrence id", "id": "Standup@1791021600", "expect": "Standup@2026-10-03"},
+    {"name": "an id with no start", "id": "Standup", "expect": "Standup"},
+    {"name": "the local day", "timeZone": "Europe/Berlin", "id": "Late@1791070200", "expect": "Late@2026-10-04"}
+  ],
+  "displayOrder": [
+    {"name": "all-day events come first", "events": [{"title": "Standup", "start": "10:00"}, {"title": "Holiday", "start": "00:00", "minutes": 1440, "allDay": true}, {"title": "Early", "start": "08:00"}], "expect": ["Holiday", "Early", "Standup"]},
+    {"name": "by start", "events": [{"title": "Late", "start": "16:00"}, {"title": "Noon", "start": "12:00"}], "expect": ["Noon", "Late"]}
+  ],
+  "menuBarStatus": [
+    {"name": "free until the next event when it is far away", "events": [{"title": "Standup", "start": "10:00"}], "now": "08:00", "countdownMinutes": 30, "expect": {"kind": "freeUntil", "date": "10:00"}},
+    {"name": "counts down inside the window", "events": [{"title": "Standup", "start": "10:00"}], "now": "09:48", "countdownMinutes": 30, "expect": {"kind": "upcoming", "title": "Standup", "minutes": 12}},
+    {"name": "the last minute never reads zero", "events": [{"title": "Standup", "start": "10:00"}], "now": "09:59:30", "countdownMinutes": 30, "expect": {"kind": "upcoming", "title": "Standup", "minutes": 1}},
+    {"name": "the window includes its edge", "events": [{"title": "Standup", "start": "10:00"}], "now": "09:30", "countdownMinutes": 30, "expect": {"kind": "upcoming", "title": "Standup", "minutes": 30}},
+    {"name": "one minute outside the window", "events": [{"title": "Standup", "start": "10:00"}], "now": "09:29", "countdownMinutes": 30, "expect": {"kind": "freeUntil", "date": "10:00"}},
+    {"name": "time left during an event", "events": [{"title": "Standup", "start": "10:00"}, {"title": "Review", "start": "14:00", "minutes": 60}], "now": "10:10", "countdownMinutes": 30, "expect": {"kind": "ongoing", "title": "Standup", "minutesLeft": 20, "end": "10:30"}},
+    {"name": "the last minute of an event", "events": [{"title": "Standup", "start": "10:00"}], "now": "10:29:30", "countdownMinutes": 30, "expect": {"kind": "ongoing", "title": "Standup", "minutesLeft": 1, "end": "10:30"}},
+    {"name": "of two ongoing events, the one that ends first", "events": [{"title": "Long", "start": "10:00", "minutes": 60}, {"title": "Short", "start": "10:15", "minutes": 15}], "now": "10:20", "countdownMinutes": 30, "expect": {"kind": "ongoing", "title": "Short", "minutesLeft": 10, "end": "10:30"}},
+    {"name": "clear when nothing is left", "events": [{"title": "Standup", "start": "10:00"}], "now": "18:00", "countdownMinutes": 30, "expect": {"kind": "clear"}},
+    {"name": "clear with no event", "events": [], "now": "12:00", "countdownMinutes": 30, "expect": {"kind": "clear"}},
+    {"name": "silenced and all-day events do not count", "events": [{"title": "Holiday", "start": "00:00", "minutes": 1440, "allDay": true}, {"title": "Standup", "start": "10:00", "override": "silenced"}, {"title": "Review", "start": "14:00", "minutes": 60}], "now": "09:50", "countdownMinutes": 30, "expect": {"kind": "freeUntil", "date": "14:00"}},
+    {"name": "a long event is ignored", "events": [{"title": "Conference", "start": "09:00", "minutes": 480}, {"title": "Standup", "start": "10:00"}], "now": "09:15", "countdownMinutes": 30, "expect": {"kind": "freeUntil", "date": "10:00"}},
+    {"name": "a calendar with no alerts does not count", "events": [{"title": "Standup", "start": "10:00", "rule": "menuOnly"}], "now": "08:00", "countdownMinutes": 30, "expect": {"kind": "clear"}},
+    {"name": "a calendar with no full screen still counts", "events": [{"title": "Standup", "start": "10:00", "rule": "noFullScreen"}], "now": "09:55", "countdownMinutes": 15, "expect": {"kind": "upcoming", "title": "Standup", "minutes": 5}}
+  ],
+  "showsText": [
+    {"name": "nothing else today, kept", "status": {"kind": "clear"}, "freeUntil": false, "nothingElse": true, "expect": true},
+    {"name": "nothing else today, not kept", "status": {"kind": "clear"}, "freeUntil": true, "nothingElse": false, "expect": false},
+    {"name": "free until, kept", "status": {"kind": "freeUntil", "date": "14:00"}, "freeUntil": true, "nothingElse": false, "expect": true},
+    {"name": "free until, not kept", "status": {"kind": "freeUntil", "date": "14:00"}, "freeUntil": false, "nothingElse": true, "expect": false},
+    {"name": "a countdown always shows", "status": {"kind": "upcoming", "title": "Standup", "minutes": 12}, "freeUntil": false, "nothingElse": false, "expect": true},
+    {"name": "an ongoing event always shows", "status": {"kind": "ongoing", "title": "Standup", "minutesLeft": 20, "end": "10:30"}, "freeUntil": false, "nothingElse": false, "expect": true}
+  ],
+  "showsPendingBreak": [
+    {"name": "instead of nothing else today", "status": {"kind": "clear"}, "pending": true, "expect": true},
+    {"name": "instead of free until", "status": {"kind": "freeUntil", "date": "10:00"}, "pending": true, "expect": true},
+    {"name": "never over a countdown", "status": {"kind": "upcoming", "title": "Standup", "minutes": 3}, "pending": true, "expect": false},
+    {"name": "never over an event", "status": {"kind": "ongoing", "title": "Standup", "minutesLeft": 20, "end": "10:30"}, "pending": true, "expect": false},
+    {"name": "only when a break waits", "status": {"kind": "clear"}, "pending": false, "expect": false}
+  ],
+  "pendingAllDayCount": [
+    {"name": "skips timed and ended events", "events": [{"title": "Holiday", "start": "00:00", "minutes": 1440, "allDay": true}, {"title": "Birthday", "start": "00:00", "minutes": 1440, "allDay": true}, {"title": "Trip", "start": "2026-10-02T00:00", "minutes": 1440, "allDay": true}, {"title": "Standup", "start": "10:00"}], "now": "09:00", "expect": 2},
+    {"name": "a dismissed event stops counting", "events": [{"title": "Holiday", "start": "00:00", "minutes": 1440, "allDay": true, "override": "hidden"}, {"title": "Birthday", "start": "00:00", "minutes": 1440, "allDay": true}], "now": "09:00", "expect": 1},
+    {"name": "none", "events": [{"title": "Standup", "start": "10:00"}], "now": "09:00", "expect": 0}
+  ],
+  "reminders": [
+    {"name": "lead minutes before", "events": [{"title": "Standup", "start": "10:00"}], "now": "08:00", "leadMinutes": 5, "expect": [{"title": "Standup", "fireDate": "09:55"}]},
+    {"name": "a late launch still warns now", "events": [{"title": "Standup", "start": "10:00"}], "now": "09:58", "leadMinutes": 5, "expect": [{"title": "Standup", "fireDate": "09:58"}]},
+    {"name": "a delivered reminder is not planned again", "events": [{"title": "Standup", "start": "10:00"}], "now": "09:57", "leadMinutes": 5, "delivered": ["Standup"], "expect": []},
+    {"name": "off", "events": [{"title": "Standup", "start": "10:00"}], "now": "08:00", "leadMinutes": null, "expect": []},
+    {"name": "a started event", "events": [{"title": "Standup", "start": "10:00"}], "now": "10:00", "leadMinutes": 5, "expect": []},
+    {"name": "a quiet calendar", "events": [{"title": "Standup", "start": "10:00", "rule": "menuOnly"}], "now": "08:00", "leadMinutes": 5, "expect": []},
+    {"name": "background events", "events": [{"title": "Conference", "start": "09:00", "minutes": 480}, {"title": "Away", "start": "10:00", "minutes": 60, "availability": "unavailable"}], "now": "08:00", "leadMinutes": 5, "expect": []},
+    {"name": "none when the full screen comes at the same time", "events": [{"title": "Standup", "start": "10:00"}], "now": "08:00", "leadMinutes": 1, "fullScreenLeadMinutes": 1, "expect": []},
+    {"name": "none when the full screen comes earlier", "events": [{"title": "Standup", "start": "10:00"}], "now": "08:00", "leadMinutes": 1, "fullScreenLeadMinutes": 2, "expect": []},
+    {"name": "an earlier notification stays", "events": [{"title": "Standup", "start": "10:00"}], "now": "08:00", "leadMinutes": 5, "fullScreenLeadMinutes": 1, "expect": [{"title": "Standup", "fireDate": "09:55"}]},
+    {"name": "launching late shows only the full screen", "events": [{"title": "Standup", "start": "10:00"}], "now": "09:59:30", "leadMinutes": 5, "fullScreenLeadMinutes": 1, "expect": []},
+    {"name": "with no full screen for the event, the notification stays", "events": [{"title": "Standup", "start": "10:00", "override": "noFullScreen"}], "now": "08:00", "leadMinutes": 1, "fullScreenLeadMinutes": 1, "expect": [{"title": "Standup", "fireDate": "09:59"}]},
+    {"name": "with the full screen off, the notification stays", "events": [{"title": "Standup", "start": "10:00"}], "now": "08:00", "leadMinutes": 1, "fullScreenLeadMinutes": null, "expect": [{"title": "Standup", "fireDate": "09:59"}]},
+    {"name": "one per event, in the given order", "events": [{"title": "Review", "start": "14:00"}, {"title": "Standup", "start": "10:00"}], "now": "08:00", "leadMinutes": 10, "expect": [{"title": "Review", "fireDate": "13:50"}, {"title": "Standup", "fireDate": "09:50"}]}
+  ],
+  "dueFullScreen": [
+    {"name": "one minute before is too early", "events": [{"title": "Standup", "start": "10:00"}], "now": "09:58", "leadMinutes": 1, "expect": []},
+    {"name": "at the lead", "events": [{"title": "Standup", "start": "10:00"}], "now": "09:59", "leadMinutes": 1, "expect": ["Standup"]},
+    {"name": "inside the grace", "events": [{"title": "Standup", "start": "10:00"}], "now": "10:04", "leadMinutes": 1, "expect": ["Standup"]},
+    {"name": "after the grace", "events": [{"title": "Standup", "start": "10:00"}], "now": "10:05", "leadMinutes": 1, "expect": []},
+    {"name": "a short event closes at its end", "events": [{"title": "Quick", "start": "10:00", "minutes": 3}], "now": "10:03", "leadMinutes": 1, "expect": []},
+    {"name": "once per event", "events": [{"title": "Standup", "start": "10:00"}], "now": "09:59", "leadMinutes": 1, "handled": ["Standup"], "expect": []},
+    {"name": "the rule has no full screen", "events": [{"title": "Standup", "start": "10:00", "rule": "noFullScreen"}], "now": "09:59", "leadMinutes": 1, "expect": []},
+    {"name": "off", "events": [{"title": "Standup", "start": "10:00"}], "now": "09:59", "leadMinutes": null, "expect": []},
+    {"name": "a long event", "events": [{"title": "Conference", "start": "10:00", "minutes": 480}], "now": "09:59", "leadMinutes": 1, "expect": []},
+    {"name": "at the start", "events": [{"title": "Standup", "start": "10:00"}], "now": "10:00", "leadMinutes": 0, "expect": ["Standup"]},
+    {"name": "sorted by start", "events": [{"title": "Second", "start": "10:01"}, {"title": "First", "start": "10:00"}], "now": "09:59:30", "leadMinutes": 2, "expect": ["First", "Second"]}
+  ],
+  "dueSpokenAlerts": [
+    {"name": "too early", "events": [{"title": "Standup", "start": "10:00"}], "now": "09:57", "leadMinutes": 2, "expect": []},
+    {"name": "at the lead", "events": [{"title": "Standup", "start": "10:00"}], "now": "09:58", "leadMinutes": 2, "expect": ["Standup"]},
+    {"name": "a minute later", "events": [{"title": "Standup", "start": "10:00"}], "now": "09:59", "leadMinutes": 2, "expect": ["Standup"]},
+    {"name": "at the start", "events": [{"title": "Standup", "start": "10:00"}], "now": "10:00", "leadMinutes": 2, "expect": []},
+    {"name": "spoken once", "events": [{"title": "Standup", "start": "10:00"}], "now": "09:59", "leadMinutes": 2, "spoken": ["Standup"], "expect": []},
+    {"name": "never for a silenced event", "events": [{"title": "Standup", "start": "10:00", "override": "silenced"}], "now": "09:59", "leadMinutes": 2, "expect": []},
+    {"name": "off", "events": [{"title": "Standup", "start": "10:00"}], "now": "09:59", "leadMinutes": null, "expect": []}
+  ],
+  "keepsFullScreen": [
+    {"name": "closes when its event ends", "events": [{"title": "Standup", "start": "10:00"}], "eventTitle": "Standup", "now": "10:30", "paused": false, "expect": false},
+    {"name": "stays while its event blocks", "events": [{"title": "Standup", "start": "10:00"}], "eventTitle": "Standup", "now": "10:05", "paused": false, "expect": true},
+    {"name": "closes when paused", "events": [{"title": "Standup", "start": "10:00"}], "eventTitle": "Standup", "now": "09:59", "paused": true, "expect": false},
+    {"name": "closes when the event no longer blocks", "events": [{"title": "Standup", "start": "10:00", "override": "noFullScreen"}], "eventTitle": "Standup", "now": "09:59", "paused": false, "expect": false},
+    {"name": "closes when the event is gone", "events": [{"title": "Review", "start": "10:00"}], "eventTitle": "Standup", "now": "09:59", "paused": false, "expect": false}
+  ],
+  "delivered": [
+    {"name": "a two-second margin", "fireDates": {"fired": "09:54:57", "edge": "09:54:58", "firing": "09:54:59", "later": "09:56"}, "now": "09:55", "expect": ["fired"]}
+  ],
+  "shouldSayTime": [
+    {"name": "on the half hour", "now": "10:30", "interval": 30, "hours": [8, 20], "expect": true},
+    {"name": "not on a quarter", "now": "10:15", "interval": 30, "hours": [8, 20], "expect": false},
+    {"name": "after the hours", "now": "21:00", "interval": 30, "hours": [8, 20], "expect": false},
+    {"name": "at the end hour", "now": "20:00", "interval": 30, "hours": [8, 20], "expect": true},
+    {"name": "at the start hour", "now": "08:00", "interval": 30, "hours": [8, 20], "expect": true},
+    {"name": "before the hours", "now": "07:30", "interval": 30, "hours": [8, 20], "expect": false},
+    {"name": "paused", "now": "10:30", "interval": 30, "hours": [8, 20], "paused": true, "expect": false},
+    {"name": "away", "now": "10:30", "interval": 30, "hours": [8, 20], "away": true, "expect": false},
+    {"name": "already said this minute", "now": "10:30:40", "interval": 30, "hours": [8, 20], "lastSpokenMinute": "10:30", "expect": false},
+    {"name": "said at the last boundary", "now": "10:30", "interval": 30, "hours": [8, 20], "lastSpokenMinute": "10:00", "expect": true},
+    {"name": "quiet in a meeting", "now": "10:00", "interval": 30, "hours": [8, 20], "events": [{"title": "Standup", "start": "10:00"}], "expect": false},
+    {"name": "speaks during a long event", "now": "11:00", "interval": 30, "hours": [8, 20], "events": [{"title": "Conference", "start": "09:00", "minutes": 480}], "expect": true},
+    {"name": "every 15 minutes", "now": "10:15", "interval": 15, "hours": [8, 20], "expect": true},
+    {"name": "every hour, not at half past", "now": "10:30", "interval": 60, "hours": [8, 20], "expect": false},
+    {"name": "off", "now": "10:00", "interval": 0, "hours": [8, 20], "expect": false},
+    {"name": "the local hour", "timeZone": "Europe/Berlin", "now": "2026-10-03T19:00Z", "interval": 30, "hours": [8, 20], "expect": false}
+  ],
+  "isInAlertingEvent": [
+    {"name": "during a meeting", "events": [{"title": "Standup", "start": "10:00"}], "now": "10:15", "expect": true},
+    {"name": "at its end", "events": [{"title": "Standup", "start": "10:00"}], "now": "10:30", "expect": false},
+    {"name": "a silenced meeting", "events": [{"title": "Standup", "start": "10:00", "override": "silenced"}], "now": "10:15", "expect": false},
+    {"name": "a long event", "events": [{"title": "Conference", "start": "09:00", "minutes": 480}], "now": "11:00", "expect": false}
+  ],
+  "breakTracker": [
+    {"name": "due after the work time", "start": "09:00", "work": 55, "break": 5, "steps": [
+      {"tick": "09:54", "due": false},
+      {"tick": "09:55", "due": true}
+    ]},
+    {"name": "time away as long as a break counts as one", "start": "09:00", "work": 55, "break": 5, "steps": [
+      {"tick": "09:40", "idle": 300, "due": false, "workStart": "09:40"},
+      {"tick": "10:00", "due": false}
+    ]},
+    {"name": "idle just under a break is still work", "start": "09:00", "work": 55, "break": 5, "steps": [
+      {"tick": "09:10", "idle": 299, "due": false, "workStart": "09:00"}
+    ]},
+    {"name": "a meeting counts and the break follows it", "start": "09:00", "work": 55, "break": 5, "steps": [
+      {"ticks": ["09:58", "10:29"], "idle": 1200, "busy": true, "due": false, "workStart": "09:00"},
+      {"tick": "10:30", "due": true}
+    ]},
+    {"name": "waits for an event that starts soon and for the pause", "start": "09:00", "work": 55, "break": 5, "steps": [
+      {"tick": "10:00", "soon": true, "due": false},
+      {"tick": "10:00", "paused": true, "due": false}
+    ]},
+    {"name": "later waits in the menu bar until the break is taken", "start": "09:00", "work": 55, "break": 5, "steps": [
+      {"tick": "09:55", "due": true},
+      {"defer": true, "pending": true},
+      {"ticks": ["09:56", "10:30"], "due": false, "pending": true},
+      {"restart": "10:31", "pending": false, "workStart": "10:31"},
+      {"ticks": ["10:31", "11:25"], "due": false},
+      {"tick": "11:26", "due": true}
+    ]},
+    {"name": "time away clears a pending break", "start": "09:00", "work": 55, "break": 5, "steps": [
+      {"defer": true},
+      {"tick": "10:00", "idle": 300, "due": false, "pending": false, "workStart": "10:00"}
+    ]},
+    {"name": "a long gap between ticks counts as a break", "start": "09:00", "work": 55, "break": 5, "steps": [
+      {"tick": "09:30", "due": false},
+      {"tick": "17:30", "due": false, "workStart": "17:30"}
+    ]},
+    {"name": "a short schedule", "start": "09:00", "work": 25, "break": 5, "steps": [
+      {"ticks": ["09:01", "09:24"], "due": false},
+      {"tick": "09:25", "due": true}
+    ]},
+    {"name": "a one-minute break comes although the tick is a minute too", "start": "09:00", "work": 25, "break": 1, "steps": [
+      {"ticks": ["09:01", "09:24"], "due": false, "workStart": "09:00"},
+      {"tick": "09:25", "due": true}
+    ]}
+  ],
+  "eventStartsSoon": [
+    {"name": "an alerting event within the break", "events": [{"title": "Standup", "start": "10:03"}], "now": "10:00", "minutes": 5, "expect": true},
+    {"name": "a silenced event", "events": [{"title": "Standup", "start": "10:03", "override": "silenced"}], "now": "10:00", "minutes": 5, "expect": false},
+    {"name": "after the break", "events": [{"title": "Standup", "start": "10:03"}], "now": "10:00", "minutes": 2, "expect": false},
+    {"name": "at the limit", "events": [{"title": "Standup", "start": "10:05"}], "now": "10:00", "minutes": 5, "expect": true},
+    {"name": "a started event", "events": [{"title": "Standup", "start": "10:00"}], "now": "10:00", "minutes": 5, "expect": false}
+  ],
+  "spokenTime": [
+    {"name": "on the hour", "now": "10:00", "expect": "It's 10 o'clock"},
+    {"name": "noon", "now": "12:00", "expect": "It's 12 o'clock"},
+    {"name": "midnight", "now": "00:00", "expect": "It's 12 o'clock"},
+    {"name": "half past", "now": "10:30", "expect": "It's 10:30"},
+    {"name": "the afternoon has no PM", "now": "13:15", "expect": "It's 1:15"},
+    {"name": "after noon", "now": "12:45", "expect": "It's 12:45"},
+    {"name": "a leading zero for the minutes", "now": "09:05", "expect": "It's 9:05"},
+    {"name": "the local hour", "timeZone": "Europe/Berlin", "now": "2026-10-03T10:00Z", "expect": "It's 12 o'clock"}
+  ],
+  "eventPhrase": [
+    {"name": "minutes", "title": "Daily", "minutes": 2, "expect": "Daily in 2 minutes"},
+    {"name": "one minute", "title": "Daily", "minutes": 1, "expect": "Daily in one minute"},
+    {"name": "five minutes", "title": "Daily", "minutes": 5, "expect": "Daily in 5 minutes"}
+  ],
+  "speechInterval": [
+    {"name": "half hour at half past", "interval": 30, "now": "10:30", "expect": true},
+    {"name": "half hour at a quarter", "interval": 30, "now": "10:15", "expect": false},
+    {"name": "off", "interval": 0, "now": "10:00", "expect": false},
+    {"name": "quarter hour", "interval": 15, "now": "10:45", "expect": true},
+    {"name": "hour on the hour", "interval": 60, "now": "10:00", "expect": true},
+    {"name": "hour at half past", "interval": 60, "now": "10:30", "expect": false}
+  ],
+  "speechHours": [
+    {"name": "before the start", "hours": [8, 20], "now": "07:59", "expect": false},
+    {"name": "the start", "hours": [8, 20], "now": "08:00", "expect": true},
+    {"name": "the end is included", "hours": [8, 20], "now": "20:00", "expect": true},
+    {"name": "after the end", "hours": [8, 20], "now": "20:30", "expect": false},
+    {"name": "across midnight, late", "hours": [22, 2], "now": "23:30", "expect": true},
+    {"name": "across midnight, early", "hours": [22, 2], "now": "01:00", "expect": true},
+    {"name": "across midnight, the end", "hours": [22, 2], "now": "02:00", "expect": true},
+    {"name": "across midnight, after the end", "hours": [22, 2], "now": "02:01", "expect": false},
+    {"name": "across midnight, noon", "hours": [22, 2], "now": "12:00", "expect": false}
+  ],
+  "workHours": [
+    {"name": "before the start", "hours": [9, 18], "weekdays": [2, 3, 4, 5, 6], "now": "2026-10-05T08:59", "expect": {"contains": false, "nextChange": "2026-10-05T09:00"}},
+    {"name": "the start is included", "hours": [9, 18], "weekdays": [2, 3, 4, 5, 6], "now": "2026-10-05T09:00", "expect": {"contains": true, "nextChange": "2026-10-05T18:00"}},
+    {"name": "the last minute", "hours": [9, 18], "weekdays": [2, 3, 4, 5, 6], "now": "2026-10-05T17:59", "expect": {"contains": true, "nextChange": "2026-10-05T18:00"}},
+    {"name": "the end is not", "hours": [9, 18], "weekdays": [2, 3, 4, 5, 6], "now": "2026-10-05T18:00", "expect": {"contains": false, "nextChange": "2026-10-06T09:00"}},
+    {"name": "during work", "hours": [9, 18], "weekdays": [2, 3, 4, 5, 6], "now": "2026-10-05T10:30", "expect": {"contains": true, "nextChange": "2026-10-05T18:00"}},
+    {"name": "before work", "hours": [9, 18], "weekdays": [2, 3, 4, 5, 6], "now": "2026-10-05T07:00", "expect": {"contains": false, "nextChange": "2026-10-05T09:00"}},
+    {"name": "a Saturday", "hours": [9, 18], "weekdays": [2, 3, 4, 5, 6], "now": "10:00", "expect": {"contains": false, "nextChange": "2026-10-05T09:00"}},
+    {"name": "across the weekend", "hours": [9, 18], "weekdays": [2, 3, 4, 5, 6], "now": "2026-10-09T18:00", "expect": {"contains": false, "nextChange": "2026-10-12T09:00"}},
+    {"name": "a night span, its first evening", "hours": [22, 6], "weekdays": [6], "now": "2026-10-09T23:00", "expect": {"contains": true, "nextChange": "2026-10-10T06:00"}},
+    {"name": "a night span carries into the next day", "hours": [22, 6], "weekdays": [6], "now": "2026-10-10T03:00", "expect": {"contains": true, "nextChange": "2026-10-10T06:00"}},
+    {"name": "a night span, after its end", "hours": [22, 6], "weekdays": [6], "now": "2026-10-10T07:00", "expect": {"contains": false}},
+    {"name": "a night span, the next evening", "hours": [22, 6], "weekdays": [6], "now": "2026-10-10T23:00", "expect": {"contains": false}},
+    {"name": "a night span, the morning before", "hours": [22, 6], "weekdays": [6], "now": "2026-10-09T03:00", "expect": {"contains": false, "nextChange": "2026-10-09T22:00"}},
+    {"name": "a Saturday night carries into Sunday", "hours": [22, 6], "weekdays": [7], "now": "2026-10-04T02:00", "expect": {"contains": true, "nextChange": "2026-10-04T06:00"}},
+    {"name": "equal hours mean no working hours", "hours": [9, 9], "weekdays": [2, 3, 4, 5, 6], "now": "2026-10-05T10:00", "expect": {"contains": false, "nextChange": null}},
+    {"name": "no weekday means no working hours", "hours": [9, 18], "weekdays": [], "now": "2026-10-05T10:00", "expect": {"contains": false, "nextChange": null}},
+    {"name": "a daylight-saving day, before work", "timeZone": "Europe/Berlin", "hours": [9, 18], "weekdays": [2, 3, 4, 5, 6], "now": "2026-10-26T08:59", "expect": {"contains": false, "nextChange": "2026-10-26T09:00"}},
+    {"name": "a daylight-saving day, at work", "timeZone": "Europe/Berlin", "hours": [9, 18], "weekdays": [2, 3, 4, 5, 6], "now": "2026-10-26T09:00", "expect": {"contains": true}},
+    {"name": "across the clock change", "timeZone": "Europe/Berlin", "hours": [9, 18], "weekdays": [2, 3, 4, 5, 6], "now": "2026-10-25T12:00", "expect": {"contains": false, "nextChange": "2026-10-26T09:00"}}
+  ],
+  "meetingLink": [
+    {"name": "the event URL wins", "url": "https://zoom.us/j/1", "notes": "https://meet.google.com/abc-defg-hij", "expect": {"url": "https://zoom.us/j/1", "provider": "zoom"}},
+    {"name": "a known call link beats other links", "notes": "Agenda: https://docs.example.com/a\nJoin: https://meet.google.com/abc-defg-hij", "expect": {"url": "https://meet.google.com/abc-defg-hij", "provider": "googleMeet"}},
+    {"name": "the location is searched", "location": "https://teams.microsoft.com/l/meetup-join/x", "expect": {"url": "https://teams.microsoft.com/l/meetup-join/x", "provider": "microsoftTeams"}},
+    {"name": "the location comes before the notes", "location": "https://zoom.us/j/1", "notes": "https://meet.google.com/abc-defg-hij", "expect": {"url": "https://zoom.us/j/1", "provider": "zoom"}},
+    {"name": "a known link in the notes beats another in the location", "location": "https://example.com/room", "notes": "https://zoom.us/j/2", "expect": {"url": "https://zoom.us/j/2", "provider": "zoom"}},
+    {"name": "any web link when no call link exists", "notes": "See https://example.com/doc", "expect": {"url": "https://example.com/doc", "provider": "other"}},
+    {"name": "an event URL that is no web link", "url": "mailto:someone@example.com", "notes": "https://zoom.us/j/1", "expect": {"url": "https://zoom.us/j/1", "provider": "zoom"}},
+    {"name": "Teams for personal accounts", "notes": "https://teams.live.com/meet/1", "expect": {"url": "https://teams.live.com/meet/1", "provider": "microsoftTeams"}},
+    {"name": "Webex", "notes": "https://acme.webex.com/meet/jo", "expect": {"url": "https://acme.webex.com/meet/jo", "provider": "webex"}},
+    {"name": "no link", "location": "Room 4", "notes": "Bring coffee", "expect": null},
+    {"name": "nothing at all", "expect": null},
+    {"name": "a sentence's full stop", "notes": "Join: https://zoom.us/j/1?pwd=a.b.", "expect": {"url": "https://zoom.us/j/1?pwd=a.b", "provider": "zoom"}},
+    {"name": "a comma", "notes": "Join https://zoom.us/j/1, then wait", "expect": {"url": "https://zoom.us/j/1", "provider": "zoom"}},
+    {"name": "brackets around the link", "notes": "(https://zoom.us/j/1)", "expect": {"url": "https://zoom.us/j/1", "provider": "zoom"}},
+    {"name": "a Markdown link", "notes": "[Join](https://zoom.us/j/1)", "expect": {"url": "https://zoom.us/j/1", "provider": "zoom"}},
+    {"name": "an HTML link", "notes": "<a href=\"https://zoom.us/j/1\">Join</a>", "expect": {"url": "https://zoom.us/j/1", "provider": "zoom"}},
+    {"name": "quotes and an exclamation mark", "notes": "Join 'https://zoom.us/j/1'!", "expect": {"url": "https://zoom.us/j/1", "provider": "zoom"}},
+    {"name": "brackets that belong to the address", "notes": "https://example.com/wiki/A_(b)", "expect": {"url": "https://example.com/wiki/A_(b)", "provider": "other"}},
+    {"name": "a port and a letter outside ASCII", "notes": "https://example.com:8080/é", "expect": {"url": "https://example.com:8080/%C3%A9", "provider": "other"}},
+    {"name": "capitals stay as written", "notes": "HTTPS://Zoom.us/J/1", "expect": {"url": "HTTPS://Zoom.us/J/1", "provider": "zoom"}},
+    {"name": "the Zoom app scheme", "notes": "zoommtg://zoom.us/join?confno=1", "expect": {"url": "zoommtg://zoom.us/join?confno=1", "provider": "zoom"}},
+    {"name": "the Teams app scheme", "notes": "msteams://teams.microsoft.com/l/x", "expect": {"url": "msteams://teams.microsoft.com/l/x", "provider": "microsoftTeams"}},
+    {"name": "Meet without a scheme", "notes": "Join meet.google.com/abc-defg-hij.", "expect": {"host": "meet.google.com", "path": "/abc-defg-hij", "provider": "googleMeet"}},
+    {"name": "a Zoom subdomain without a scheme", "notes": "us02web.zoom.us/j/1", "expect": {"host": "us02web.zoom.us", "path": "/j/1", "provider": "zoom"}},
+    {"name": "Webex without a scheme", "notes": "acme.webex.com/meet/jo", "expect": {"host": "acme.webex.com", "path": "/meet/jo", "provider": "webex"}},
+    {"name": "www without a scheme", "notes": "www.example.com/a", "expect": {"host": "www.example.com", "path": "/a", "provider": "other"}},
+    {"name": "an e-mail address", "notes": "me@zoom.us", "expect": null},
+    {"name": "an e-mail address on a subdomain", "notes": "me@mail.zoom.us", "expect": null},
+    {"name": "another scheme", "notes": "ftp://zoom.us/a", "expect": null},
+    {"name": "a scheme alone", "notes": "https://", "expect": null},
+    {"name": "a file name", "notes": "notes.txt", "expect": null},
+    {"name": "an IP address", "notes": "192.0.2.1", "expect": null}
+  ],
+  "overlayDisplay": [
+    {"name": "the content stays on its display", "connected": [1, 2], "previous": 2, "pointer": 1, "expect": 2},
+    {"name": "a removed display hands it to the pointer's", "connected": [1, 3], "previous": 2, "pointer": 3, "expect": 3},
+    {"name": "without the pointer, the first display", "connected": [4, 5], "previous": 2, "pointer": null, "expect": 4},
+    {"name": "no display", "connected": [], "previous": 2, "pointer": 1, "expect": null},
+    {"name": "the pointer's display first", "connected": [1, 2], "previous": null, "pointer": 2, "expect": 2},
+    {"name": "a pointer on no connected display", "connected": [1, 2], "previous": null, "pointer": 9, "expect": 1}
+  ],
+  "entrance": [
+    {"name": "a slow fade with the sound", "reduceMotion": false, "expect": {"fade": 2.5, "soundRise": 2.5}},
+    {"name": "Reduce Motion shows it at once", "reduceMotion": true, "expect": {"fade": 0, "soundRise": 2.5}}
+  ]
+}

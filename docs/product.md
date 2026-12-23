@@ -11,6 +11,7 @@ What Leve is, who it is for, and where it stops. The working rules are in
 - [What it does](#what-it-does)
 - [Feel](#feel)
 - [What it will never do](#what-it-will-never-do)
+- [On GNOME](#on-gnome)
 - [How you know it worked](#how-you-know-it-worked)
 - [Constraints](#constraints)
 - [Accepted evidence gaps](#accepted-evidence-gaps)
@@ -18,8 +19,13 @@ What Leve is, who it is for, and where it stops. The working rules are in
 
 ## What it is
 
-A macOS menu bar app that keeps today's time and today's events at the edge of your attention, so
-deep focus never costs you a meeting.
+An app that keeps today's time and today's events at the edge of your attention, so deep focus
+never costs you a meeting. Leve has two shells over one core ([#50](https://github.com/martonpaulo/leve/issues/50)): a macOS menu bar app, and a
+GNOME Shell extension that puts the same line in GNOME's top bar. Both take their decisions from the
+same rules: what the line says, when to warn, when a break is due, and what each attention level
+does. The Swift Kit owns them; the extension's JavaScript copy is held to it by one table of cases
+that both test suites read. A difference between the two shells is written in
+[On GNOME](#on-gnome) with its reason.
 
 ## Who it is for
 
@@ -94,7 +100,39 @@ Every surface answers one question. A new option has to remove more effort than 
   separate decision, not as hidden scope now.
 - **No telemetry.** The only network request is Sparkle's update check against Leve's feed on
   GitHub; nothing about the person, the Mac or the calendars leaves it ([#7](https://github.com/martonpaulo/leve/issues/7)). The Apple Events that
-  pause media stay on the Mac ([#2](https://github.com/martonpaulo/leve/issues/2)).
+  pause media stay on the Mac ([#2](https://github.com/martonpaulo/leve/issues/2)). The GNOME extension makes no network request at all ([#50](https://github.com/martonpaulo/leve/issues/50)).
+
+## On GNOME
+
+The extension does what the macOS app does, with GNOME's own parts ([#50](https://github.com/martonpaulo/leve/issues/50)). Each part, and what is
+missing and why:
+
+- **Top bar line, icon, moon off work, menu with today's events, all-day section, Join, hidden
+  events, Pause Alerts, Take a Break Now:** as on macOS, in the extension's own panel button and menu.
+- **Calendars:** read, read-only, from Evolution Data Server, where GNOME keeps its calendars and
+  online accounts. An event declined by the owner is left out only when the calendar names its
+  owner's address; a local calendar names none.
+- **Notification:** GNOME's notifications, with Join. GNOME has no time-sensitive delivery, so there
+  is no "Show notifications during Focus"; Do Not Disturb holds the banner back.
+- **Full-screen alert and break:** drawn by the extension over every monitor, the content on one.
+  The countdown is a line of text, not a ring, and the sound is the sound theme's, without the rising
+  bowl tone and music-box phrase of macOS.
+- **Breaks:** after 55 minutes of work, from the same rules. They stay off while GNOME's own break
+  reminders (Settings › Wellbeing) are on, and the Breaks page says so: two break screens would
+  compete, and GNOME's knows nothing of meetings.
+- **Spoken time and spoken events:** through a speech program, Speech Dispatcher (`spd-say`) or eSpeak
+  NG (`espeak-ng`), which GNOME does not include. Without one, the Alerts page says that it is
+  missing, and nothing is spoken. There is no voice choice.
+- **Pause Music and Videos:** pauses every player that plays through MPRIS, the standard media
+  interface of Linux players and browsers. An app without MPRIS keeps playing. MPRIS asks for no
+  permission, so there is no "kept playing" notification and no fix in Settings ([#12](https://github.com/martonpaulo/leve/issues/12) is macOS only).
+- **A microphone in use means a call:** read from the sound server through GNOME Shell's own mixer,
+  as its microphone icon does.
+- **Attention for each calendar, working hours, pause, per-event choices:** in the extension's
+  preferences and its GSettings. "Hide All Repeats" and "Dismiss All Repeats" are not on GNOME yet.
+- **Not on GNOME:** updates (Sparkle is macOS only; the extension is installed again from this
+  repository), Open at login (an extension runs with the session), Report a Bug and the Debug tab.
+- GNOME 51 only, installed from this repository; it is not published on extensions.gnome.org.
 
 ## How you know it worked
 
@@ -106,6 +144,8 @@ The owner stops missing meetings while working, and does not open Calendar to ch
   Built with SwiftPM (tools 6.2) and the newest SDK; `scripts/verify-minimum-macos.sh` refuses a
   packaged app that needs more.
 - Calendar access through EventKit (read-only) and notifications through UserNotifications.
+- On GNOME: GNOME Shell 51, calendars through Evolution Data Server (read-only), notifications
+  through GNOME's message tray, settings in the extension's GSettings. No binary in the extension.
 - Distributed directly, like WindowHop: a Developer ID signed and notarized disk image on GitHub
   Releases, the Homebrew cask `martonpaulo/tap/leve`, and Sparkle updates ([#7](https://github.com/martonpaulo/leve/issues/7)). The release policy
   is in [`AGENTS.md`](../AGENTS.md).

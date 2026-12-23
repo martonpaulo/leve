@@ -5,6 +5,17 @@ and Leve uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Leve on GNOME: a GNOME Shell extension for GNOME 51, installed from this repository. It shows the
+  same line in the top bar, today's events with Join, a notification and a calm full screen on every
+  monitor before each event, breaks, and the spoken time when a speech program is installed.
+
+### Fixed
+
+- A one-minute break now comes. Before, with "Break for" set to 1 minute, the count started again
+  every minute, on macOS too.
+
 ## [0.4.0] - 2026-12-22
 
 ### Changed

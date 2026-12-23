@@ -3,7 +3,7 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help build test kit-test lint format validate check app dmg icon keys appcast strings install uninstall run clean
+.PHONY: help build test kit-test gnome-test gnome-pack gnome-session-test lint format validate check app dmg icon keys appcast strings install uninstall run clean
 
 # Any compiler warning fails `build` and `test`: Package.swift turns warnings into errors, and
 # scripts/fail-on-warnings.sh fails on any `warning:` line that still points into a project file.
@@ -35,6 +35,17 @@ test: ## Swift Testing suites; fail on any warning
 
 kit-test: ## Build LeveKit and run its tests only, on macOS or Linux; fail on any warning
 	@scripts/kit-test.sh
+
+# The GNOME extension (#50): its rules are held to the Kit by Tests/SharedCases/cases.json.
+gnome-test: ## The GNOME extension's JavaScript tests in gjs, with the shared table of cases
+	@scripts/gnome-test.sh
+
+gnome-pack: ## Pack the GNOME extension into build/, for gnome-extensions install
+	@mkdir -p build
+	@gnome-extensions pack gnome/leve@martonpaulo --extra-source=lib --extra-source=icons --out-dir build --force
+
+gnome-session-test: ## Prove the extension in a separate headless GNOME Shell; pictures in artifacts/gnome-session
+	@scripts/gnome-test.sh --session
 
 lint: ## SwiftLint, then swift-format lint; read-only, fails on any finding
 	@swiftlint lint --strict --quiet

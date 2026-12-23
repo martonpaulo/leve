@@ -9,6 +9,13 @@ The modules and patterns every change follows, moved from `AGENTS.md`.
   [#46](https://github.com/martonpaulo/leve/issues/46)). Only `MeetingLink` differs: Linux has no `NSDataDetector`,
   so a pattern finds the links, and the same tests hold both to the same answers. `scripts/swift_layers.py`
   fails when a Kit file imports an app framework; its rules are in `scripts/swift_layers.json`.
+- **Two shells over one core** ([#50](https://github.com/martonpaulo/leve/issues/50)). The GNOME Shell extension in `gnome/leve@martonpaulo`
+  is the second shell. GNOME's rules forbid a binary in an extension, so the rules are written again
+  in JavaScript (`lib/rules.js`, `lib/zone.js`). `Tests/SharedCases/cases.json` holds both copies to
+  the same answers: `SharedCaseTests.swift` checks every expected value against the Kit, and
+  `gnome/tests/cases.test.js` checks the JavaScript copy; `dry-check.json` `twins` names each rule.
+  A rule changes in the Kit first. `lib/controller.js` is the extension's `AppModel`. Its own rules
+  are in [`gnome/AGENTS.md`](../gnome/AGENTS.md).
 - **`AppModel`** is the one coordinator: a minute tick drives the menu bar text, the full-screen
   alert and the spoken time; notifications are scheduled ahead and replanned when a setting, an
   override, the pause or the calendar changes.

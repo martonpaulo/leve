@@ -67,6 +67,24 @@
    "site/scripts/main.js": {
     "number": 2
    }
+  },
+  "accepted": {
+   "gnome/leve@martonpaulo/lib/overlay.js": {
+    "colour": {
+     "count": 1,
+     "reason": "the CSS form of the wash color, built from the calendar's color and the named WASH_OPACITY"
+    },
+    "number": {
+     "count": 1,
+     "reason": "the end of the three hex pairs of a #rrggbb color, read once in rgb()"
+    }
+   },
+   "gnome/leve@martonpaulo/lib/rules.js": {
+    "url": {
+     "count": 1,
+     "reason": "the scheme MeetingLink.swift gives an address written without one; the shared table holds both"
+    }
+   }
   }
  },
  "duplicates": {
@@ -86,5 +104,72 @@
   ],
   "exclude": [],
   "repeated": {}
+ },
+ "twins": {
+  "rules": [
+   {
+    "rule": "event attention",
+    "owner": "Sources/LeveKit/Attention.swift",
+    "other": "gnome/leve@martonpaulo/lib/rules.js",
+    "pattern": "blocksScreen",
+    "golden": "Tests/SharedCases/cases.json"
+   },
+   {
+    "rule": "background events",
+    "owner": "Sources/LeveKit/CalendarEvent.swift",
+    "other": "gnome/leve@martonpaulo/lib/rules.js",
+    "pattern": "(?i)background_?duration",
+    "golden": "Tests/SharedCases/cases.json"
+   },
+   {
+    "rule": "menu bar status",
+    "owner": "Sources/LeveKit/MenuBarStatus.swift",
+    "other": "gnome/leve@martonpaulo/lib/rules.js",
+    "pattern": "showsPendingBreak",
+    "golden": "Tests/SharedCases/cases.json"
+   },
+   {
+    "rule": "alert planning",
+    "owner": "Sources/LeveKit/AlertPlanner.swift",
+    "other": "gnome/leve@martonpaulo/lib/rules.js",
+    "pattern": "(?i)full_?screen_?grace",
+    "golden": "Tests/SharedCases/cases.json"
+   },
+   {
+    "rule": "spoken time",
+    "owner": "Sources/LeveKit/SpokenTime.swift",
+    "other": "gnome/leve@martonpaulo/lib/rules.js",
+    "pattern": "o'clock",
+    "golden": "Tests/SharedCases/cases.json"
+   },
+   {
+    "rule": "working hours",
+    "owner": "Sources/LeveKit/WorkHours.swift",
+    "other": "gnome/leve@martonpaulo/lib/rules.js",
+    "pattern": "previousWeekday",
+    "golden": "Tests/SharedCases/cases.json"
+   },
+   {
+    "rule": "break count",
+    "owner": "Sources/LeveKit/BreakTracker.swift",
+    "other": "gnome/leve@martonpaulo/lib/rules.js",
+    "pattern": "eventStartsSoon",
+    "golden": "Tests/SharedCases/cases.json"
+   },
+   {
+    "rule": "meeting links",
+    "owner": "Sources/LeveKit/MeetingLink.swift",
+    "other": "gnome/leve@martonpaulo/lib/rules.js",
+    "pattern": "teams\\.live\\.com",
+    "golden": "Tests/SharedCases/cases.json"
+   },
+   {
+    "rule": "overlay display",
+    "owner": "Sources/LeveKit/OverlayDisplay.swift",
+    "other": "gnome/leve@martonpaulo/lib/rules.js",
+    "pattern": "soundRise",
+    "golden": "Tests/SharedCases/cases.json"
+   }
+  ]
  }
 }

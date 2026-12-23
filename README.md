@@ -47,6 +47,36 @@ Or build it from source, with Xcode 26 or later ([`CONTRIBUTING.md`](CONTRIBUTIN
 git clone https://github.com/martonpaulo/leve.git && cd leve && make install
 ```
 
+## On GNOME
+
+Leve also runs on GNOME 51, as a GNOME Shell extension over the same rules ([#50](https://github.com/martonpaulo/leve/issues/50)). It is installed
+from this repository; it is not on extensions.gnome.org. With `gjs` and GNOME's tools installed:
+
+```bash
+git clone https://github.com/martonpaulo/leve.git && cd leve && make gnome-pack
+gnome-extensions install --force build/leve@martonpaulo.shell-extension.zip
+```
+
+Log out and in, then turn Leve on in the Extensions app, or with
+`gnome-extensions enable leve@martonpaulo`. Its preferences open from the menu's Settings….
+
+What differs on GNOME, and why:
+
+- **Calendars** come from Evolution Data Server: add accounts in Settings › Online Accounts.
+- **Spoken time** needs a speech program, which GNOME does not include: install Speech Dispatcher
+  (`spd-say`) or eSpeak NG (`espeak-ng`). Without one, the Alerts page says so and Leve stays quiet.
+- **Breaks** stay off while GNOME's own break reminders (Settings › Wellbeing) are on, so two break
+  screens never compete; the Breaks page says so.
+- **Pause Music and Videos** pauses the players and browsers that use MPRIS, Linux's standard media
+  interface; an app without it keeps playing.
+- **Missing on GNOME:** updates (the extension is installed again from this repository), the rising
+  bowl tone and the countdown ring of the full screen (a sound-theme sound and a countdown line
+  instead), the voice choice, "Show notifications during Focus" (GNOME has no time-sensitive
+  delivery), "Hide All Repeats", Open at login (an extension runs with the session), Report a Bug
+  and the Debug tab. The full list is in [`docs/product.md`](docs/product.md#on-gnome).
+
+To remove it: `gnome-extensions uninstall leve@martonpaulo`.
+
 ## Use it
 
 Click the leaf in the menu bar:

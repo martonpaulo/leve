@@ -1,0 +1,68 @@
+/* Leve on GNOME: light, few words, soft colors, no badges and no red (docs/product.md, Feel). */
+
+.leve-panel-counter,
+.leve-panel-text {
+  padding-left: 6px;
+}
+
+.leve-calendar-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  margin-right: 8px;
+}
+
+.leve-menu-note {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.leve-overlay-content {
+  spacing: 18px;
+  padding: 48px;
+  max-width: 720px;
+  text-align: center;
+}
+
+.leve-overlay-title {
+  font-size: 28pt;
+  font-weight: 600;
+  color: #ffffff;
+  text-align: center;
+}
+
+.leve-overlay-line,
+.leve-overlay-countdown {
+  font-size: 15pt;
+  color: rgba(255, 255, 255, 0.82);
+  text-align: center;
+}
+
+.leve-overlay-buttons {
+  spacing: 12px;
+  padding-top: 12px;
+}
+
+.leve-overlay-button {
+  font-size: 13pt;
+  padding: 10px 22px;
+  border-radius: 999px;
+}
+
+.leve-overlay-default {
+  background-color: rgba(255, 255, 255, 0.92);
+  color: #1d2430;
+}
+
+.leve-overlay-link {
+  background-color: transparent;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 11pt;
+}
+
+.leve-breath {
+  width: 160px;
+  height: 160px;
+  border-radius: 80px;
+  background-color: rgba(143, 196, 160, 0.55);
+  margin-bottom: 12px;
+}

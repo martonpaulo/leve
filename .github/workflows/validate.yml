@@ -54,7 +54,7 @@ jobs:
           fi
           CHANGED=$(git diff --name-only "$BASE" "${{ github.sha }}")
           echo "changed files:"; echo "$CHANGED"
-          if echo "$CHANGED" | grep -qE '^(Sources/|Tests/|Support/|scripts/|Makefile|Package\.swift|Package\.resolved|\.swift-format|\.swiftlint\.yml|AGENTS\.md|\.github/workflows/validate\.yml)'; then
+          if echo "$CHANGED" | grep -qE '^(Sources/|Tests/|Support/|scripts/|gnome/|Makefile|Package\.swift|Package\.resolved|\.swift-format|\.swiftlint\.yml|AGENTS\.md|\.github/workflows/validate\.yml)'; then
             echo "swift=true" >> "$GITHUB_OUTPUT"
           else
             echo "swift=false" >> "$GITHUB_OUTPUT"
@@ -76,6 +76,20 @@ jobs:
         run: python3 scripts/swift_layers.py
       - name: Build and test LeveKit
         run: scripts/kit-test.sh
+
+  # The GNOME extension's JavaScript rules, in gjs, held to the same table of cases that kit-linux's
+  # Swift tests read (#50). Ubuntu's gjs package runs them: the extension's own engine.
+  gnome:
+    needs: scope
+    if: needs.scope.outputs.swift == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install gjs and the schema compiler
+        run: sudo apt-get update && sudo apt-get install -y gjs libglib2.0-bin
+      - name: JavaScript tests and the settings schema
+        run: scripts/gnome-test.sh
 
   check:
     needs: scope

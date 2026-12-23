@@ -18,6 +18,9 @@ Leve opens in the menu bar and asks for calendar and notification access once.
 | `make build` | Builds the package and fails on any warning. |
 | `make test` | Runs the Swift Testing suites. |
 | `make kit-test` | Builds the logic target `LeveKit` and runs its tests, without the app. It works on Linux too, with Swift 6.2 or later; there, use it and not a plain `swift build`, which deletes `Package.resolved`. |
+| `make gnome-test` | Runs the GNOME extension's JavaScript tests in gjs, with the shared table of cases, and checks its settings schema. |
+| `make gnome-pack` | Packs the GNOME extension into `build/leve@martonpaulo.shell-extension.zip`, for `gnome-extensions install`. |
+| `make gnome-session-test` | Proves the extension in a separate headless GNOME Shell with a made-up calendar, in a throwaway folder, in about four minutes; pictures go to `artifacts/gnome-session/`. |
 | `make lint` | Runs SwiftLint and swift-format lint without changing files. |
 | `make format` | Rewrites the sources with swift-format. |
 | `make validate` | Checks the version, build number, agent rules, the logic target's imports, the layers in `scripts/swift_layers.json` and the changelog. |

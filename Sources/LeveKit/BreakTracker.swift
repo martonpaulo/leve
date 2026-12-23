@@ -41,6 +41,9 @@ public struct BreakTracker: Sendable, Equatable {
     /// The previous tick. A gap at least as long as a break means the Mac slept or Leve was not
     /// running, which is time away, whatever the input idle time says.
     private var lastTick: Date?
+    /// The minute tick itself is one minute apart, so a shorter gap is never time away: without
+    /// this, a one-minute break would restart its own count at every tick (#50).
+    private static let shortestGapAway: TimeInterval = 120
 
     public init(now: Date) {
         workStart = now
@@ -51,7 +54,7 @@ public struct BreakTracker: Sendable, Equatable {
         let breakSeconds = Double(schedule.breakMinutes * 60)
         let gap = lastTick.map { now.timeIntervalSince($0) } ?? 0
         lastTick = now
-        if gap >= breakSeconds || (!context.isBusy && context.idleSeconds >= breakSeconds) {
+        if gap >= max(breakSeconds, Self.shortestGapAway) || (!context.isBusy && context.idleSeconds >= breakSeconds) {
             restart(now: now)
             return false
         }
