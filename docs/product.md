@@ -132,7 +132,8 @@ missing and why:
   preferences and its GSettings. "Hide All Repeats" and "Dismiss All Repeats" are not on GNOME yet.
 - **Not on GNOME:** updates (Sparkle is macOS only; the extension is installed again from this
   repository), Open at login (an extension runs with the session), Report a Bug and the Debug tab.
-- GNOME 51 only, installed from this repository; it is not published on extensions.gnome.org.
+- GNOME 51 only, installed from this repository; it is not published on
+  extensions.gnome.org, and that is not planned (owner, 2026-12-23).
 
 ## How you know it worked
 
