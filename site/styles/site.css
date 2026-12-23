@@ -41,17 +41,6 @@ h2 {
   border-radius: 99px;
 }
 
-/* One short link needs no row of its own: it stays at the brand's right at every width. */
-.site-header-inner {
-  display: flex;
-  flex-wrap: nowrap;
-  justify-content: space-between;
-}
-
-.site-header nav {
-  width: auto;
-}
-
 .brand {
   min-height: 2.75rem;
 }
