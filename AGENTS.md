@@ -12,6 +12,7 @@
 - Public identifiers: bundle identifier `com.martonpaulo.leve`; executable `Leve`; app `Leve.app`.
 - Landing page: <https://leve.martonpaulo.com/> (`site/CNAME`), published from `site/` by `.github/workflows/deploy.yml` after `Validate` passes on `main` ([#28](https://github.com/martonpaulo/leve/issues/28)). `site-source/` holds its content, colors and font, `product.json` its paths and privacy text, `site/styles/site.css` and `site/scripts/demo.js` its own look and demonstration ([#60](https://github.com/martonpaulo/leve/issues/60)); Workbench's `bench-setup/scripts/site.mjs build` writes `site/`, and `scripts/validate-site.sh` checks it. The page links the latest release's disk image and the Homebrew cask; a release moves its version in `site-source/`.
 - Asset folders: `site/social-card.jpg`: the picture a shared link shows, drawn by `scripts/social-card.sh`.
+- README header: Workbench's `bench-setup/scripts/readme_header.py write` draws it, `docs/readme/header/` and the card's last line from `product.json`; never edit them by hand, and run its `check` before a commit that touches one ([#58](https://github.com/martonpaulo/leve/issues/58)).
 - License: `MIT`
 - Copyright: 2026 Marton Paulo
 - Development language: English.

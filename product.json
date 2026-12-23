@@ -21,5 +21,61 @@
     "rights": "Leve holds no data about you, so there is nothing to see, correct or delete here.",
     "contact": "info+leve@martonpaulo.com",
     "changed": "2026-12-23"
-  }
+  },
+  "model": "install",
+  "colors": {
+    "action": {
+      "fill": "#0b6f7a",
+      "text": "#ffffff"
+    },
+    "brand": "#0b6f7a"
+  },
+  "sentence": "Today's time and today's events at the edge of your attention, in the macOS menu bar, so deep focus never costs you a meeting.",
+  "cover": {
+    "path": "site/social-card.jpg",
+    "alt": "Leve's icon and name, the words Deep focus never costs you a meeting, and Free for Mac and GNOME, beside a countdown ring that says Meeting in 0:42, with a leaf at the end of the time left.",
+    "offer": "Free for Mac and GNOME"
+  },
+  "site": "https://leve.martonpaulo.com/",
+  "glyph": {
+    "path": "design/leaf.svg"
+  },
+  "listings": [
+    {
+      "store": "mac-app-store",
+      "state": "planned",
+      "issue": "https://github.com/martonpaulo/leve/issues/52"
+    }
+  ],
+  "ways": [
+    {
+      "words": "Download for Mac",
+      "url": "https://github.com/martonpaulo/leve/releases/latest"
+    },
+    {
+      "words": "Install on GNOME",
+      "url": "https://github.com/martonpaulo/leve#on-gnome"
+    }
+  ],
+  "facts": [
+    {
+      "label": "version"
+    },
+    {
+      "label": "released"
+    },
+    {
+      "label": "works with",
+      "value": "macOS 26+, GNOME 51",
+      "url": "https://github.com/martonpaulo/leve#requirements"
+    }
+  ],
+  "states": [
+    {
+      "label": "validate"
+    },
+    {
+      "label": "deploy"
+    }
+  ]
 }

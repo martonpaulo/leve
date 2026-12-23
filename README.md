@@ -1,9 +1,25 @@
+<!-- header:start: written by readme_header.py from product.json; never edit by hand -->
+
+<div align="center">
+
+<a href="https://leve.martonpaulo.com/"><img src="site/social-card.jpg" width="100%" alt="Leve&#x27;s icon and name, the words Deep focus never costs you a meeting, and Free for Mac and GNOME, beside a countdown ring that says Meeting in 0:42, with a leaf at the end of the time left."></a>
+
 # Leve
 
-Today's time and today's events at the edge of your attention, in the macOS menu bar, so deep focus
-never costs you a meeting.
+Today's time and today's events at the edge of your attention, in the macOS menu bar, so deep focus never costs you a meeting.
 
-Website: <https://leve.martonpaulo.com/>
+<a href="https://github.com/martonpaulo/leve/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/header/download-for-mac-dark.svg"><img src="docs/readme/header/download-for-mac-light.svg" height="66" align="middle" alt="Download for Mac"></picture></a> &nbsp; <a href="https://github.com/martonpaulo/leve#on-gnome"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/header/install-on-gnome-dark.svg"><img src="docs/readme/header/install-on-gnome-light.svg" height="56" align="middle" alt="Install on GNOME"></picture></a> &nbsp; <a href="https://leve.martonpaulo.com/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/header/website-dark.svg"><img src="docs/readme/header/website-light.svg" height="56" align="middle" alt="Visit the Website"></picture></a>
+
+<a href="https://github.com/martonpaulo/leve/releases"><img src="https://img.shields.io/github/v/release/martonpaulo/leve?label=version&amp;style=flat&amp;labelColor=30363d&amp;color=0b6f7a" height="20" alt="version"></a>
+<a href="https://github.com/martonpaulo/leve/releases"><img src="https://img.shields.io/github/release-date/martonpaulo/leve?label=released&amp;style=flat&amp;labelColor=30363d&amp;color=0b6f7a" height="20" alt="released"></a>
+<a href="https://github.com/martonpaulo/leve#requirements"><img src="https://img.shields.io/badge/works%20with-macOS%2026%2B%2C%20GNOME%2051-0b6f7a?style=flat&amp;labelColor=30363d" height="20" alt="works with macOS 26+, GNOME 51"></a>
+
+<a href="https://github.com/martonpaulo/leve/actions/workflows/validate.yml"><img src="https://img.shields.io/github/actions/workflow/status/martonpaulo/leve/validate.yml?branch=main&amp;style=flat&amp;labelColor=30363d&amp;label=validate" height="20" alt="validate"></a>
+<a href="https://github.com/martonpaulo/leve/actions/workflows/deploy.yml"><img src="https://img.shields.io/github/actions/workflow/status/martonpaulo/leve/deploy.yml?branch=main&amp;style=flat&amp;labelColor=30363d&amp;label=deploy" height="20" alt="deploy"></a>
+
+</div>
+
+<!-- header:end -->
 
 ## Why Leve
 

@@ -24,7 +24,7 @@ h1 { margin: auto 0; font: 400 82px/.98 "Hanken Grotesk", sans-serif; letter-spa
 .store-line { display: flex; align-items: center; gap: 30px; height: 46px; font-size: 26px; white-space: nowrap; }
 /* The line stays white and short: the ground grows lighter to the right, and the mint #d9fff4 of the
    approved "Also for GNOME" measured 4.0:1 on the rendered JPEG, under 4.5:1. */
-.store-line b { font-weight: inherit; line-height: 1; text-box: trim-both cap alphabetic; }
+.store-line span { font-weight: inherit; line-height: 1; text-box: trim-both cap alphabetic; }
 </style>
 <div class="card">
   <svg class="scene" width="1200" height="630" aria-hidden="true">
@@ -46,11 +46,8 @@ h1 { margin: auto 0; font: 400 82px/.98 "Hanken Grotesk", sans-serif; letter-spa
   <div class="copy">
     <div class="name"><img src="../../site/assets/app-icon.png" alt="">Leve</div>
     <h1>Deep focus never costs you a meeting</h1>
-    <!-- The store line, the card's last line. A store is named here only when its page for Leve is
-         public. The Mac App Store page is not public yet (martonpaulo/leve#52, #57), so the line
-         holds today's offer in words, with no store name and no logo. GNOME is named because anyone
-         can install the extension today from the public repository (README, "On GNOME").
-         martonpaulo/workbench#3127 will let a script own this element from Leve's record. -->
-    <div class="store-line" id="store-line"><b>Free for Mac and GNOME</b></div>
+    <!-- The card's last line, written by Workbench's readme_header.py from product.json: today's offer,
+         or the stores once a store page is public (martonpaulo/workbench#3127). Never edit it by hand. -->
+    <div class="store-line" id="last-line"><span>Free for Mac and GNOME</span></div>
   </div>
 </div>
