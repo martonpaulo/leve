@@ -54,6 +54,13 @@ else
   [[ $unreleased == 1 ]] || fail "CHANGELOG.md needs exactly one ## [Unreleased] heading, found $unreleased"
 fi
 
+# `make icon` draws the app icon's teal in three scripts: each must hold the fill of Support/AppIcon.icon.
+IFS=, read -r red green blue _ < <(plutil -extract fill.solid raw Support/AppIcon.icon/icon.json | sed 's/^extended-srgb://')
+for script in render-site-icons render-dmg-background render-installer-icon; do
+  grep -qF "NSColor(srgbRed: $red, green: $green, blue: $blue, alpha: 1)" "scripts/$script.swift" \
+    || fail "scripts/$script.swift does not draw the fill of Support/AppIcon.icon ($red, $green, $blue)"
+done
+
 # The public page (#28): scripts/validate-site.sh is skill-deck's canonical copy; never edit it here.
 scripts/validate-site.sh >/dev/null || fail "site/ fails scripts/validate-site.sh"
 # Text fills its column and the scrollbar's space is reserved (martonpaulo/workbench#2124):
