@@ -61,20 +61,13 @@ only its event alerts.
 - Asks for a break after 55 minutes of work: "Stop. Breathe. Look away." for 5 minutes over a
   slowly breathing circle and a short music-box phrase, with Skip This Break and Take It Later. Take It Later hides the
   break and leaves "Break due" beside the menu bar icon until the owner takes it with "Take a
-  Break Now"; it never comes back full screen on its own (Decided on [#19](https://github.com/martonpaulo/leve/issues/19)). When sound plays as
-  the break starts, a third button, Pause Music and Videos, pauses it (Decided on [#13](https://github.com/martonpaulo/leve/issues/13)). On by
-  default, with its
+  Break Now"; it never comes back full screen on its own (Decided on [#19](https://github.com/martonpaulo/leve/issues/19)). On by default, with its
   own Settings tab. Time away from the Mac counts as a break. "Take a Break Now" in the menu starts
   one at once, and it counts like the others (Decided on [#9](https://github.com/martonpaulo/leve/issues/9)).
   Breaks never cover an event or a call (a microphone in use), but that time counts as work, so a
   break that falls due during it appears right after.
-  A break never pauses sound on its own: only that button pauses Music, Spotify and TV and the
-  playing videos of every Brave, Chrome and Safari tab, with Apple Events; it never resumes them
-  and never opens an app (Decided on [#2](https://github.com/martonpaulo/leve/issues/2), [#20](https://github.com/martonpaulo/leve/issues/20)). When an app kept
-  playing, a notification after the break names it, and clicking it opens Settings › Breaks at
-  the fix: the browser's "Allow JavaScript from Apple Events", or Leve allowed in System Settings ›
-  Automation. That fix shows in Settings only while the problem exists, and the same unchanged
-  problem is notified again only after 7 days (Decided on [#12](https://github.com/martonpaulo/leve/issues/12)).
+  A break never pauses music or videos, and the Mac app controls no other app (Decided on
+  [#53](https://github.com/martonpaulo/leve/issues/53)). Only the GNOME extension has a button for it ([On GNOME](#on-gnome)).
 - Says the time on the half hour (or every 15 or 60 minutes) between chosen hours, 8:00 to 20:00
   by default, and stays quiet during events.
 - Says the next event's name a couple of minutes before it starts ("Standup in 2 minutes"), at
@@ -99,8 +92,7 @@ Every surface answers one question. A new option has to remove more effort than 
 - **No sync, account or server.** Settings live on this Mac. iOS and notes may return later as a
   separate decision, not as hidden scope now.
 - **No telemetry.** The only network request is Sparkle's update check against Leve's feed on
-  GitHub; nothing about the person, the Mac or the calendars leaves it ([#7](https://github.com/martonpaulo/leve/issues/7)). The Apple Events that
-  pause media stay on the Mac ([#2](https://github.com/martonpaulo/leve/issues/2)). The GNOME extension makes no network request at all ([#50](https://github.com/martonpaulo/leve/issues/50)).
+  GitHub; nothing about the person, the Mac or the calendars leaves it ([#7](https://github.com/martonpaulo/leve/issues/7)). The GNOME extension makes no network request at all ([#50](https://github.com/martonpaulo/leve/issues/50)).
 
 ## On GNOME
 
@@ -123,9 +115,13 @@ missing and why:
 - **Spoken time and spoken events:** through a speech program, Speech Dispatcher (`spd-say`) or eSpeak
   NG (`espeak-ng`), which GNOME does not include. Without one, the Alerts page says that it is
   missing, and nothing is spoken. There is no voice choice.
-- **Pause Music and Videos:** pauses every player that plays through MPRIS, the standard media
-  interface of Linux players and browsers. An app without MPRIS keeps playing. MPRIS asks for no
-  permission, so there is no "kept playing" notification and no fix in Settings ([#12](https://github.com/martonpaulo/leve/issues/12) is macOS only).
+- **Pause Music and Videos, on GNOME only:** when a player plays as the break starts, the break
+  screen has this third button. It pauses every player that plays through MPRIS, the standard media
+  interface of Linux players and browsers. An app without MPRIS keeps playing. A break never pauses
+  on its own, and nothing is resumed after it. MPRIS asks for no permission. The Mac app has no such
+  button, because there it needs permission to control other apps, which the Mac App Store may refuse
+  ([#53](https://github.com/martonpaulo/leve/issues/53)). The table of cases that both suites read holds no case for it, since it was never a
+  shared rule.
 - **A microphone in use means a call:** read from the sound server through GNOME Shell's own mixer,
   as its microphone icon does.
 - **Attention for each calendar, working hours, pause, per-event choices:** in the extension's

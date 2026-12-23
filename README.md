@@ -67,8 +67,9 @@ What differs on GNOME, and why:
   (`spd-say`) or eSpeak NG (`espeak-ng`). Without one, the Alerts page says so and Leve stays quiet.
 - **Breaks** stay off while GNOME's own break reminders (Settings › Wellbeing) are on, so two break
   screens never compete; the Breaks page says so.
-- **Pause Music and Videos** pauses the players and browsers that use MPRIS, Linux's standard media
-  interface; an app without it keeps playing.
+- **Pause Music and Videos** is on GNOME only: when a player plays, the break screen offers it, and it
+  pauses the players and browsers that use MPRIS, Linux's standard media interface. An app without it
+  keeps playing.
 - **Missing on GNOME:** updates (the extension is installed again from this repository), the rising
   bowl tone and the countdown ring of the full screen (a sound-theme sound and a countdown line
   instead), the voice choice, "Show notifications during Focus" (GNOME has no time-sensitive
@@ -99,9 +100,7 @@ In the full-screen alert, <kbd>Return</kbd> joins the call and <kbd>Esc</kbd> cl
 - **Alerts:** when the notification and the full screen arrive; how often, between which hours and
   in which voice Leve says the time; whether it says upcoming events.
 - **Breaks:** whether Leve asks for breaks, after how much work and for how long, and the soft
-  sound. A break never pauses your music on its own: when sound plays, the break screen offers
-  Pause Music and Videos for Music, Spotify, TV and the videos in Brave, Chrome and Safari. When
-  an app kept playing, a notification after the break opens the fix here.
+  sound.
 - **Calendars:** for each calendar, All alerts, No full screen, No alerts, or Hidden.
 - **About:** the version, and whether Leve checks for updates automatically.
 
@@ -110,9 +109,7 @@ In the full-screen alert, <kbd>Return</kbd> joins the call and <kbd>Esc</kbd> cl
 Leve reads today's events from the calendars on this Mac and keeps its settings on this Mac. The
 only thing it sends over the network is the update check: it reads Leve's update feed on GitHub,
 once a day or when you choose Check for Updates…. Nothing about you, your Mac or your calendars
-leaves it. Turn automatic checks off in Settings ▸ About. If you press Pause Music and Videos in a
-break, Leve asks those apps on this Mac to pause, after macOS asks you once for each. To offer that
-button, Leve checks whether any app plays sound, without listening to it.
+leaves it. Turn automatic checks off in Settings ▸ About.
 
 ## Limitations
 

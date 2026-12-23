@@ -11,6 +11,11 @@ and Leve uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   same line in the top bar, today's events with Join, a notification and a calm full screen on every
   monitor before each event, breaks, and the spoken time when a speech program is installed.
 
+### Removed
+
+- Pause Music and Videos on the Mac, with its notification and its fix in Settings, Breaks. Leve for
+  Mac no longer asks for permission to control other apps. Leve on GNOME keeps the button.
+
 ### Fixed
 
 - A one-minute break now comes. Before, with "Break for" set to 1 minute, the count started again

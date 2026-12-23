@@ -6,8 +6,6 @@
 	     Developer ID provisioning profile may carry it: without the profile, macOS stops the app at launch. -->
 	<key>com.apple.security.personal-information.calendars</key>
 	<true/>
-	<key>com.apple.security.automation.apple-events</key>
-	<true/>
 	<key>com.apple.developer.usernotifications.communication</key>
 	<true/>
 </dict>

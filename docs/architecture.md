@@ -3,7 +3,7 @@
 The modules and patterns every change follows, moved from `AGENTS.md`.
 
 - **`LeveKit`** holds every rule as pure value types and imports only Foundation:
-  `MenuBarStatus`, `AlertPlanner`, `EventAttention`, `SpokenTime`, `MeetingLink`, `BreakTracker`, `OverlayDisplay`, `MediaPause`, `WorkHours`, `BugReport`. A new rule goes
+  `MenuBarStatus`, `AlertPlanner`, `EventAttention`, `SpokenTime`, `MeetingLink`, `BreakTracker`, `OverlayDisplay`, `WorkHours`, `BugReport`. A new rule goes
   there with a Swift Testing test; the app target only reads the system and draws.
 - **`LeveKit` also builds and is tested on Linux** (`make kit-test`,
   [#46](https://github.com/martonpaulo/leve/issues/46)). Only `MeetingLink` differs: Linux has no `NSDataDetector`,

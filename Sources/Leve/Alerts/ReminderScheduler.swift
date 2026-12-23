@@ -13,8 +13,6 @@ final class ReminderScheduler: NSObject, UNUserNotificationCenterDelegate {
     nonisolated private static let category = "leve.event"
     nonisolated private static let joinAction = "leve.join"
     nonisolated private static let linkKey = "link"
-    /// One identifier, so a new notification about media replaces the previous one (#12).
-    nonisolated private static let mediaFixID = "leve.media-fix"
 
     @ObservationIgnored private let center = UNUserNotificationCenter.current()
     @ObservationIgnored private let logger = Logger(subsystem: "com.martonpaulo.leve", category: "reminders")
@@ -26,8 +24,6 @@ final class ReminderScheduler: NSObject, UNUserNotificationCenterDelegate {
     /// with Leve's icon as the small badge; a build without the communication entitlement and its
     /// provisioning profile shows it as a dot beside the text instead (#29).
     @ObservationIgnored var calendarColor: (String) -> NSColor = { _ in .secondaryLabelColor }
-    /// Opens the fix in Settings, Breaks, when the media notification is clicked (#12).
-    @ObservationIgnored var onOpenMediaFix: () -> Void = {}
     /// True once the refusal of the communication path is logged, so each launch logs it once.
     @ObservationIgnored private var loggedRefusal = false
 
@@ -91,25 +87,6 @@ final class ReminderScheduler: NSObject, UNUserNotificationCenterDelegate {
             try await center.add(request)
         } catch {
             logger.error("Could not send a test notification: \(error.localizedDescription, privacy: .public)")
-        }
-    }
-
-    /// Says, after a break, which apps kept playing. It never asks for permission: when
-    /// notifications are off it posts nothing and returns false, and the fix waits in Settings.
-    func postMediaFix(_ apps: [MediaApp]) async -> Bool {
-        let status = await center.notificationSettings().authorizationStatus
-        guard status == .authorized || status == .provisional else { return false }
-        let content = UNMutableNotificationContent()
-        content.title = Copy.mediaFixTitle(apps)
-        content.body = Copy.mediaFixBody
-        content.sound = .default
-        let request = UNNotificationRequest(identifier: Self.mediaFixID, content: content, trigger: nil)
-        do {
-            try await center.add(request)
-            return true
-        } catch {
-            logger.error("Could not post the media fix: \(error.localizedDescription, privacy: .public)")
-            return false
         }
     }
 
@@ -279,11 +256,6 @@ final class ReminderScheduler: NSObject, UNUserNotificationCenterDelegate {
         didReceive response: UNNotificationResponse
     ) async {
         let content = response.notification.request.content
-        if response.notification.request.identifier == Self.mediaFixID {
-            guard response.actionIdentifier == UNNotificationDefaultActionIdentifier else { return }
-            await MainActor.run { onOpenMediaFix() }
-            return
-        }
         guard
             response.actionIdentifier == Self.joinAction
                 || response.actionIdentifier == UNNotificationDefaultActionIdentifier,

@@ -30,8 +30,6 @@ final class AppModel {
     ]
     /// Opens the Settings window; the app delegate, which owns it, sets this.
     @ObservationIgnored var openSettings: () -> Void = {}
-    /// Opens the Settings window on one pane.
-    @ObservationIgnored var openSettingsPane: (SettingsPane) -> Void = { _ in }
     @ObservationIgnored private let speaker = TimeSpeaker()
     @ObservationIgnored private let logger = Logger(subsystem: "com.martonpaulo.leve", category: "model")
     /// Every break decision, so "why did the break (not) appear at 15:00?" has an answer in the log.
@@ -75,10 +73,7 @@ final class AppModel {
             self?.isBreakVisible = false
             self?.breakTracker.defer()
             self?.breakLog.notice("Break postponed to the menu bar")
-            self?.afterBreakMedia()
         }
-        breakScreen.onPauseMedia = { [weak self] in self?.pauseMediaOnRequest() }
-        reminders.onOpenMediaFix = { [weak self] in self?.openSettingsPane(.breaks) }
         alert.onJoin = { [weak self] event in self?.join(event) }
         alert.onNeverForEvent = { [weak self] event in self?.overrides.set(.noFullScreen, for: event) }
     }
@@ -124,11 +119,6 @@ final class AppModel {
 
     /// Whether the break is on screen, for the menu; `BreakScreen` itself is not observed.
     private(set) var isBreakVisible = false
-    /// The apps that kept playing, for the fix in Settings, Breaks, and the notification (#12).
-    private(set) var mediaFix = MediaFix()
-    /// The pause asked for with the break screen's button (#13); its answers are read once the
-    /// break is over. A break never pauses on its own (#20).
-    @ObservationIgnored private var mediaPause: Task<[MediaApp: MediaPauseOutcome], Never>?
 
     /// Listed timed events that have not ended, today's only: the first hour of tomorrow is loaded
     /// for its alerts, not for the list.
@@ -312,8 +302,6 @@ final class AppModel {
         // The event wins; its time counts as work, so the break comes back after it.
         breakScreen.dismissSilently()
         isBreakVisible = false
-        // The pause of that break is not reported: no prompt or notification over the event.
-        mediaPause = nil
         alert.present(event)
     }
 
@@ -362,65 +350,13 @@ final class AppModel {
 
     private func presentBreak(minutes: Int) {
         isBreakVisible = true
-        // Read before the break's own tone; Leve's own sound never counts anyway (#13). Nothing is
-        // paused unless the owner presses the button (#20).
-        let offersPause = AudioActivity.isOtherAudioPlaying
-        breakLog.notice("Pause button \(offersPause ? "shown" : "not shown: no sound", privacy: .public)")
-        breakScreen.present(minutes: minutes, sound: preferences.breakSound, offersPause: offersPause)
+        breakScreen.present(minutes: minutes, sound: preferences.breakSound)
     }
 
     private func endBreak(_ how: String) {
         isBreakVisible = false
         breakTracker.restart(now: .now)
         breakLog.notice("Break \(how, privacy: .public): count restarted")
-        afterBreakMedia()
-    }
-
-    /// Pause Music and Videos on the break screen (#13): pauses the players and browser tabs that
-    /// play; nothing is resumed after the break (#2). Permission is never asked here: the macOS
-    /// prompt could open under the break.
-    private func pauseMediaOnRequest() {
-        guard mediaPause == nil else { return }
-        mediaPause = Task { [breakLog] in
-            let outcomes = await MediaPauser.pauseAll()
-            breakLog.notice("Media pause (button): \(MediaPause.logLine(outcomes), privacy: .public)")
-            return outcomes
-        }
-    }
-
-    /// Once the break is gone: lets macOS ask for the apps that needed permission, then says which
-    /// apps kept playing, with a notification that opens the fix in Settings, Breaks (#12).
-    private func afterBreakMedia() {
-        guard let pause = mediaPause else { return }
-        mediaPause = nil
-        Task { [weak self] in
-            var outcomes = await pause.value
-            guard let self else { return }
-            let ask = MediaPause.needingPermission(outcomes)
-            if !ask.isEmpty {
-                let answers = await MediaPauser.askPermission(for: ask)
-                breakLog.notice("Media permission: \(MediaPause.logLine(answers), privacy: .public)")
-                outcomes.merge(answers) { _, answer in answer }
-            }
-            let apps = mediaFix.record(outcomes, now: .now)
-            guard !apps.isEmpty else { return }
-            let names = apps.map(\.rawValue).joined(separator: ", ")
-            if await reminders.postMediaFix(apps) {
-                breakLog.notice("Media fix posted: \(names, privacy: .public)")
-            } else {
-                breakLog.notice("Media fix not posted, notifications off: \(names, privacy: .public)")
-            }
-        }
-    }
-
-    /// Checks again, without a prompt, the apps the user had not allowed, when Settings shows.
-    func refreshMediaFix() {
-        let refused = mediaFix.apps.filter { mediaFix.problems[$0] == .notAllowed }
-        guard !refused.isEmpty else { return }
-        Task { [weak self] in
-            let outcomes = await MediaPauser.checkPermission(for: refused)
-            self?.mediaFix.forgetAllowed(outcomes)
-        }
     }
 
     /// Why the break is waiting, or "counting" when nothing holds it.

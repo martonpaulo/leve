@@ -15,14 +15,10 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         super.init()
     }
 
-    /// Shows the window on its saved pane, or on `pane` when one is asked for, such as Breaks from
-    /// the notification after a break (#12).
-    func show(pane: SettingsPane? = nil) {
+    /// Shows the window on its saved pane.
+    func show() {
         let window = window ?? makeWindow()
         self.window = window
-        if let pane, let tabs = window.contentViewController as? SettingsTabViewController {
-            tabs.select(pane)
-        }
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
     }
@@ -167,12 +163,6 @@ final class SettingsTabViewController: NSTabViewController {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
-
-    func select(_ pane: SettingsPane) {
-        if let index = tabViewItems.firstIndex(where: { $0.identifier as? String == pane.rawValue }) {
-            selectedTabViewItemIndex = index
-        }
-    }
 
     override func tabView(_ tabView: NSTabView, didSelect tabViewItem: NSTabViewItem?) {
         super.tabView(tabView, didSelect: tabViewItem)

@@ -6,6 +6,9 @@
 # because xcstringstool compiles no table for an entry without one, and the canonical
 # scripts/package-app.sh refuses a catalog that compiles nothing.
 #
+# An entry the code no longer uses goes: xcstringstool only marks it stale, and a stale entry still
+# ships in the app (#53).
+#
 # Never edit the catalog by hand; change Copy.swift and run `make strings`.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -34,6 +37,9 @@ path = sys.argv[1]
 with open(path, encoding="utf-8") as handle:
     catalog = json.load(handle)
 language = catalog["sourceLanguage"]
+unused = [key for key, entry in catalog["strings"].items() if entry.get("extractionState") == "stale"]
+for key in unused:
+    del catalog["strings"][key]
 filled = 0
 for key, entry in catalog["strings"].items():
     if entry.get("shouldTranslate") is False:
@@ -49,5 +55,6 @@ with handle:
     json.dump(catalog, handle, indent=2, separators=(",", " : "), ensure_ascii=False, sort_keys=True)
 os.chmod(handle.name, os.stat(path).st_mode & 0o777)
 os.replace(handle.name, path)
-sys.stderr.write("%s: %d entries, %d given their English value\n" % (path, len(catalog["strings"]), filled))
+sys.stderr.write("%s: %d entries, %d given their English value, %d unused removed\n"
+                 % (path, len(catalog["strings"]), filled, len(unused)))
 PY

@@ -1,5 +1,6 @@
 // Pause Music and Videos on the break screen, through MPRIS, the standard media interface of Linux
-// players and browsers (#13, #20 on macOS). Only the button pauses; nothing is resumed or started.
+// players and browsers. GNOME only: the Mac app has no such button (#53). Only the button pauses;
+// nothing is resumed or started.
 
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';

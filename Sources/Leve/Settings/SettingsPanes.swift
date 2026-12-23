@@ -190,7 +190,7 @@ private var weekdayOrder: [Int] {
 
 // MARK: - Breaks
 
-/// Whether Leve asks for breaks, how often, how long, and whether media pauses during them.
+/// Whether Leve asks for breaks, how often and for how long.
 struct BreaksPane: View {
     @Bindable var model: AppModel
 
@@ -219,30 +219,8 @@ struct BreaksPane: View {
                 Text(Copy.breakFooter).settingsNote()
             }
             .disabled(!preferences.breaks)
-            if !model.mediaFix.problems.isEmpty {
-                mediaFixSection
-            }
         }
         .settingsPane()
-        // The window is kept, so check again what System Settings may have changed.
-        .onAppear { model.refreshMediaFix() }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            model.refreshMediaFix()
-        }
-    }
-
-    /// The exact step for each app that kept playing, shown only while a problem exists (#12).
-    private var mediaFixSection: some View {
-        Section(Copy.mediaFixSection) {
-            ForEach(model.mediaFix.apps, id: \.self) { app in
-                if let problem = model.mediaFix.problems[app] {
-                    Label(Copy.mediaFix(app, problem), systemImage: "info.circle")
-                }
-            }
-            if model.mediaFix.problems.values.contains(.notAllowed) {
-                Button(Copy.openAutomationSettings) { SystemSettings.openAutomation() }
-            }
-        }
     }
 }
 

@@ -251,16 +251,6 @@
         }
       }
     },
-    "Allow Leve to control %@ in System Settings › Privacy & Security › Automation." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allow Leve to control %@ in System Settings › Privacy & Security › Automation."
-          }
-        }
-      }
-    },
     "Allowed" : {
       "localizations" : {
         "en" : {
@@ -317,16 +307,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Between"
-          }
-        }
-      }
-    },
-    "Brave" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Brave"
           }
         }
       }
@@ -447,16 +427,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clear Simulated Events"
-          }
-        }
-      }
-    },
-    "Click to see how to fix it." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Click to see how to fix it."
           }
         }
       }
@@ -681,16 +651,6 @@
         }
       }
     },
-    "Google Chrome" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Google Chrome"
-          }
-        }
-      }
-    },
     "Hidden" : {
       "localizations" : {
         "en" : {
@@ -751,26 +711,6 @@
         }
       }
     },
-    "In %@, choose View › Developer › Allow JavaScript from Apple Events." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In %@, choose View › Developer › Allow JavaScript from Apple Events."
-          }
-        }
-      }
-    },
-    "In Safari, choose Develop › Allow JavaScript from Apple Events, or turn it on in Safari › Settings › Developer." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In Safari, choose Develop › Allow JavaScript from Apple Events, or turn it on in Safari › Settings › Developer."
-          }
-        }
-      }
-    },
     "Join" : {
       "localizations" : {
         "en" : {
@@ -821,16 +761,6 @@
         }
       }
     },
-    "Kept playing at the last break" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kept playing at the last break"
-          }
-        }
-      }
-    },
     "Know when your next event is, hear the time, and never miss a meeting while you focus." : {
       "localizations" : {
         "en" : {
@@ -861,44 +791,12 @@
         }
       }
     },
-    "Later" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Later"
-          }
-        }
-      }
-    },
-    "Later (%lld min)" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Later (%lld min)"
-          }
-        }
-      }
-    },
     "Leve" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leve"
-          }
-        }
-      }
-    },
-    "Leve could not pause %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leve could not pause %@"
           }
         }
       }
@@ -949,16 +847,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Menu bar"
-          }
-        }
-      }
-    },
-    "Music" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Music"
           }
         }
       }
@@ -1153,16 +1041,6 @@
         }
       }
     },
-    "Open Automation Settings…" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Automation Settings…"
-          }
-        }
-      }
-    },
     "Open Leve at login" : {
       "localizations" : {
         "en" : {
@@ -1239,37 +1117,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pause Alerts"
-          }
-        }
-      }
-    },
-    "Pause Music and Videos" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pause Music and Videos"
-          }
-        }
-      }
-    },
-    "Pause music and videos" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pause music and videos"
-          }
-        }
-      }
-    },
-    "Pauses Music, Spotify, TV and the videos playing in Brave, Chrome and Safari." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pauses Music, Spotify, TV and the videos playing in Brave, Chrome and Safari."
           }
         }
       }
@@ -1390,16 +1237,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Resume Alerts"
-          }
-        }
-      }
-    },
-    "Safari" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Safari"
           }
         }
       }
@@ -1634,17 +1471,6 @@
         }
       }
     },
-    "Skip" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skip"
-          }
-        }
-      }
-    },
     "Skip This Break" : {
       "localizations" : {
         "en" : {
@@ -1661,16 +1487,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spoken time"
-          }
-        }
-      }
-    },
-    "Spotify" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spotify"
           }
         }
       }
@@ -1711,16 +1527,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stop. Breathe. Look away."
-          }
-        }
-      }
-    },
-    "TV" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "TV"
           }
         }
       }
@@ -1891,17 +1697,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voice"
-          }
-        }
-      }
-    },
-    "When a break starts, pause Music, Spotify, TV and the videos in Brave, Chrome and Safari. If one keeps playing, Leve tells you after the break." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "When a break starts, pause Music, Spotify, TV and the videos in Brave, Chrome and Safari. If one keeps playing, Leve tells you after the break."
           }
         }
       }

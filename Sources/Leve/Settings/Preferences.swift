@@ -65,6 +65,10 @@ final class Preferences {
         static let workDays = "leve.workDays.v1"
     }
 
+    /// Keys of settings Leve no longer has, removed at launch: "pause music and videos" at the start
+    /// of a break (#2), whose setting left in #20 and whose stored value stayed until #53.
+    private static let retiredKeys = ["leve.pauseMediaOnBreak.v1"]
+
     /// `-1` is stored for "off", so a missing key can still mean the default.
     private static let offValue = -1
 
@@ -165,6 +169,7 @@ final class Preferences {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        Self.retiredKeys.forEach(defaults.removeObject(forKey:))
         reminderLeadMinutes = Self.read(
             defaults, Key.reminderLead, options: Self.reminderLeadOptions, fallback: Default.reminderLead)
         fullScreenLeadMinutes = Self.read(

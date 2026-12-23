@@ -55,6 +55,18 @@ private func event(at start: Date) -> CalendarEvent {
         }
     }
 
+    /// The value a Mac kept from the setting #20 removed goes at launch, and nothing else changes (#53).
+    @Test func theRetiredMediaPauseValueIsRemovedAtLaunch() {
+        withDefaults { defaults in
+            defaults.set(true, forKey: "leve.pauseMediaOnBreak.v1")
+            defaults.set(false, forKey: "leve.breakSound.v1")
+            let preferences = Preferences(defaults: defaults)
+            #expect(defaults.object(forKey: "leve.pauseMediaOnBreak.v1") == nil)
+            #expect(!preferences.breakSound)
+            #expect(defaults.object(forKey: "leve.breakSound.v1") as? Bool == false)
+        }
+    }
+
     @Test func offSurvivesARelaunch() {
         withDefaults { defaults in
             Preferences(defaults: defaults).reminderLeadMinutes = nil
