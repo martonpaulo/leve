@@ -67,7 +67,7 @@ func render(pixels: Int) throws -> Data {
         fraction: 1, respectFlipped: true, hints: [.interpolation: NSImageInterpolation.high])
 
     // The drive's light, in the app icon's teal.
-    NSColor(calibratedRed: 0.54, green: 0.84, blue: 0.86, alpha: 1).setFill()
+    NSColor(srgbRed: 0.04314, green: 0.43529, blue: 0.47843, alpha: 1).setFill()
     NSBezierPath(ovalIn: NSRect(x: 814, y: 126, width: 46, height: 46)).fill()
     NSGraphicsContext.restoreGraphicsState()
     return required(rep.representation(using: .png, properties: [:]), "PNG data")

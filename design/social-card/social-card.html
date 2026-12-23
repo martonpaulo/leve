@@ -19,7 +19,8 @@ body { margin: 0; }
 .copy { position: absolute; left: 64px; top: 60px; width: 490px; height: 510px; z-index: 5;
         display: flex; flex-direction: column; }
 .name { display: flex; align-items: center; gap: 14px; font: 400 34px/1 "Hanken Grotesk", sans-serif; }
-.name img { width: 56px; height: 56px; }
+/* The icon's tile is the card's own teal, so a light edge on the tile, 5.5px inside the picture, sets it apart. */
+.name img { width: 56px; height: 56px; border-radius: 15.6px; outline: 1.5px solid #ffffff80; outline-offset: -6px; }
 h1 { margin: auto 0; font: 400 82px/.98 "Hanken Grotesk", sans-serif; letter-spacing: -.035em; }
 .store-line { display: flex; align-items: center; gap: 30px; height: 46px; font-size: 26px; white-space: nowrap; }
 /* The line stays white and short: the ground grows lighter to the right, and the mint #d9fff4 of the

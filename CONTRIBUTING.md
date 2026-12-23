@@ -32,7 +32,7 @@ Leve opens in the menu bar and asks for calendar and notification access once.
 | `make appcast` | Adds one entry to `appcast.xml`, for a rehearsal or a recovery; the release workflow does it itself. |
 | `make install` | Builds Leve, replaces `/Applications/Leve.app` and opens it. |
 | `make uninstall` | Quits Leve and removes it from `/Applications`. |
-| `make icon` | Renders the four appearances of `Support/AppIcon.icon` into `artifacts/icon/`, and regenerates the disk image's icon and background in `Support/`. |
+| `make icon` | Renders the four appearances of `Support/AppIcon.icon` into `artifacts/icon/`, and regenerates the disk image's icon and background in `Support/` and the site's icons in `site/`. Needs ImageMagick. Then run `scripts/social-card.sh`, which draws the icon on the social card. |
 | `scripts/verify-minimum-macos.sh --app <App.app>` | Checks that everything in the packaged app runs on macOS 26, on Apple silicon and Intel. `make app` runs it on every build. |
 | `scripts/validate-site.sh` | Checks the public page in `site/`: links, metadata, sitemap and the shared site library's files. |
 | `make strings` | Refreshes `Support/Localizable.xcstrings` from the `String(localized:)` calls. |

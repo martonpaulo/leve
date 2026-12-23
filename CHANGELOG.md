@@ -13,6 +13,7 @@ and Leve uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- The app icon is a white leaf on solid deep teal, easier to read at small sizes.
 - Leve for the Mac App Store, in preparation, has no update check and makes no network request: the App
   Store updates it. The direct download keeps Check for Updates….
 - Leve for Mac runs in the App Sandbox, so macOS limits what it can reach. At the first launch, macOS

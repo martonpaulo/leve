@@ -40,9 +40,9 @@ Limits: [App information](https://developer.apple.com/help/app-store-connect/ref
 | Secondary category | optional | None |
 | Content rights | | No: the app does not contain, show or access third-party content |
 | License agreement | | Apple's standard agreement |
-| Privacy policy URL | required | `https://leve.martonpaulo.com/privacy/` |
-| Price | | Free, with no in-app purchase |
-| Availability | | All countries and regions except China mainland |
+| Privacy policy URL | required | `https://leve.martonpaulo.com/privacy/`, saved in App Store Connect |
+| Price | | Free, with no in-app purchase, saved in App Store Connect |
+| Availability | | All countries and regions except China mainland: 174, saved in App Store Connect |
 | Trader status | asked by the [European Union's rules](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements) | Not a trader |
 
 ## Version information
@@ -227,7 +227,7 @@ A build that Apple refuses after the upload has used its number, so the next one
 
 ## What is left before the review
 
-1. The support page answers at its public address.
+1. The App Privacy answer, Data Not Collected, is saved in App Store Connect but not published yet.
 2. The four pictures, with invented events only, and the owner's approval of them.
 3. An uploaded build, chosen on the version page, with the same version as the page.
 4. The reviewer's contact, only in App Store Connect.

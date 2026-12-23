@@ -15,7 +15,7 @@ goal: a page that feels light and quiet, like the app, adapted through the share
 
 ## Leve's own colors
 
-- **App icon:** `Support/AppIcon.icon/icon.json`, fill `extended-srgb:0.54,0.84,0.86` (`#8ad6db`).
+- **App icon:** `Support/AppIcon.icon/icon.json`, fill `extended-srgb:0.54,0.84,0.86` (`#8ad6db`); since 2026-12-23, solid `#0b6f7a`.
 - **Blocker background:** `Sources/Leve/Blocker/FullScreenOverlay.swift`, `OverlayBackdrop`: a radial
   glow of the calendar's color at 32%, then 8%, then clear.
 - **Page background:** the icon's color at the blocker's 8% stop, over white: `#f6fcfc`

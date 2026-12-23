@@ -1,6 +1,6 @@
 {
   "fill" : {
-    "automatic-gradient" : "extended-srgb:0.54000,0.84000,0.86000,1.00000"
+    "solid" : "extended-srgb:0.04314,0.43529,0.47843,1.00000"
   },
   "groups" : [
     {
@@ -15,7 +15,7 @@
         "opacity" : 0.5
       },
       "translucency" : {
-        "enabled" : true,
+        "enabled" : false,
         "value" : 0.5
       }
     }

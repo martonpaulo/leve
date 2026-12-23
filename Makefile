@@ -76,7 +76,7 @@ app: ## build/Leve.app and its update zip, signed with the Keychain's Developer 
 
 # The app icon is authored as Support/AppIcon.icon; this renders its four appearances to check it,
 # then regenerates the disk image's art from it.
-icon: ## Render the app icon's appearances to artifacts/icon; regenerate the installer icon and DMG background
+icon: ## Render the app icon's appearances to artifacts/icon; regenerate the installer icon, DMG background and site icons
 	@mkdir -p artifacts/icon
 	@for r in Default Dark ClearLight TintedDark; do \
 		"$(ICTOOL)" Support/AppIcon.icon --export-image --output-file "artifacts/icon/$$r.png" \
@@ -90,6 +90,9 @@ icon: ## Render the app icon's appearances to artifacts/icon; regenerate the ins
 	@scripts/render-dmg-background.swift
 	@tiffutil -cathidpicheck artifacts/dmg-bg.png artifacts/dmg-bg@2x.png \
 		-out Support/LeveInstallerBackground.tiff
+	@# The site's icons, committed too; ImageMagick joins the three favicon sizes.
+	@scripts/render-site-icons.swift
+	@magick artifacts/icon/favicon-16.png artifacts/icon/favicon-32.png artifacts/icon/favicon-48.png site/favicon.ico
 
 dmg: app ## The branded disk image artifacts/Leve-<version>.dmg from build/Leve.app (FORCE=1 replaces)
 	@scripts/make-dmg.sh $(FORCE_FLAG)

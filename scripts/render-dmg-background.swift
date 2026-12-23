@@ -14,9 +14,8 @@ func required<T>(_ value: T?, _ what: String) -> T {
 }
 
 let size = NSSize(width: 680, height: 400)
-// The app icon's fill, extended-sRGB 0.54, 0.84, 0.86 in Support/AppIcon.icon.
-let teal = NSColor(srgbRed: 0.54, green: 0.84, blue: 0.86, alpha: 1)
-let deepTeal = NSColor(srgbRed: 0.24, green: 0.56, blue: 0.59, alpha: 1)
+// The app icon's fill, #0b6f7a in Support/AppIcon.icon.
+let teal = NSColor(srgbRed: 0.04314, green: 0.43529, blue: 0.47843, alpha: 1)
 
 func draw(scale: CGFloat) -> NSBitmapImageRep {
     let rep = required(
@@ -47,7 +46,7 @@ func draw(scale: CGFloat) -> NSBitmapImageRep {
 
     // The leaf mark, small and above the title, distinct from the draggable icons below.
     let leafConfiguration = NSImage.SymbolConfiguration(pointSize: 22, weight: .medium)
-        .applying(NSImage.SymbolConfiguration(paletteColors: [deepTeal]))
+        .applying(NSImage.SymbolConfiguration(paletteColors: [teal]))
     if let leaf = NSImage(systemSymbolName: "leaf.fill", accessibilityDescription: nil)?
         .withSymbolConfiguration(leafConfiguration)
     {
@@ -65,9 +64,8 @@ func draw(scale: CGFloat) -> NSBitmapImageRep {
         color: NSColor(calibratedWhite: 0.4, alpha: 1), centerYFromTop: 112)
 
     // The arrow between the two icon slots.
-    let arrowColor = teal.blended(withFraction: 0.25, of: deepTeal) ?? teal
-    arrowColor.setStroke()
-    arrowColor.setFill()
+    teal.setStroke()
+    teal.setFill()
     let arrowY = size.height - 225
     let shaft = NSBezierPath()
     shaft.lineWidth = 5
