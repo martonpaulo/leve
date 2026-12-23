@@ -1,77 +1,56 @@
 <!doctype html>
-<!-- Leve social card. Source of truth for site/social-card.jpg (1200x630), the picture
-     martonpaulo.com shows for Leve (martonpaulo/martonpaulo.github.io#63). Never edit the JPEG.
-     Render on a Mac (the drawn interface uses the system font): scripts/social-card.sh
-     System, grid and contrast rules: the social card standard (skill-deck#261).
-     Fonts: Gabarito and Figtree (OFL, fonts/*-OFL.txt), the typefaces of martonpaulo.com. -->
+<!-- Leve social card. Source of truth for site/social-card.jpg (1200x630), the share picture of
+     leve.martonpaulo.com and the README cover. Never edit the JPEG: render it with
+     scripts/social-card.sh, on any computer, because every font is a file beside this page.
+     Drawing: the one the owner approved on 2026-12-23 (martonpaulo/workbench#3127, rules S1 to S4;
+     martonpaulo/leve#59): the promise as the largest text, beside a countdown ring and a leaf.
+     Font: Hanken Grotesk, the typeface of Leve's page (OFL, fonts/HankenGrotesk-OFL.txt).
+     Icon: the app icon of the site, site/assets/app-icon.png. -->
 <meta charset="utf-8">
 <title>Leve social card</title>
 <style>
-@font-face { font-family: "Gabarito"; font-weight: 700; src: url(fonts/gabarito-latin-700-normal.woff2); }
-@font-face { font-family: "Figtree"; font-weight: 400; src: url(fonts/figtree-latin-400-normal.woff2); }
-@font-face { font-family: "Figtree"; font-weight: 500; src: url(fonts/figtree-latin-500-normal.woff2); }
-@font-face { font-family: "Figtree"; font-weight: 600; src: url(fonts/figtree-latin-600-normal.woff2); }
-@font-face { font-family: "Figtree"; font-weight: 700; src: url(fonts/figtree-latin-700-normal.woff2); }
-html, body { margin: 0; }
-.card { position: relative; width: 1200px; height: 630px; overflow: hidden; font-family: "Figtree", sans-serif;
-        color: var(--ink); background: var(--gradient); }
-.card::before { content: ""; position: absolute; inset: 0; background: var(--glow, none); }
-/* One grid for every card: the copy block is centred vertically in a 440px column at x=96;
-   the product visual always starts at x=600, a fixed gutter. */
-.copy { position: absolute; left: 96px; top: 50%; transform: translateY(-50%); width: 440px; z-index: 2; }
-.eyebrow { display: inline-block; margin: 0 0 20px; padding: 8px 16px; border-radius: 999px;
-           background: var(--pill-bg); border: 1px solid var(--pill-line);
-           font-weight: 700; font-size: 19px; letter-spacing: .1em; text-transform: uppercase; }
-h1 { margin: 0; font: 700 88px/1 "Gabarito", sans-serif; letter-spacing: -0.03em; }
-.promise { margin: 20px 0 0; font-weight: 500; font-size: 38px; line-height: 1.2; letter-spacing: -0.01em;
-           color: var(--ink-soft); text-wrap: balance; }
-.domain { margin: 34px 0 0; font-size: 24px; font-weight: 500; color: var(--ink-soft); }
-/* The drawn interface: the system font, the way the real app renders. */
-.ui { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; color: #1f2937; }
-.bar { display: inline-block; height: 10px; border-radius: 5px; background: #c9ccd3; }
-
-.card { --gradient: linear-gradient(135deg,#0b6f7a 0%,#12808a 45%,#3aa9ad 100%); --glow: radial-gradient(620px 480px at 94% 88%,rgba(214,246,240,.24),transparent 62%); --ink: #fff; --ink-soft: rgba(255,255,255,.92);
-        --pill-bg: rgba(255,255,255,.14); --pill-line: rgba(255,255,255,.38); }
-/* The menu bar runs off the card's right edge, as the top of a screen does. */
-.menubar { position: absolute; left: 600px; right: 0; top: 118px; height: 48px; padding: 0 28px; box-sizing: border-box;
-           display: flex; align-items: center; justify-content: flex-end; gap: 26px; font-size: 19px; color: #111827;
-           background: rgba(246,248,248,.86); border-radius: 14px 0 0 14px; }
-.menubar .item { display: flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 8px; }
-.menubar .leve { background: rgba(17,24,39,.12); font-weight: 600; }
-.menubar .dim { color: #4b5563; }
-.menu { position: absolute; left: 690px; top: 180px; width: 400px; padding: 10px 0; box-sizing: border-box;
-        background: #f6f6f8; border-radius: 16px; font-size: 18px;
-        box-shadow: 0 40px 80px rgba(15,23,42,.30), 0 8px 20px rgba(15,23,42,.12); }
-.menu .row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 9px 22px; }
-.menu .head { font-weight: 600; font-size: 20px; }
-.menu .label { font-size: 14px; font-weight: 600; color: #6b7280; padding-bottom: 2px; }
-.menu .time { font-variant-numeric: tabular-nums; color: #374151; white-space: nowrap; }
-.menu .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
-.menu .ev { display: flex; align-items: center; gap: 12px; flex: 1; }
-.menu .join { padding: 5px 14px; border-radius: 8px; background: #0b6f7a; color: #fff; font-weight: 600; font-size: 16px; }
-.menu .sep { height: 1px; background: #e3e3e6; margin: 8px 0; }
-.menu .muted { color: #4b5563; }
+@font-face { font-family: "Hanken Grotesk"; font-weight: 100 900; src: url(fonts/hanken-grotesk.woff2); }
+* { box-sizing: border-box; margin: 0; }
+body { margin: 0; }
+.card { position: relative; width: 1200px; height: 630px; overflow: hidden; color: #fff;
+        font: 600 24px/1.3 "Hanken Grotesk", sans-serif;
+        background: linear-gradient(135deg, #0a6570 0%, #0f7f89 52%, #1c98a0 100%); }
+.scene { position: absolute; inset: 0; }
+.copy { position: absolute; left: 64px; top: 60px; width: 490px; height: 510px; z-index: 5;
+        display: flex; flex-direction: column; }
+.name { display: flex; align-items: center; gap: 14px; font: 400 34px/1 "Hanken Grotesk", sans-serif; }
+.name img { width: 56px; height: 56px; }
+h1 { margin: auto 0; font: 400 82px/.98 "Hanken Grotesk", sans-serif; letter-spacing: -.035em; }
+.store-line { display: flex; align-items: center; gap: 30px; height: 46px; font-size: 26px; white-space: nowrap; }
+/* The line stays white and short: the ground grows lighter to the right, and the mint #d9fff4 of the
+   approved "Also for GNOME" measured 4.0:1 on the rendered JPEG, under 4.5:1. */
+.store-line b { font-weight: inherit; line-height: 1; text-box: trim-both cap alphabetic; }
 </style>
 <div class="card">
+  <svg class="scene" width="1200" height="630" aria-hidden="true">
+    <circle cx="905" cy="315" r="300" fill="none" stroke="#fff" stroke-opacity=".17" stroke-width="2.5"/>
+    <circle cx="905" cy="315" r="392" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2.5"/>
+    <circle cx="905" cy="315" r="492" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="2.5"/>
+    <circle cx="905" cy="315" r="600" fill="none" stroke="#fff" stroke-opacity=".05" stroke-width="2.5"/>
+    <!-- The countdown ring: the full track, then the time left, from 12 o'clock round to the leaf. -->
+    <circle cx="905" cy="315" r="222" fill="#0a5f69" fill-opacity=".55" stroke="#fff" stroke-opacity=".2" stroke-width="26"/>
+    <path d="M905 93A222 222 0 1 1 699.165 231.837" fill="none" stroke="#d9fff4" stroke-width="26" stroke-linecap="round"/>
+    <text x="911" y="263" text-anchor="middle" font-family="Hanken Grotesk" font-weight="500" font-size="30" fill="#d9fff4">Meeting in</text>
+    <text x="909" y="355" text-anchor="middle" font-family="Hanken Grotesk" font-weight="500" font-size="80" letter-spacing="-3" fill="#fff">0:42</text>
+    <!-- The leaf, at the end of the time left. -->
+    <g transform="translate(699.165 231.837) rotate(-38) scale(9.2) translate(-8.6 -8)">
+      <path d="M13.6 1.6c-5.9 0-10.1 2.6-10.1 7.2 0 1.3.4 2.4 1.1 3.2L2.3 14.3l.9.9 2.3-2.3c.8.6 1.9 1 3.1 1 4.6 0 6.2-4.8 5.4-12.3z" fill="#fff" style="filter: drop-shadow(0 .7px .9px #04363c88)"/>
+      <path d="M5.6 11.7L11 6.3" stroke="#12808a" stroke-width=".95" stroke-linecap="round"/>
+    </g>
+  </svg>
   <div class="copy">
-    <p class="eyebrow">For Mac · Open source</p>
-    <h1>Leve</h1>
-    <p class="promise">The time left before your next event</p>
-    <p class="domain">leve.martonpaulo.com</p>
-  </div>
-  <div class="menubar ui">
-    <span class="item leve"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-14 15-14 0 9-5 14-12 14-1 0-2 0-3 0zm2-2c3-4 6-6 10-8" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>in 12 min</span>
-    <span class="item dim">Wed 1:48 PM</span>
-  </div>
-  <div class="menu ui">
-    <div class="row head"><span>Free until 2:00 PM</span></div>
-    <div class="sep"></div>
-    <div class="row label"><span>Today</span></div>
-    <div class="row"><span class="ev"><span class="dot" style="background:#3b82f6"></span><span class="bar" style="width:110px"></span></span><span class="time">2:00 PM</span><span class="join">Join</span></div>
-    <div class="row"><span class="ev"><span class="dot" style="background:#f59e0b"></span><span class="bar" style="width:120px"></span></span><span class="time">4:15 PM</span></div>
-    <div class="row"><span class="ev"><span class="dot" style="background:#10b981"></span><span class="bar" style="width:170px"></span></span><span class="time">5:30 PM</span></div>
-    <div class="sep"></div>
-    <div class="row muted"><span>Alerts</span><span>›</span></div>
-    <div class="row muted"><span>Settings…</span><span>⌘,</span></div>
+    <div class="name"><img src="../../site/assets/app-icon.png" alt="">Leve</div>
+    <h1>Deep focus never costs you a meeting</h1>
+    <!-- The store line, the card's last line. A store is named here only when its page for Leve is
+         public. The Mac App Store page is not public yet (martonpaulo/leve#52, #57), so the line
+         holds today's offer in words, with no store name and no logo. GNOME is named because anyone
+         can install the extension today from the public repository (README, "On GNOME").
+         martonpaulo/workbench#3127 will let a script own this element from Leve's record. -->
+    <div class="store-line" id="store-line"><b>Free for Mac and GNOME</b></div>
   </div>
 </div>

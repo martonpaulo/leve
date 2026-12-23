@@ -37,9 +37,8 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## Gabarito and Figtree
+## Hanken Grotesk
 
-The social card, `design/social-card/social-card.html`, is drawn with the fonts
-[Gabarito](https://github.com/naipefoundry/gabarito) and [Figtree](https://github.com/erikdkennedy/figtree),
-both under the SIL Open Font License 1.1. Their license texts sit beside the font files, in
-`design/social-card/fonts/Gabarito-OFL.txt` and `design/social-card/fonts/Figtree-OFL.txt`.
+The social card, `design/social-card/social-card.html`, is drawn with the font
+[Hanken Grotesk](https://github.com/marcologous/hanken-grotesk), under the SIL Open Font License
+1.1. Its license text sits beside the font file, in `design/social-card/fonts/HankenGrotesk-OFL.txt`.
