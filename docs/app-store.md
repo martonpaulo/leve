@@ -1,14 +1,14 @@
 # App Store listing
 
 Every text and answer App Store Connect asks for, for the Mac App Store version of Leve
-([#56](https://github.com/martonpaulo/leve/issues/56)). Nothing here is submitted yet, and the owner
-has not approved it yet.
+([#56](https://github.com/martonpaulo/leve/issues/56)). The owner approved the texts
+on 2026-12-23. They are in App Store Connect, on the version page and in App Information; nothing is
+submitted for review yet.
 
 The listing describes the store version, which `scripts/package-store.sh` builds: no Sparkle and no
 update check ([#55](https://github.com/martonpaulo/leve/issues/55)), and no pausing of media
 ([#53](https://github.com/martonpaulo/leve/issues/53)). When a feature changes, change the text here
-in the same commit. Only the Name field holds the app's name: the other texts say "the app" or
-nothing, so a different name changes one line.
+in the same commit, and in App Store Connect. The texts say "the app", not its name.
 
 The limits come from Apple's pages, read on 2026-12-23 and linked in each section.
 
@@ -22,7 +22,7 @@ The limits come from Apple's pages, read on 2026-12-23 and linked in each sectio
 - [Notes for the reviewer](#notes-for-the-reviewer)
 - [Screenshots](#screenshots)
 - [Upload](#upload)
-- [What the owner decides](#what-the-owner-decides)
+- [What is left before the review](#what-is-left-before-the-review)
 
 ## App information
 
@@ -30,10 +30,11 @@ Limits: [App information](https://developer.apple.com/help/app-store-connect/ref
 
 | Field | Limit | Value |
 | --- | --- | --- |
-| Name | 2 to 30 characters | **Waits for the owner.** `Leve`, or `Leve: Meeting Alerts` if Apple says it is taken |
+| Name | 2 to 30 characters | `Leve: Meeting Alerts`, accepted by Apple. On the Mac the app stays `Leve` |
 | Subtitle | 30 characters | `Never miss your next meeting` |
 | Bundle ID | | `com.martonpaulo.leve` |
-| SKU | cannot change later | `leve-macos` |
+| SKU | cannot change later | `leve` |
+| Apple ID of the app | set by Apple | `6851365784` |
 | Primary language | | English (U.S.) |
 | Primary category | | Productivity, as `LSApplicationCategoryType` in `Support/Info.plist` |
 | Secondary category | optional | None |
@@ -41,6 +42,8 @@ Limits: [App information](https://developer.apple.com/help/app-store-connect/ref
 | License agreement | | Apple's standard agreement |
 | Privacy policy URL | required | `https://leve.martonpaulo.com/privacy/` |
 | Price | | Free, with no in-app purchase |
+| Availability | | All countries and regions except China mainland |
+| Trader status | asked by the [European Union's rules](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements) | Not a trader |
 
 ## Version information
 
@@ -50,6 +53,7 @@ prices, trademarks and other platforms out of these texts.
 
 | Field | Limit | Value |
 | --- | --- | --- |
+| Version | the build's `CFBundleShortVersionString` | The page says `1.0`. Make the page and the build agree when a build is uploaded |
 | Support URL | required, with a way to reach a person | `https://leve.martonpaulo.com/support/`, with GitHub issues as the contact |
 | Marketing URL | optional | `https://leve.martonpaulo.com/` |
 | Copyright | year and owner; Apple adds the symbol | `2026 Marton Paulo` |
@@ -119,7 +123,7 @@ Questions: [Age ratings values and definitions](https://developer.apple.com/help
 | Medical or treatment information | None | A break screen gives no medical information |
 | Health or wellness topics | **Yes** | The app suggests a break and says "Stop. Breathe. Look away.", which can count as a self-care recommendation |
 
-With this answer Apple's table gives 9+. With No it gives 4+. Yes is the careful reading; the owner decides.
+With this answer Apple's table gives 9+. The owner chose it on 2026-12-23.
 
 ## App privacy
 
@@ -213,21 +217,18 @@ what is missing. It needs, on the Mac that runs it:
    Communication Notifications capability, for the calendar's picture on a reminder.
 3. `STORE_API_KEY_FILE`, `STORE_API_KEY_ID` and `STORE_API_ISSUER_ID`: an App Store Connect API key that may
    upload builds.
-4. The app record in App Store Connect, which Apple's API cannot create.
+
+The app record exists ([#57](https://github.com/martonpaulo/leve/issues/57)). Its version page must show the
+same version as the build.
 
 Each upload needs a higher `CFBundleVersion` than the one before. `Support/LastStoreBuild` holds the last
 one sent; the script refuses an equal or lower number, and writes the new one after an upload. Commit it.
 A build that Apple refuses after the upload has used its number, so the next one takes a new version.
 
-## What the owner decides
+## What is left before the review
 
-1. The name on the store.
-2. The subtitle, the description and the other texts above.
-3. The health or wellness answer: Yes with 9+, or No with 4+.
-4. The price, and the countries where the app is available.
-5. The support page's contact: GitHub issues, which need a GitHub account, or an address too.
-6. The license: Apple's standard agreement, or a custom one with the MIT text.
-7. The trader status that the [European Union's rules](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements)
-   ask for. A trader's address, phone and email are shown on the listing.
-8. The reviewer's contact: a name, an email and a phone number.
-9. The pictures, and whether the release after approval is manual.
+1. The support page answers at its public address.
+2. The four pictures, with invented events only, and the owner's approval of them.
+3. An uploaded build, chosen on the version page, with the same version as the page.
+4. The reviewer's contact, only in App Store Connect.
+5. The owner sends it for review. An agent never does.

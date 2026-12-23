@@ -5,9 +5,9 @@ component, Sparkle; the Mac App Store version embeds none.
 
 ## Sparkle
 
-[Sparkle](https://sparkle-project.org) 2.10.0, the update framework embedded as
+[Sparkle](https://sparkle-project.org) 2.11.0, the update framework embedded as
 `Contents/Frameworks/Sparkle.framework`, is under the MIT License. Its
-[LICENSE](https://github.com/sparkle-project/Sparkle/blob/2.10.0/LICENSE) also lists the external
+[LICENSE](https://github.com/sparkle-project/Sparkle/blob/2.11.0/LICENSE) also lists the external
 licenses of the code Sparkle itself includes.
 
 ```text

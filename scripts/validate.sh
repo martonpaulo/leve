@@ -22,6 +22,11 @@ if [[ $version != 0.3.2 ]]; then
   [[ -z $stale ]] || fail "these still ask for macOS 27 or Apple silicon; $version runs on macOS 26 or later, on Apple silicon or Intel: ${stale//$'\n'/ }"
 fi
 
+# Dependabot moves the pin alone, and the notice names the version whose license it quotes (#55).
+sparkle=$(python3 -c 'import json; print(json.load(open("Package.resolved"))["pins"][0]["state"]["version"])')
+grep -qF ") $sparkle, the update framework" NOTICE.md && grep -qF "Sparkle/blob/$sparkle/LICENSE" NOTICE.md \
+  || fail "NOTICE.md does not name Sparkle $sparkle, the version in Package.resolved; compare its license and update it"
+
 agents_bytes=$(wc -c <AGENTS.md | tr -d ' ')
 (( agents_bytes <= 24000 )) || fail "AGENTS.md is $agents_bytes bytes; Antigravity CLI loads at most 24000"
 [[ -L CLAUDE.md && $(readlink CLAUDE.md) == AGENTS.md ]] || fail "CLAUDE.md must be a symlink to AGENTS.md"
