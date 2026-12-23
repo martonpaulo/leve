@@ -3,15 +3,16 @@
   "revision": "945a8eb73fc1c4fbe1378ef040c35a45df6fc809",
   "appearance": "light",
   "files": {
-    "404.html": "568aa6aa59e97e9ce00b15ac328b9f20ee5e3df1cbb36a0d9270258f4966b261",
-    "410.html": "4dc180afb8caa89157f2aaaa8048b83f783c853f09adee0ca481a486f8494d24",
-    "index.html": "3bb738650f2e963b50fa5a906fc8082d1d273a086cfbdbf81414929e986cb945",
-    "privacy/index.html": "b38821b65c4f35b5ae498129dd33929ce9ce233dc9cd0872f37676d967260faa",
+    "404.html": "c0862e263048dd96fcc27c062c12419f29a77669678781cae33e36c06b7da0dc",
+    "410.html": "7f10d5cdadbf08ead87d83097285a39967b5409f9d168f1bd5a416b1be828e41",
+    "index.html": "9740c42081d884898af544b77ee395dd127e1b89ed902fc5b71321f62cf21275",
+    "privacy/index.html": "609a89d4edbbc529b0a0306f91ed3263392a715ca329d613b9a717ee601f90c3",
     "robots.txt": "5c7e390d9ad9a45fdd0ec54fb8f0042c6250faacbe224a3b98891b210e9d3399",
     "scripts/main.js": "a0ee0aa65614ce1f473a27deb3813af375ba957e06c2ec7b230417dfdd30ce3b",
-    "sitemap.xml": "994a945eaaa074e9f257acd6375461d359a9743ea88d5611eb833d445106e0b8",
+    "sitemap.xml": "acd4166ba4ce69aab93fdf01a8befe577f3312d1abb669b83113cf2cf4cd1dae",
     "styles/accent.css": "80e6a3800a31414da452cb3f799ca44df65eb165ec59ca0b10cd208f36eacf2b",
     "styles/look.css": "ef9bc9a382f3536a6f80d1fdd9ce1410486ccca992f730ef55b60841d433e4f8",
-    "styles/main.css": "090c645ba020c412b42b1d8239828af5efcd8fffd14ae2872aa5d7a606db1f61"
+    "styles/main.css": "090c645ba020c412b42b1d8239828af5efcd8fffd14ae2872aa5d7a606db1f61",
+    "support/index.html": "4e122ff4ef4f26b723e472b349828cfdea4c5cfdbc0f80fda5c7c6a4522e72c4"
   }
 }

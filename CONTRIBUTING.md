@@ -14,7 +14,7 @@ Leve opens in the menu bar and asks for calendar and notification access once.
 
 | Command | What it does |
 | :--- | :--- |
-| `make check` | Runs build, lint, tests and the repository checks; the gate before every commit. |
+| `make check` | Runs build, lint, tests, the repository checks and `make store-check`; the gate before every commit. Without the team's certificate it stops at that last step, which CI then runs for your pull request. |
 | `make build` | Builds the package and fails on any warning. |
 | `make test` | Runs the Swift Testing suites. |
 | `make kit-test` | Builds the logic target `LeveKit` and runs its tests, without the app. It works on Linux too, with Swift 6.2 or later; there, use it and not a plain `swift build`, which deletes `Package.resolved`. |
@@ -25,6 +25,8 @@ Leve opens in the menu bar and asks for calendar and notification access once.
 | `make format` | Rewrites the sources with swift-format. |
 | `make validate` | Checks the version, build number, agent rules, the logic target's imports, the layers in `scripts/swift_layers.json` and the changelog. |
 | `make app` | Builds and signs `build/Leve.app` and its update archive; `FORCE=1` replaces them. |
+| `make store-check` | Builds the Mac App Store version, without Sparkle, into `build/store/`, and proves that it holds no update code, key or text and no network code. Signed as `make app`. |
+| `make store-upload` | Signs, validates and uploads the Mac App Store version, or names each certificate, profile or key that is missing ([`docs/app-store.md`](docs/app-store.md#upload)). |
 | `make dmg` | Builds the branded disk image `artifacts/Leve-<version>.dmg` from `build/Leve.app`, for a local rehearsal (Node 24 or older). |
 | `make keys` | Checks once per Mac that the Sparkle key in the login Keychain matches `SUPublicEDKey`. |
 | `make appcast` | Adds one entry to `appcast.xml`, for a rehearsal or a recovery; the release workflow does it itself. |
@@ -44,4 +46,6 @@ Leve opens in the menu bar and asks for calendar and notification access once.
 | `DEVELOPER_ID_CERT_P12`, `DEVELOPER_ID_CERT_PASSWORD` | GitHub secrets | The Developer ID Application certificate, as base64 `.p12`, and its password, for `release.yml`. |
 | `NOTARY_API_KEY`, `NOTARY_API_KEY_ID`, `NOTARY_API_ISSUER_ID` | GitHub secrets | The team App Store Connect API key, for notarization in `release.yml` and `notary-check.yml`. |
 | `SPARKLE_PRIVATE_KEY` | GitHub secret | The EdDSA key that signs each update archive. |
+| `STORE_PROFILE` | the shell | The path of the Mac App Store provisioning profile, for `make store-upload`. |
+| `STORE_API_KEY_FILE`, `STORE_API_KEY_ID`, `STORE_API_ISSUER_ID` | the shell | The path, key ID and issuer ID of an App Store Connect API key that may upload builds, for `make store-upload`. |
 | `HOMEBREW_TAP_TOKEN` | GitHub secret, optional | A fine-grained token with Contents read and write on `martonpaulo/homebrew-tap`, so `release.yml` bumps the cask. |

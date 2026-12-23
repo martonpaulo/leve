@@ -45,8 +45,8 @@ struct StatusLabel: View {
     }
 }
 
-/// The menu: what is happening, today's events, pause, then the closing group: Check for Updates…,
-/// Settings…, and Quit (skd-macos-app-shell, menu-architecture.md).
+/// The menu: what is happening, today's events, pause, then the closing group: Check for Updates…
+/// (not in the App Store build, #55), Settings…, and Quit (skd-macos-app-shell, menu-architecture.md).
 struct MenuContent: View {
     let model: AppModel
 
@@ -58,11 +58,13 @@ struct MenuContent: View {
         hiddenSection
         pauseSection
         Divider()
-        // An unbundled build has no updater: the command is absent rather than doing nothing.
-        if model.updates.isAvailable {
-            Button(Copy.checkForUpdates) { model.updates.checkForUpdates() }
-                .disabled(!model.updates.canCheckForUpdates)
-        }
+        #if !APP_STORE
+            // An unbundled build has no updater: the command is absent rather than doing nothing.
+            if model.updates.isAvailable {
+                Button(Copy.checkForUpdates) { model.updates.checkForUpdates() }
+                    .disabled(!model.updates.canCheckForUpdates)
+            }
+        #endif
         Button(Copy.settings) { model.openSettings() }
             .keyboardShortcut(",")
         Divider()

@@ -18,8 +18,10 @@ final class AppModel {
 
     @ObservationIgnored let alert = FullScreenAlert()
     @ObservationIgnored let breakScreen = BreakScreen()
-    /// Sparkle's updater; the app delegate starts it at launch (#7).
-    @ObservationIgnored let updates = UpdateManager()
+    #if !APP_STORE
+        /// Sparkle's updater; the app delegate starts it at launch (#7).
+        @ObservationIgnored let updates = UpdateManager()
+    #endif
     /// Observed: the menu bar shows "Break due" while a break waits (#19).
     private var breakTracker = BreakTracker(now: .now)
     /// The Debug menu's events take the next of Calendar's colors each time, to compare them.

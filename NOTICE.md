@@ -1,6 +1,7 @@
 # Notices
 
-Leve's own code is under the [MIT License](LICENSE). The app embeds one third-party component.
+Leve's own code is under the [MIT License](LICENSE). The direct download embeds one third-party
+component, Sparkle; the Mac App Store version embeds none.
 
 ## Sparkle
 

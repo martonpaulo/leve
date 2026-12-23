@@ -99,7 +99,7 @@ enum SettingsPane: String, CaseIterable {
         case .breaks: BreaksPane(model: model)
         case .calendars: CalendarsPane(model: model)
         case .debug: DebugPane(model: model)
-        case .about: AboutPane(preferences: model.preferences, updates: model.updates)
+        case .about: AboutPane(model: model)
         }
     }
 }

@@ -3,7 +3,7 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help build test kit-test gnome-test gnome-pack gnome-session-test lint format validate check app dmg icon keys appcast strings install uninstall run clean
+.PHONY: help build test kit-test gnome-test gnome-pack gnome-session-test lint format validate store-check check app dmg icon keys appcast strings store-upload install uninstall run clean
 
 # Any compiler warning fails `build` and `test`: Package.swift turns warnings into errors, and
 # scripts/fail-on-warnings.sh fails on any `warning:` line that still points into a project file.
@@ -64,7 +64,12 @@ validate: ## Repository invariants (scripts/validate.sh) and the fleet's layer, 
 	@python3 scripts/shortcut_check.py .
 	@python3 scripts/text_width_check.py site
 
-check: build lint test validate ## Everything a commit needs, stopping at the first failure
+# The App Store build (#55), for this Mac's processor only: its package is signed and sent by store-upload.
+store-check: ## Build the App Store version and prove it holds no update code, key or text and no network code
+	@python3 -B scripts/store_build_test.py
+	@scripts/package-store.sh --arch $(shell uname -m) >/dev/null
+
+check: build lint test validate store-check ## Everything a commit needs, stopping at the first failure
 
 app: ## build/Leve.app and its update zip, signed with the Keychain's Developer ID certificate (FORCE=1 replaces)
 	@scripts/package-app.sh $(FORCE_FLAG)
@@ -88,6 +93,9 @@ icon: ## Render the app icon's appearances to artifacts/icon; regenerate the ins
 
 dmg: app ## The branded disk image artifacts/Leve-<version>.dmg from build/Leve.app (FORCE=1 replaces)
 	@scripts/make-dmg.sh $(FORCE_FLAG)
+
+store-upload: ## Sign, validate and upload the App Store version; names each certificate, profile or key that is missing
+	@scripts/upload-store.sh
 
 keys: ## Once per machine: check the Sparkle key in the login Keychain matches SUPublicEDKey
 	@scripts/make-keys.sh

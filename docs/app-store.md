@@ -4,8 +4,8 @@ Every text and answer App Store Connect asks for, for the Mac App Store version 
 ([#56](https://github.com/martonpaulo/leve/issues/56)). Nothing here is submitted yet, and the owner
 has not approved it yet.
 
-The listing describes the store version: no Sparkle and no update check
-([#55](https://github.com/martonpaulo/leve/issues/55), not built yet), and no pausing of media
+The listing describes the store version, which `scripts/package-store.sh` builds: no Sparkle and no
+update check ([#55](https://github.com/martonpaulo/leve/issues/55)), and no pausing of media
 ([#53](https://github.com/martonpaulo/leve/issues/53)). When a feature changes, change the text here
 in the same commit. Only the Name field holds the app's name: the other texts say "the app" or
 nothing, so a different name changes one line.
@@ -21,6 +21,7 @@ The limits come from Apple's pages, read on 2026-12-23 and linked in each sectio
 - [Export compliance](#export-compliance)
 - [Notes for the reviewer](#notes-for-the-reviewer)
 - [Screenshots](#screenshots)
+- [Upload](#upload)
 - [What the owner decides](#what-the-owner-decides)
 
 ## App information
@@ -49,7 +50,7 @@ prices, trademarks and other platforms out of these texts.
 
 | Field | Limit | Value |
 | --- | --- | --- |
-| Support URL | required, with a way to reach a person | `https://leve.martonpaulo.com/support/`, **not public yet** |
+| Support URL | required, with a way to reach a person | `https://leve.martonpaulo.com/support/`, with GitHub issues as the contact |
 | Marketing URL | optional | `https://leve.martonpaulo.com/` |
 | Copyright | year and owner; Apple adds the symbol | `2026 Marton Paulo` |
 | What's New | not asked for a first version | None |
@@ -189,8 +190,8 @@ app, a window or the calendar. One thing differs from the screen: a plain light 
 where the real alert shows the blurred desktop.
 
 The menu is a native menu, and Settings needs the app's model, which reads the calendar. Neither can
-be drawn this way. Take them once the store version of
-[#55](https://github.com/martonpaulo/leve/issues/55) exists, never in an account that holds real events:
+be drawn this way. Take them from the store version
+of [#55](https://github.com/martonpaulo/leve/issues/55), never in an account that holds real events:
 
 1. Sign in to a macOS account made for this, with no calendar account in it, on a display set to 1440 x 900 at 2x.
 2. In Calendar, make two calendars, Work and Personal, and invented events for today: "Design review", "Lunch with Ana", "Weekly planning".
@@ -200,13 +201,31 @@ be drawn this way. Take them once the store version of
 
 If step 5 also gives a better alert or break, over a real desktop, use it in place of the drawn one.
 
+## Upload
+
+`make store-upload` builds the universal store version, checks it, signs it, makes the installer package,
+has Apple validate it and uploads it. It submits nothing for review. `scripts/upload-store.sh
+--validate-only` stops before the upload. It has not run past its first check yet: it stops and names
+what is missing. It needs, on the Mac that runs it:
+
+1. The team's Apple Distribution and Mac Installer Distribution certificates in the keychain.
+2. `STORE_PROFILE`: a Mac App Store provisioning profile for `com.martonpaulo.leve`. The App ID needs the
+   Communication Notifications capability, for the calendar's picture on a reminder.
+3. `STORE_API_KEY_FILE`, `STORE_API_KEY_ID` and `STORE_API_ISSUER_ID`: an App Store Connect API key that may
+   upload builds.
+4. The app record in App Store Connect, which Apple's API cannot create.
+
+Each upload needs a higher `CFBundleVersion` than the one before. `Support/LastStoreBuild` holds the last
+one sent; the script refuses an equal or lower number, and writes the new one after an upload. Commit it.
+A build that Apple refuses after the upload has used its number, so the next one takes a new version.
+
 ## What the owner decides
 
 1. The name on the store.
 2. The subtitle, the description and the other texts above.
 3. The health or wellness answer: Yes with 9+, or No with 4+.
 4. The price, and the countries where the app is available.
-5. The support page: its address and its contact.
+5. The support page's contact: GitHub issues, which need a GitHub account, or an address too.
 6. The license: Apple's standard agreement, or a custom one with the MIT text.
 7. The trader status that the [European Union's rules](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements)
    ask for. A trader's address, phone and email are shown on the listing.

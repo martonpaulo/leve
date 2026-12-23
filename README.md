@@ -43,7 +43,8 @@ macOS 26 or later, on a Mac with Apple silicon or an Intel processor.
 
 Download `Leve-<version>.dmg` from the
 [latest release](https://github.com/martonpaulo/leve/releases/latest), open it, and drag Leve to
-Applications. The disk image is signed and notarized, and Leve updates itself.
+Applications. The disk image is signed and notarized, and Leve updates itself. A version
+for the Mac App Store is in preparation; the App Store will update that one.
 
 Or install it with [Homebrew](https://brew.sh):
 
@@ -104,8 +105,8 @@ Click the leaf in the menu bar:
   or until tomorrow.
 - **Take a Break Now** starts a break at once, when breaks are on. After **Take It Later** on the break
   screen, "Break due" stays beside the icon until you take it.
-- **Check for Updates…**, **Settings…** (<kbd>⌘</kbd> <kbd>,</kbd>) and **Quit Leve**
-  (<kbd>⌘</kbd> <kbd>Q</kbd>).
+- **Check for Updates…** (not in the Mac App Store version), **Settings…**
+  (<kbd>⌘</kbd> <kbd>,</kbd>) and **Quit Leve** (<kbd>⌘</kbd> <kbd>Q</kbd>).
 
 In the full-screen alert, <kbd>Return</kbd> joins the call and <kbd>Esc</kbd> closes it.
 
@@ -118,14 +119,16 @@ In the full-screen alert, <kbd>Return</kbd> joins the call and <kbd>Esc</kbd> cl
 - **Breaks:** whether Leve asks for breaks, after how much work and for how long, and the soft
   sound.
 - **Calendars:** for each calendar, All alerts, No full screen, No alerts, or Hidden.
-- **About:** the version, and whether Leve checks for updates automatically.
+- **About:** the version, and whether Leve checks for updates automatically (not in the Mac App Store
+  version).
 
 ## Privacy
 
 Leve reads today's events from the calendars on this Mac and keeps its settings on this Mac. The
 only thing it sends over the network is the update check: it reads Leve's update feed on GitHub,
 once a day or when you choose Check for Updates…. Nothing about you, your Mac or your calendars
-leaves it. Turn automatic checks off in Settings ▸ About.
+leaves it. Turn automatic checks off in Settings ▸ About. The Mac App Store version has no update check
+and makes no network request.
 
 ## Limitations
 

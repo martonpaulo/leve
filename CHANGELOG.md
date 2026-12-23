@@ -13,6 +13,8 @@ and Leve uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Leve for the Mac App Store, in preparation, has no update check and makes no network request: the App
+  Store updates it. The direct download keeps Check for Updates….
 - Leve for Mac runs in the App Sandbox, so macOS limits what it can reach. At the first launch, macOS
   moves the settings of an earlier version into Leve's own folder.
 

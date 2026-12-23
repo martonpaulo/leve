@@ -91,6 +91,10 @@
     "html": "Developed by Marton Paulo. MIT licensed.",
     "links": [
       {
+        "label": "Support",
+        "href": "/support/"
+      },
+      {
         "label": "Privacy",
         "href": "/privacy/"
       },
@@ -162,6 +166,54 @@
             {
               "question": "Does it show tomorrow?",
               "answer": "No. Tomorrow appears after midnight."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "support/index.html",
+      "title": "Support | Leve",
+      "crumb": "Support",
+      "description": "Get help with Leve for Mac and GNOME: report a bug, ask a question or suggest a change on GitHub, and find quick answers about missing events and alerts.",
+      "sections": [
+        {
+          "type": "page-hero",
+          "title": "Support",
+          "summary": "Ask for help, report a bug or suggest a change on GitHub."
+        },
+        {
+          "type": "prose",
+          "id": "write",
+          "title": "Write on GitHub",
+          "paragraphs": [
+            {
+              "html": "<a target=\"_blank\" href=\"https://github.com/martonpaulo/leve/issues/new?template=bug_report.yml\" rel=\"noopener\">Report a bug or ask a question</a>. Say what you did, what you expected and what happened."
+            },
+            {
+              "html": "<a target=\"_blank\" href=\"https://github.com/martonpaulo/leve/issues/new?template=feature_request.yml\" rel=\"noopener\">Suggest a change</a>."
+            },
+            {
+              "text": "You need a free GitHub account. Everyone can read what you write there, so leave out names and details of your events."
+            }
+          ]
+        },
+        {
+          "type": "questions",
+          "id": "answers",
+          "title": "Quick answers",
+          "items": [
+            {
+              "question": "Leve shows no events on my Mac",
+              "answer": "Open System Settings, Privacy & Security, Calendars, and give Leve full access. Leve shows only the events of today."
+            },
+            {
+              "question": "An alert did not come",
+              "answer": "See if alerts are paused in Leve’s menu. Then open Settings, Calendars, and see what you chose for that calendar."
+            },
+            {
+              "question": "How do I remove Leve from my Mac?",
+              "answer": "Choose Quit Leve in its menu, then move Leve from Applications to the Trash."
             }
           ]
         }

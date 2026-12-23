@@ -42,7 +42,7 @@
 	<key>SUEnableAutomaticChecks</key>
 	<true/>
 	<!-- In the App Sandbox (#54), Sparkle's own services download and install, so Leve needs no
-	     network entitlement. Both leave with Sparkle (#55). -->
+	     network entitlement. The App Store build has no SU* key: scripts/store_build.py takes them out (#55). -->
 	<key>SUEnableDownloaderService</key>
 	<true/>
 	<key>SUEnableInstallerLauncherService</key>

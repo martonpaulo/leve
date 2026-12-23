@@ -92,7 +92,7 @@ Every surface answers one question. A new option has to remove more effort than 
 - **No sync, account or server.** Settings live on this Mac. iOS and notes may return later as a
   separate decision, not as hidden scope now.
 - **No telemetry.** The only network request is Sparkle's update check against Leve's feed on
-  GitHub; nothing about the person, the Mac or the calendars leaves it ([#7](https://github.com/martonpaulo/leve/issues/7)). The GNOME extension makes no network request at all ([#50](https://github.com/martonpaulo/leve/issues/50)).
+  GitHub, in the direct download; the Mac App Store build makes none ([#55](https://github.com/martonpaulo/leve/issues/55)). Nothing about the person, the Mac or the calendars leaves it ([#7](https://github.com/martonpaulo/leve/issues/7)). The GNOME extension makes no network request at all ([#50](https://github.com/martonpaulo/leve/issues/50)).
 
 ## On GNOME
 
@@ -143,13 +143,22 @@ The owner stops missing meetings while working, and does not open Calendar to ch
 - Calendar access through EventKit (read-only) and notifications through UserNotifications.
 - The Mac app runs in the App Sandbox, which the Mac App Store requires, with calendar access as its
   only other entitlement and no temporary exception ([#54](https://github.com/martonpaulo/leve/issues/54)). A sandboxed app cannot install an update
-  through Sparkle without a temporary exception, so no direct download is released from this code
-  before [#55](https://github.com/martonpaulo/leve/issues/55) removes Sparkle.
+  through Sparkle without a temporary exception, so no direct download is released from this code. The
+  installed 0.4.0 is not sandboxed and keeps its update path.
 - On GNOME: GNOME Shell 51, calendars through Evolution Data Server (read-only), notifications
   through GNOME's message tray, settings in the extension's GSettings. No binary in the extension.
-- Distributed directly, like WindowHop: a Developer ID signed and notarized disk image on GitHub
+- One source, two builds ([#55](https://github.com/martonpaulo/leve/issues/55)). The Mac App Store build has no Sparkle, no `SU*` key, no update text and
+  no network code: `LEVE_STORE=1` leaves them out, and `make store-check`, part of `make check`, proves
+  it on the built app. It is not public yet.
+- Until it is, Leve is distributed directly, like WindowHop: a Developer ID signed and notarized disk image on GitHub
   Releases, the Homebrew cask `martonpaulo/tap/leve`, and Sparkle updates ([#7](https://github.com/martonpaulo/leve/issues/7)). The release policy
   is in [`AGENTS.md`](../AGENTS.md).
+- The direct download ends when the store version is public, and not before: removing `appcast.xml`, the
+  cask or the disk image earlier would strand the people who use it. They then move by hand, because
+  Sparkle cannot install a store app: quit Leve, move it to the Trash (`brew uninstall --cask leve` for the
+  cask), and get Leve from the store. Both have the same bundle identifier, so macOS should keep the
+  settings and may ask for the calendar again. Try this move on a real Mac before the site and the last
+  entry of `appcast.xml` tell people about it.
 
 ## Accepted evidence gaps
 

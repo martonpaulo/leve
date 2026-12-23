@@ -15,6 +15,7 @@
     "kept": "Your events and your settings stay on your computer. Leve only reads your calendars and never changes them. Only the GNOME extension offers Pause Music and Videos in a break. To offer it, the extension asks the music players and browsers on your computer if they are playing. If you press that button, it asks them to pause, and nothing about them leaves your computer. Leve for Mac 0.4.0 and earlier can also check on your computer if an app plays sound in a break, and ask your music apps and browser tabs to pause.",
     "services": [
       "GitHub serves this site, the download and the update check. GitHub receives each request, with your IP address, as its privacy statement describes. You can turn off automatic update checks in Settings.",
+      "The Mac App Store version, once it is public, makes no network request. It has no update check, because the App Store updates it.",
       "The GNOME extension makes no network request."
     ],
     "retention": "Leve keeps no data about you, so it deletes none. Your settings stay until you remove the app and its settings.",

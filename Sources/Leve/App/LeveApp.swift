@@ -22,7 +22,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         model.openSettings = { [weak self] in self?.settings.show() }
-        model.updates.startIfBundled()
+        #if !APP_STORE
+            model.updates.startIfBundled()
+        #endif
         Task { await model.start() }
     }
 }
