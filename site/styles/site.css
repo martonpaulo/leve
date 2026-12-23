@@ -109,6 +109,47 @@ h2 {
   line-height: 1.2;
 }
 
+.demo .ask {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* The time moves alone, so one button stops it (WCAG 2.2.2). */
+.demo .play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+
+.demo .play svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.demo .play .when-paused {
+  fill: currentColor;
+  stroke-width: 1.5;
+}
+
+.demo .play:not(.is-paused) .when-paused,
+.demo .play.is-paused .when-playing {
+  display: none;
+}
+
 /* The caption keeps its side while the script has not shown what to do. */
 .demo .ask[hidden] {
   display: none;
@@ -390,27 +431,74 @@ h2 {
   background: var(--leaf) center / contain no-repeat;
 }
 
+/* What Leve says in one morning: the time, a loudspeaker, and the words in a speech bubble. */
 .voice {
-  display: block;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.125rem;
+  margin: 2.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.voice li {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  justify-items: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+.voice b {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.voice svg {
+  width: 3.5rem;
+  height: 3.5rem;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.voice svg path:first-child {
+  fill: var(--accent);
+}
+
+.voice q,
+.voice li > span {
+  position: relative;
+  display: grid;
+  place-items: center;
   width: 100%;
-  height: auto;
-  overflow: visible;
+  min-height: 5.5rem;
+  padding: 1rem 1.25rem;
+  border-radius: 1.75rem;
+  font-size: 1.375rem;
+  line-height: 1.25;
 }
 
-.voice text {
-  fill: var(--text);
-  font: 400 25px "Hanken Grotesk", system-ui, sans-serif;
-  letter-spacing: -0.01em;
-  text-anchor: middle;
+.voice q {
+  background: var(--surface);
+  quotes: none;
 }
 
-.voice.is-tall {
-  display: none;
+.voice q::before {
+  content: none;
 }
 
-.voice.is-tall text {
-  font-size: 23px;
-  text-anchor: start;
+/* The point of the bubble, under the loudspeaker that speaks. */
+.voice q::after {
+  content: "";
+  position: absolute;
+  top: -0.625rem;
+  left: calc(50% - 0.75rem);
+  border: solid transparent;
+  border-width: 0 0.75rem 0.75rem;
+  border-bottom-color: var(--surface);
 }
 
 .calendars {
@@ -547,14 +635,15 @@ h2 {
 
 /* The text of the wide drawing shrinks with it, so the tall one starts before it is too small. */
 @media (max-width: 740px) {
-  .voice.is-wide {
-    display: none;
+  .voice {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 0.75rem;
   }
 
-  .voice.is-tall {
-    display: block;
-    max-width: 25rem;
-    margin-inline: auto;
+  .voice q,
+  .voice li > span {
+    padding-inline: 0.75rem;
+    font-size: 1.1875rem;
   }
 }
 
@@ -562,6 +651,7 @@ h2 {
 @media (forced-colors: active) {
   .says li,
   .calendars li,
+  .voice q,
   .demo .screen {
     border: 1px solid CanvasText;
   }

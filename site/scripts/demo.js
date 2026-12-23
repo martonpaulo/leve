@@ -1,4 +1,4 @@
-// The demonstration on the home page (#60): one hour before an event. The leaf is a range from
+// The demonstration on the home page (#60, #61): one hour before an event. The leaf is a range from
 // 0 (1:00 PM) to 1000 (2:00 PM). Its last part is slower, so the visitor sees the last minutes.
 // The HTML holds the state of value 0, which stays when this script does not run.
 {
@@ -12,11 +12,16 @@
   const SLOW_FROM = 700;
   const LAST = 1000;
   const SLOW_SECONDS = 120;
-  /** It plays once to this value, 42 seconds before the event, in less than 5 seconds in all. */
-  const PLAY_TO = 895;
-  const PLAY_WAIT_MS = 700;
-  const PLAY_MS = 4200;
-  const HALF = 0.5;
+  /** The time moves alone and starts again: the first part, the last two minutes, and a rest at the event. */
+  const FIRST_MS = 7000;
+  const LAST_MS = 9000;
+  const REST_MS = 2500;
+  /** After the visitor's last move, the time goes on from there. */
+  const RESUME_MS = 3000;
+  /** The still picture for a visitor who asks for less motion, 42 seconds before the event. */
+  const STILL = 895;
+  /** A key moves the leaf by this much; a pointer and the time move it smoothly. */
+  const KEY_STEP = 10;
   /** The part of the screen in view that starts it. */
   const IN_VIEW = 0.35;
 
@@ -54,7 +59,6 @@
     $("seconds").textContent = whole <= 0 ? "Now" : whole >= SIXTY ? "1:00" : `0:${String(whole).padStart(2, "0")}`;
     $("arc").style.strokeDasharray = `${share * 100} 100`;
     $("arc").style.opacity = whole <= 0 ? 0 : 1;
-    $("leaf").setAttribute("transform", `rotate(${share * 360} 100 100)`);
     const text = captionFor(seconds, minutes);
     if (caption.textContent !== text) caption.textContent = text;
     // In the last minute only the full screen counts, so its seconds are the value.
@@ -62,44 +66,91 @@
     range.setAttribute("aria-valuetext", `${$("clock").textContent}, ${left}`);
   };
 
-  // The visitor's first touch stops it.
+  const button = $("play");
+  let playing = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let inView = false;
+  let held = false;
+  let value = playing ? 0 : STILL;
+  let rest = 0;
+  let last;
   let frame = 0;
-  let touched = false;
-  const stop = () => {
-    touched = true;
+  let resume = 0;
+
+  const step = (now) => {
+    const passed = now - (last ?? now);
+    last = now;
+    if (value < LAST) {
+      value = Math.min(LAST, value + (value < SLOW_FROM ? (passed / FIRST_MS) * SLOW_FROM : (passed / LAST_MS) * (LAST - SLOW_FROM)));
+      rest = 0;
+      show(value);
+    } else if ((rest += passed) > REST_MS) {
+      value = 0;
+    }
+    frame = requestAnimationFrame(step);
+  };
+
+  /** The time moves only on a screen in view that the visitor neither stopped nor holds. */
+  const update = () => {
     cancelAnimationFrame(frame);
+    last = undefined;
     // Only the visitor's own moves are announced, not the ones it makes alone.
-    caption.setAttribute("aria-live", "polite");
+    caption.setAttribute("aria-live", playing ? "off" : "polite");
+    button.classList.toggle("is-paused", !playing);
+    button.setAttribute("aria-label", playing ? "Pause" : "Play");
+    if (playing && inView && !held) frame = requestAnimationFrame(step);
+  };
+
+  const hold = () => {
+    clearTimeout(resume);
+    held = true;
+    update();
+  };
+
+  const release = () => {
+    clearTimeout(resume);
+    resume = setTimeout(() => {
+      held = false;
+      update();
+    }, RESUME_MS);
   };
 
   // Only now can the visitor move the leaf, so only now does the page ask for it.
   range.disabled = false;
+  range.step = 1;
   $("ask").hidden = false;
-  range.setAttribute("aria-describedby", $("ask").id);
-  for (const event of ["pointerdown", "keydown"]) range.addEventListener(event, stop);
+  range.setAttribute("aria-describedby", "demo-hint");
+  range.addEventListener("pointerdown", hold);
+  for (const event of ["pointerup", "pointercancel"]) range.addEventListener(event, release);
+  // A visitor who uses the keys reads each time at their own pace: the time stays until they press Play.
+  range.addEventListener("keydown", (event) => {
+    if (event.key === "Tab") return;
+    range.step = KEY_STEP;
+    playing = false;
+    update();
+  });
+  range.addEventListener("pointerdown", () => {
+    range.step = 1;
+  });
   range.addEventListener("input", () => {
-    stop();
-    show(Number(range.value));
+    value = Number(range.value);
+    rest = 0;
+    show(value);
+  });
+  button.addEventListener("click", () => {
+    clearTimeout(resume);
+    held = false;
+    playing = !playing;
+    range.step = 1;
+    update();
   });
 
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    show(PLAY_TO);
-  } else {
-    show(0);
-    let start;
-    const play = (now) => {
-      start ??= now;
-      const part = Math.min(1, Math.max(0, (now - start - PLAY_WAIT_MS) / PLAY_MS));
-      show(PLAY_TO * (part < HALF ? 2 * part * part : 1 - 2 * (1 - part) ** 2));
-      if (part < 1) frame = requestAnimationFrame(play);
-    };
-    new IntersectionObserver(
-      (entries, observer) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        observer.disconnect();
-        if (!touched) frame = requestAnimationFrame(play);
-      },
-      { threshold: IN_VIEW },
-    ).observe(screen);
-  }
+  show(value);
+  update();
+  new IntersectionObserver(
+    (entries) => {
+      inView = entries.at(-1).isIntersecting;
+      update();
+    },
+    { threshold: IN_VIEW },
+  ).observe(screen);
 }

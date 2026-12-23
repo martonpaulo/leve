@@ -92,7 +92,7 @@
       <div class="demo" id="demo" role="region" aria-label="What Leve shows in the hour before an event">
         <svg class="ripples" viewBox="0 0 2200 2200" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3"><circle cx="1100" cy="1100" r="430" opacity=".75"/><circle cx="1100" cy="1100" r="580" opacity=".6"/><circle cx="1100" cy="1100" r="740" opacity=".45"/><circle cx="1100" cy="1100" r="910" opacity=".3"/><circle cx="1100" cy="1100" r="1090" opacity=".2"/></g></svg>
         <div class="task">
-          <p class="ask" id="demo-ask" hidden>Move the leaf to 2:00 PM</p>
+          <p class="ask" id="demo-ask" hidden><button class="play" id="demo-play" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="when-playing" d="M9 6v12M15 6v12"/><path class="when-paused" d="M9 6l9 6-9 6z"/></svg></button><span id="demo-hint">Move the leaf to any time</span></p>
           <p id="demo-caption">You can work</p>
         </div>
         <div class="day">
@@ -110,7 +110,7 @@
           <div class="full">
             <strong>Design review</strong>
             <p>2:00 PM to 2:30 PM</p>
-            <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="84" fill="none" stroke="#b5deda" stroke-width="11"/><circle id="demo-arc" cx="100" cy="100" r="84" fill="none" stroke="#0b6f7a" stroke-width="11" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100" transform="rotate(-90 100 100)"/><g id="demo-leaf"><path transform="translate(100 16) rotate(28) scale(3.1) translate(-8.6 -8)" fill="#fff" stroke="#0b6f7a" stroke-width=".8" stroke-linejoin="round" d="M13.6 1.6c-5.9 0-10.1 2.6-10.1 7.2 0 1.3.4 2.4 1.1 3.2L2.3 14.3l.9.9 2.3-2.3c.8.6 1.9 1 3.1 1 4.6 0 6.2-4.8 5.4-12.3z"/></g><text id="demo-seconds" x="100" y="117">1:00</text></svg>
+            <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="84" fill="none" stroke="#b5deda" stroke-width="11"/><circle id="demo-arc" cx="100" cy="100" r="84" fill="none" stroke="#0b6f7a" stroke-width="11" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100" transform="rotate(-90 100 100)"/><text id="demo-seconds" x="100" y="117">1:00</text></svg>
             <span class="join">Join</span>
           </div>
         </div>
@@ -124,19 +124,14 @@
     </section>
 
     <section class="section" id="voice" aria-labelledby="voice-title">
-      <h2 id="voice-title">It says the time, and stays quiet in events</h2>
-      <p>Leve says the time on the half hour, except during events. It also names the next event two minutes before it starts, even during another one.</p>
-      <p class="visually-hidden">Leve says: It’s 10 o’clock. It’s 10:30. Standup in 2 minutes. During Standup, it does not say the time.</p>
-      <svg class="voice is-wide" viewBox="0 0 1200 320" aria-hidden="true"><path d="M0 150H1200" stroke="#9fd3cf" stroke-width="4"/><g fill="none" stroke="#0b6f7a" stroke-width="4">
-        <g transform="translate(110 150)"><circle r="16" fill="#0b6f7a"/><circle r="40"/><circle r="68" opacity=".6"/><circle r="98" opacity=".3"/><text y="152" stroke="none">It’s 10 o’clock</text></g>
-        <g transform="translate(400 150)"><circle r="16" fill="#0b6f7a"/><circle r="40"/><circle r="68" opacity=".6"/><circle r="98" opacity=".3"/><text y="152" stroke="none">It’s 10:30</text></g>
-        <g transform="translate(690 150)"><circle r="16" fill="#0b6f7a"/><circle r="40"/><circle r="68" opacity=".6"/><circle r="98" opacity=".3"/><text y="152" stroke="none">Standup in 2 minutes</text></g>
-      </g><path d="M830 150H1180" stroke="#0b6f7a" stroke-width="14" stroke-linecap="round"/><text x="1005" y="302">Quiet during Standup</text></svg>
-      <svg class="voice is-tall" viewBox="0 0 400 560" aria-hidden="true"><path d="M70 0V560" stroke="#9fd3cf" stroke-width="3"/><g fill="none" stroke="#0b6f7a" stroke-width="3">
-        <g transform="translate(70 64)"><circle r="11" fill="#0b6f7a"/><circle r="26"/><circle r="42" opacity=".6"/><circle r="58" opacity=".3"/><text x="92" y="8" stroke="none">It’s 10 o’clock</text></g>
-        <g transform="translate(70 200)"><circle r="11" fill="#0b6f7a"/><circle r="26"/><circle r="42" opacity=".6"/><circle r="58" opacity=".3"/><text x="92" y="8" stroke="none">It’s 10:30</text></g>
-        <g transform="translate(70 336)"><circle r="11" fill="#0b6f7a"/><circle r="26"/><circle r="42" opacity=".6"/><circle r="58" opacity=".3"/><text x="92" y="8" stroke="none">Standup in 2 minutes</text></g>
-      </g><path d="M70 420V552" stroke="#0b6f7a" stroke-width="12" stroke-linecap="round"/><text x="162" y="494">Quiet during Standup</text></svg>
+      <h2 id="voice-title">Your Mac tells you the time out loud</h2>
+      <p>Leve speaks every half hour, and two minutes before each event. During an event, it does not say the time.</p>
+      <ol class="voice">
+        <li><b>10:00</b><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11"/></svg><q>It’s 10 o’clock</q></li>
+        <li><b>10:30</b><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11"/></svg><q>It’s 10:30</q></li>
+        <li><b>10:58</b><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11"/></svg><q>Standup in 2 minutes</q></li>
+        <li class="quiet"><b>11:00 to 11:30</b><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg><span>Quiet during Standup</span></li>
+      </ol>
     </section>
 
     <section class="section" id="calendars" aria-labelledby="calendars-title">
