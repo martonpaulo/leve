@@ -1,0 +1,141 @@
+name: Store upload
+
+# Builds Leve for the Mac App Store, signs it and has Apple validate it. With `upload` it also sends the
+# build to App Store Connect. It never submits a version for review: the owner does, in App Store Connect
+# (#55). It runs only by hand, on the current main commit.
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Send the build to App Store Connect. Off only validates it
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# Two uploads at once would send one build number twice.
+concurrency:
+  group: store-upload
+  cancel-in-progress: false
+
+# The same Xcode pin as validate.yml, release.yml and notary-check.yml; change them together.
+env:
+  XCODE_VERSION: "27.1"
+
+jobs:
+  store:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    # To commit the number of the build it sent.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Require the current main commit
+        run: |
+          git fetch origin main
+          if [ "$GITHUB_REF" != refs/heads/main ] || [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            echo "error: a store build comes only from the current main commit" >&2
+            exit 1
+          fi
+
+      # Before anything is built, so a missing secret costs seconds.
+      - name: Require the store credentials
+        env:
+          STORE_CERTS_P12: ${{ secrets.STORE_CERTS_P12 }}
+          STORE_CERTS_PASSWORD: ${{ secrets.STORE_CERTS_PASSWORD }}
+          STORE_PROFILE_BASE64: ${{ secrets.STORE_PROFILE_BASE64 }}
+          NOTARY_API_KEY: ${{ secrets.NOTARY_API_KEY }}
+          NOTARY_API_KEY_ID: ${{ secrets.NOTARY_API_KEY_ID }}
+          NOTARY_API_ISSUER_ID: ${{ secrets.NOTARY_API_ISSUER_ID }}
+        run: |
+          missing=()
+          for name in STORE_CERTS_P12 STORE_CERTS_PASSWORD STORE_PROFILE_BASE64 \
+              NOTARY_API_KEY NOTARY_API_KEY_ID NOTARY_API_ISSUER_ID; do
+            [ -n "${!name}" ] || missing+=("$name")
+          done
+          if [ "${#missing[@]}" -ne 0 ]; then
+            echo "error: the store build cannot be signed. Missing secrets: ${missing[*]} (docs/app-store.md, Upload)" >&2
+            exit 1
+          fi
+
+      - name: Confirm the pinned Xcode
+        run: |
+          xcodebuild -version
+          xcodebuild -version | grep -qx "Xcode $XCODE_VERSION"
+
+      - name: Tests
+        run: swift test
+
+      # As release.yml: macOS refuses some passwords and newer encryption of a .p12, so the bundle is
+      # rewritten in the older form with a throwaway password. scripts/upload-store.sh then takes only the
+      # two identities whose public halves are in Support/, by fingerprint.
+      - name: Import the store certificates
+        env:
+          CERTS: ${{ secrets.STORE_CERTS_P12 }}
+          CERTS_PASSWORD: ${{ secrets.STORE_CERTS_PASSWORD }}
+        run: |
+          umask 077
+          COMPAT_PASSWORD=$(uuidgen)
+          export COMPAT_PASSWORD
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          keychain="$RUNNER_TEMP/store.keychain-db"
+          security create-keychain -p ci "$keychain"
+          security unlock-keychain -p ci "$keychain"
+          security list-keychains -d user -s "$keychain" login.keychain-db
+          printf '%s' "$CERTS" | base64 --decode > "$work/certs.p12"
+          openssl pkcs12 -legacy -in "$work/certs.p12" -passin env:CERTS_PASSWORD -nodes -out "$work/certs.pem"
+          # One bundle for each identity: a .p12 written from two keys keeps only the first.
+          python3 scripts/store_build.py split "$work/certs.pem" "$work"
+          for identity in application installer; do
+            openssl pkcs12 -export -legacy -in "$work/$identity.pem" -passout env:COMPAT_PASSWORD -out "$work/$identity.p12"
+            security import "$work/$identity.p12" -k "$keychain" -P "$COMPAT_PASSWORD" \
+              -T /usr/bin/codesign -T /usr/bin/productbuild
+          done
+          security set-key-partition-list -S apple-tool:,apple: -s -k ci "$keychain" > /dev/null
+
+      - name: Write the profile and the API key
+        env:
+          PROFILE: ${{ secrets.STORE_PROFILE_BASE64 }}
+          API_KEY: ${{ secrets.NOTARY_API_KEY }}
+        run: |
+          umask 077
+          mkdir -p "$RUNNER_TEMP/store"
+          printf '%s' "$PROFILE" | base64 --decode > "$RUNNER_TEMP/store/Leve.provisionprofile"
+          printf '%s\n' "$API_KEY" > "$RUNNER_TEMP/store/AuthKey.p8"
+
+      - name: Build, sign, validate, and upload when asked
+        env:
+          UPLOAD: ${{ inputs.upload }}
+          STORE_PROFILE: ${{ runner.temp }}/store/Leve.provisionprofile
+          STORE_API_KEY_FILE: ${{ runner.temp }}/store/AuthKey.p8
+          STORE_API_KEY_ID: ${{ secrets.NOTARY_API_KEY_ID }}
+          STORE_API_ISSUER_ID: ${{ secrets.NOTARY_API_ISSUER_ID }}
+        run: |
+          if [ "$UPLOAD" = true ]; then
+            scripts/upload-store.sh
+          else
+            scripts/upload-store.sh --validate-only
+          fi
+
+      # Without it the next run would send a number that Apple already has.
+      - name: Record the number of the build that was sent
+        if: inputs.upload
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add Support/LastStoreBuild
+          git commit -m "chore(release): store build $(cat Support/LastStoreBuild)"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Remove the certificates, the profile and the API key
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/store.keychain-db" || true
+          rm -rf "$RUNNER_TEMP/store"

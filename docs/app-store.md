@@ -208,12 +208,33 @@ If step 5 also gives a better alert or break, over a real desktop, use it in pla
 
 ## Upload
 
-`make store-upload` builds the universal store version, checks it, signs it, makes the installer package,
+GitHub sends each version (owner, 2026-12-24, LEVE-10): the workflow
+[`store-upload.yml`](../.github/workflows/store-upload.yml), run by hand on the current `main` commit. It
+only validates; with `upload` on it also sends the build and commits `Support/LastStoreBuild`:
+
+```bash
+gh workflow run store-upload.yml -R martonpaulo/leve                  # build, sign and validate
+gh workflow run store-upload.yml -R martonpaulo/leve -f upload=true   # and send it
+```
+
+It stops before the build and names each secret that is missing:
+
+| Secret | What it holds |
+| --- | --- |
+| `STORE_CERTS_P12`, `STORE_CERTS_PASSWORD` | the Apple Distribution and Mac Installer Distribution identities, in one `.p12`, and its password. The workflow refuses a bundle with any other identity |
+| `STORE_PROFILE_BASE64` | the Mac App Store provisioning profile, which holds no private key |
+| `NOTARY_API_KEY`, `NOTARY_API_KEY_ID`, `NOTARY_API_ISSUER_ID` | the App Store Connect API key, the one that notarizes releases |
+
+The two certificates are chosen by the fingerprint of `Support/StoreApplicationCertificate.cer` and
+`Support/StoreInstallerCertificate.cer`, their public halves. A renewed certificate replaces its file here,
+the profile and the secrets together. Both end on 2027-12-23, and so does the profile.
+
+On a Mac, `make store-upload` builds the universal store version, checks it, signs it, makes the installer package,
 has Apple validate it and uploads it. It submits nothing for review. `scripts/upload-store.sh
 --validate-only` stops before the upload. It sent build 10000 on 2026-12-24. When something is missing it
 stops and names it. It needs, on the Mac that runs it:
 
-1. The team's Apple Distribution and Mac Installer Distribution certificates in the keychain.
+1. Those two certificates, with their keys, in the keychain.
 2. `STORE_PROFILE`: a Mac App Store provisioning profile for `com.martonpaulo.leve`. The App ID needs the
    Communication Notifications capability, for the calendar's picture on a reminder.
 3. `STORE_API_KEY_FILE`, `STORE_API_KEY_ID` and `STORE_API_ISSUER_ID`: an App Store Connect API key that may

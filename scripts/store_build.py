@@ -6,16 +6,20 @@ Usage:
   store_build.py check APP               fail when the built app still holds anything of the direct download
   store_build.py number BUILD            fail unless BUILD is higher than the last one sent to the store
   store_build.py entitlements PROFILE    print the entitlements to sign with, for a decoded profile
+  store_build.py split PEM FOLDER        write application.pem and installer.pem, one identity each, from `openssl pkcs12 -nodes`
 
 `check` reads the bundle and never opens it. The store forbids an update mechanism of the app's own
 (App Review Guideline 2.4.5), so there is no framework, SU* key, update text or network code. Without a
 network entitlement, the App Sandbox also refuses every connection the app could try.
 """
 
+import base64
 import datetime
+import hashlib
 import json
 import pathlib
 import plistlib
+import os
 import re
 import stat
 import subprocess
@@ -26,6 +30,8 @@ UPDATE_TEXTS = "Sources/Leve/App/UpdateCopy.swift"
 # A shorter text, such as "Updates", can be part of another word; the tables compare it whole.
 MINIMUM_SEARCHED_LENGTH = 16
 LAST_BUILD = "Support/LastStoreBuild"
+OWNER_ONLY = stat.S_IRUSR | stat.S_IWUSR  # these files hold a private key
+STORE_CERTIFICATES = {"application": "Support/StoreApplicationCertificate.cer", "installer": "Support/StoreInstallerCertificate.cer"}
 SPARKLE_WORDS = ("Sparkle", "SPUUpdater", "SUFeedURL", "SUPublicEDKey", "appcast", "raw.githubusercontent.com")
 NETWORK_LIBRARIES = ("Network.framework", "CFNetwork.framework", "WebKit.framework", "libcurl")
 NETWORK_SYMBOL = re.compile(
@@ -168,7 +174,40 @@ def store_entitlements(profile, wanted, bundle_id, now):
     return {**wanted, "com.apple.application-identifier": identifier, "com.apple.developer.team-identifier": team}
 
 
+def split(pem, wanted):
+    """Each identity of `wanted` (name -> public certificate, DER) as PEM text: its certificate and its key.
+
+    Refuses a bundle with any other identity, so no other key ever enters the build's keychain.
+    """
+    kept = {}  # localKeyID -> its two blocks: openssl writes the same one before a key and its certificate
+    for bag in re.split(r"(?m)^(?=Bag Attributes)", pem):
+        block = re.search(r"-----BEGIN ([A-Z ]+)-----\n(.+?)-----END \1-----\n?", bag, re.S)
+        mark = re.search(r"localKeyID: ([0-9A-F ]+)", bag)
+        if block and mark:
+            kind = "certificate" if block[1] == "CERTIFICATE" else "key"
+            kept.setdefault(mark[1].strip(), {})[kind] = block
+    found = {}
+    for blocks in kept.values():
+        if set(blocks) != {"certificate", "key"}:
+            raise SystemExit("error: the bundle holds a certificate or a key without its other half; export it again")
+        digest = hashlib.sha1(base64.b64decode(blocks["certificate"][2])).digest()
+        name = next((name for name, der in wanted.items() if hashlib.sha1(der).digest() == digest), None)
+        if name is None:
+            raise SystemExit("error: the bundle holds an identity that is not one of the two store certificates; export only those")
+        found[name] = blocks["certificate"][0].rstrip() + "\n" + blocks["key"][0].rstrip() + "\n"
+    if missing := [name for name in wanted if name not in found]:
+        raise SystemExit(f"error: the bundle lacks the {' and the '.join(missing)} certificate")
+    return found
+
+
 def main(arguments):
+    if arguments[:1] == ["split"] and len(arguments[1:]) == 2:
+        wanted = {name: (ROOT / path).read_bytes() for name, path in STORE_CERTIFICATES.items()}
+        for name, text in split(pathlib.Path(arguments[1]).read_text(encoding="utf-8"), wanted).items():
+            path = pathlib.Path(arguments[2]) / f"{name}.pem"
+            with open(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, OWNER_ONLY), "w", encoding="utf-8") as file:
+                file.write(text)
+        return 0
     if len(arguments) != 2 or arguments[0] not in ("stage", "check", "number", "entitlements"):
         print(__doc__, file=sys.stderr)
         return 2

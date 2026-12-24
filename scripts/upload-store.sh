@@ -4,7 +4,8 @@
 #   scripts/upload-store.sh --validate-only stop after Apple's validation
 #
 # It needs, and names each one that is missing before it builds anything:
-#   - in the keychain, the team's «Apple Distribution» and «Mac Installer Distribution» certificates;
+#   - in the keychain, the «Apple Distribution» and «Mac Installer Distribution» certificates whose public
+#     halves are Support/StoreApplicationCertificate.cer and Support/StoreInstallerCertificate.cer;
 #   - STORE_PROFILE, the path of the Mac App Store provisioning profile of com.martonpaulo.leve;
 #   - STORE_API_KEY_FILE, STORE_API_KEY_ID and STORE_API_ISSUER_ID, an App Store Connect API key.
 # Nothing of them is printed or enters the repository. After an upload it writes the build number to
@@ -25,18 +26,19 @@ esac
 build=$(plutil -extract CFBundleVersion raw "$PLIST")
 python3 scripts/store_build.py number "$build"
 
-# The SHA-1 of the team's only valid certificate of a kind; Apple has given each kind two names.
+# The SHA-1 of the identity whose public half is the file $1, when the keychain holds it and it is valid.
+# By fingerprint, never by name: two certificates can share a name.
 missing=()
-certificate() { # $1 its names, as an extended regular expression
-  security find-identity -v 2>/dev/null \
-    | sed -nE "s/^ *[0-9]+\) ([0-9A-F]{40}) \"($1): .*\($DEVELOPER_TEAM\)\"\$/\1/p" | sort -u
+certificate() {
+  local wanted
+  wanted=$(openssl x509 -inform DER -in "$1" -noout -fingerprint -sha1 | cut -d= -f2 | tr -d ':')
+  [[ $wanted =~ ^[0-9A-F]{40}$ ]] || die "no fingerprint could be read from $1"
+  security find-identity -v 2>/dev/null | awk -v wanted="$wanted" '$2 == wanted { print $2 }' | sort -u
 }
-application=$(certificate 'Apple Distribution|3rd Party Mac Developer Application')
-installer=$(certificate 'Mac Installer Distribution|3rd Party Mac Developer Installer')
-[[ $application =~ ^[0-9A-F]{40}$ ]] \
-  || missing+=("exactly one valid Apple Distribution certificate of team $DEVELOPER_TEAM in the keychain")
-[[ $installer =~ ^[0-9A-F]{40}$ ]] \
-  || missing+=("exactly one valid Mac Installer Distribution certificate of team $DEVELOPER_TEAM in the keychain")
+application=$(certificate Support/StoreApplicationCertificate.cer)
+installer=$(certificate Support/StoreInstallerCertificate.cer)
+[[ -n $application ]] || missing+=('the Apple Distribution certificate of Support/StoreApplicationCertificate.cer, valid and with its key, in the keychain')
+[[ -n $installer ]] || missing+=('the Mac Installer Distribution certificate of Support/StoreInstallerCertificate.cer, valid and with its key, in the keychain')
 [[ -f ${STORE_PROFILE:-} ]] || missing+=('STORE_PROFILE, the path of the Mac App Store provisioning profile')
 [[ -f ${STORE_API_KEY_FILE:-} ]] || missing+=('STORE_API_KEY_FILE, the path of the App Store Connect API key')
 [[ -n ${STORE_API_KEY_ID:-} ]] || missing+=('STORE_API_KEY_ID')

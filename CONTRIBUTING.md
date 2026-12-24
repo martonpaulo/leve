@@ -44,8 +44,9 @@ Leve opens in the menu bar and asks for calendar and notification access once.
 | `DEVELOPER_ID_IDENTITY` | the shell; the release workflow sets its own | Optional. A Developer ID Application certificate, by name or SHA-1, to choose between several; unset, the script finds the only one in the Keychain. |
 | `NOTARY_PROFILE` | the shell | The `notarytool` Keychain profile for a local notarization rehearsal; `skd-notary` by default. |
 | `DEVELOPER_ID_CERT_P12`, `DEVELOPER_ID_CERT_PASSWORD` | GitHub secrets | The Developer ID Application certificate, as base64 `.p12`, and its password, for `release.yml`. |
-| `NOTARY_API_KEY`, `NOTARY_API_KEY_ID`, `NOTARY_API_ISSUER_ID` | GitHub secrets | The team App Store Connect API key, for notarization in `release.yml` and `notary-check.yml`. |
+| `NOTARY_API_KEY`, `NOTARY_API_KEY_ID`, `NOTARY_API_ISSUER_ID` | GitHub secrets | The team App Store Connect API key, for notarization in `release.yml` and `notary-check.yml`, and for the store build in `store-upload.yml`. |
 | `SPARKLE_PRIVATE_KEY` | GitHub secret | The EdDSA key that signs each update archive. |
 | `STORE_PROFILE` | the shell | The path of the Mac App Store provisioning profile, for `make store-upload`. |
 | `STORE_API_KEY_FILE`, `STORE_API_KEY_ID`, `STORE_API_ISSUER_ID` | the shell | The path, key ID and issuer ID of an App Store Connect API key that may upload builds, for `make store-upload`. |
+| `STORE_CERTS_P12`, `STORE_CERTS_PASSWORD`, `STORE_PROFILE_BASE64` | GitHub secrets | The two Mac App Store certificates as one base64 `.p12`, its password, and the base64 provisioning profile, for `store-upload.yml`. |
 | `HOMEBREW_TAP_TOKEN` | GitHub secret, optional | A fine-grained token with Contents read and write on `martonpaulo/homebrew-tap`, so `release.yml` bumps the cask. |

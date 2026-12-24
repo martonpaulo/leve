@@ -4,6 +4,9 @@
 import datetime
 import pathlib
 import plistlib
+import re
+import ssl
+import subprocess
 import tempfile
 import unittest
 
@@ -117,6 +120,61 @@ class ProfileTests(unittest.TestCase):
         ):
             with self.assertRaisesRegex(SystemExit, words):
                 self.sign(profile(**changes))
+
+
+class SplitTests(unittest.TestCase):
+    """Invented certificates, through the real openssl and its .p12, as the workflow does."""
+
+    @classmethod
+    def setUpClass(cls):
+        folder = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(folder.cleanup)
+        cls.folder = pathlib.Path(folder.name)
+        cls.certificates, cls.bags = {}, {}
+        for name in ("application", "installer", "company"):
+            key, public, bundle = (str(cls.folder / f"{name}.{kind}") for kind in ("key", "crt", "p12"))
+            cls.run_openssl("req", "-x509", "-newkey", "rsa:2048", "-nodes", "-subj", f"/CN={name}", "-keyout", key, "-out", public)
+            cls.run_openssl("pkcs12", "-export", "-inkey", key, "-in", public, "-passout", "pass:x", "-out", bundle)
+            cls.bags[name] = cls.run_openssl("pkcs12", "-in", bundle, "-passin", "pass:x", "-nodes")
+            cls.certificates[name] = ssl.PEM_cert_to_DER_cert(pathlib.Path(public).read_text())
+        cls.wanted = {name: cls.certificates[name] for name in ("application", "installer")}
+
+    @staticmethod
+    def run_openssl(*words):
+        return subprocess.run(["openssl", *words], capture_output=True, text=True, check=True).stdout
+
+    def test_each_identity_gets_its_own_key(self):
+        found = store_build.split(self.bags["installer"] + self.bags["application"], self.wanted)
+        for name, text in found.items():
+            path = self.folder / f"{name}.pem"
+            path.write_text(text)
+            public = self.run_openssl("x509", "-in", str(path), "-noout", "-pubkey")
+            self.assertEqual(public, self.run_openssl("pkey", "-in", str(path), "-pubout"))
+            self.assertIn(name, self.run_openssl("x509", "-in", str(path), "-noout", "-subject"))
+
+    def test_another_identity_is_refused(self):
+        with self.assertRaisesRegex(SystemExit, "not one of the two"):
+            store_build.split("".join(self.bags.values()), self.wanted)
+
+    def test_a_missing_identity_is_named(self):
+        with self.assertRaisesRegex(SystemExit, "lacks the installer"):
+            store_build.split(self.bags["application"], self.wanted)
+
+
+class WorkflowTests(unittest.TestCase):
+    TEXT = (store_build.ROOT / ".github/workflows/store-upload.yml").read_text(encoding="utf-8")
+
+    def test_it_only_validates_unless_asked(self):
+        self.assertRegex(self.TEXT, r"upload:\n(?: {8}.+\n)+? {8}default: false\n")
+        self.assertNotRegex(self.TEXT, r"(?m)^  (push|schedule|pull_request)")
+        self.assertRegex(self.TEXT, r'if \[ "\$UPLOAD" = true \]; then\n +scripts/upload-store.sh\n +else\n +scripts/upload-store.sh --validate-only')
+
+    def test_every_secret_is_required_first(self):
+        required = self.TEXT.split("for name in ")[1].split("; do")[0].replace("\\", " ").split()
+        self.assertEqual(set(re.findall(r"secrets\.(\w+)", self.TEXT)), set(required))
+
+    def test_the_credentials_always_go(self):
+        self.assertRegex(self.TEXT, r"if: always\(\)\n +run: \|\n +security delete-keychain")
 
 
 if __name__ == "__main__":

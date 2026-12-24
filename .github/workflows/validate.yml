@@ -11,7 +11,7 @@ permissions:
 # The Xcode pin: the newest SDK builds Leve, and only the `xcode-27` image carries it (a public
 # preview: https://github.com/actions/runner-images/issues/14404). The job checks the version it
 # got rather than a path, because the preview image's install path is not documented yet. Change
-# XCODE_VERSION here, in release.yml and in notary-check.yml together.
+# XCODE_VERSION here, in release.yml, notary-check.yml and store-upload.yml together.
 env:
   XCODE_VERSION: "27.1"
   # The SwiftLint pin: a release binary with a verified checksum, so CI lints with the same
