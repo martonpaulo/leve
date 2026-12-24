@@ -61,6 +61,15 @@ class BundleTests(unittest.TestCase):
         self.assertIn("MacOS/Leve holds the update text «Check for Updates…»", self.problems())
         self.assertIn("Localizable.strings holds the update text «Updates»", self.problems())
 
+    def test_a_file_only_its_owner_reads_is_found(self):
+        self.write("Contents/embedded.provisionprofile", b"profile")
+        self.assertEqual(list(store_build.mode_problems(self.app)), [])
+        (self.app / "Contents/embedded.provisionprofile").chmod(0o600)
+        self.assertEqual(
+            list(store_build.mode_problems(self.app)),
+            ["Leve.app/Contents/embedded.provisionprofile is not readable by every user"],
+        )
+
     def test_a_missing_table_is_not_a_pass(self):
         (self.app / "Contents/Resources/en.lproj/Localizable.strings").unlink()
         self.assertIn("no Localizable table", self.problems())

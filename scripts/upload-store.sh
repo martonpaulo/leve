@@ -53,7 +53,8 @@ security cms -D -i "$STORE_PROFILE" >"$work/profile.plist"
 python3 scripts/store_build.py entitlements "$work/profile.plist" >"$work/Leve.entitlements"
 
 app=$(scripts/package-store.sh)
-cp "$STORE_PROFILE" "$app/Contents/embedded.provisionprofile"
+# Every user of the Mac must read it: Apple refuses a package holding a file only its owner reads.
+install -m u=rw,go=r "$STORE_PROFILE" "$app/Contents/embedded.provisionprofile"
 xattr -cr "$app"
 codesign --force --sign "$application" --options runtime --entitlements "$work/Leve.entitlements" "$app" >&2
 codesign --verify --deep --strict "$app" >&2

@@ -17,6 +17,7 @@ import json
 import pathlib
 import plistlib
 import re
+import stat
 import subprocess
 import sys
 
@@ -31,6 +32,8 @@ NETWORK_SYMBOL = re.compile(
     r"_(?:OBJC_CLASS_\$_(?:NSURLSession\w*|NSURLConnection|NSURLDownload|WKWebView)"
     r"|\$s10Foundation10URLSession\w*|\$s7Network\w*|nw_\w+|CFSocket\w*|CFStreamCreatePairWithSocket\w*"
     r"|socket|connect|getaddrinfo)$")
+FILE_FOR_ALL = stat.S_IRGRP | stat.S_IROTH
+FOLDER_FOR_ALL = FILE_FOR_ALL | stat.S_IXGRP | stat.S_IXOTH
 SANDBOX = "com.apple.security.app-sandbox"
 
 
@@ -91,6 +94,15 @@ def bundle_problems(app, texts):
                 yield f"{table.relative_to(app)} holds the update text «{key}»"
 
 
+def mode_problems(app):
+    """Files only their owner can read: the installed app then fails its own signature check for other users."""
+    for path in sorted([app, *app.rglob("*")]):
+        if not path.is_symlink():
+            wanted = FOLDER_FOR_ALL if path.is_dir() else FILE_FOR_ALL
+            if path.stat().st_mode & wanted != wanted:
+                yield f"{path.relative_to(app.parent)} is not readable by every user"
+
+
 def code_problems(libraries, symbols):
     """Network code the executable links, from `otool -L` and `nm -u`."""
     for name in (*NETWORK_LIBRARIES, "Sparkle"):
@@ -119,6 +131,7 @@ def check(app):
     signed = output("codesign", "-d", "--entitlements", "-", "--xml", str(app))
     return [
         *bundle_problems(app, update_texts(ROOT)),
+        *mode_problems(app),
         *code_problems(output("xcrun", "otool", "-L", executable).decode(),
                        output("xcrun", "nm", "-u", "-j", executable).decode()),
         *entitlement_problems(plistlib.loads(signed) if signed else {}),
