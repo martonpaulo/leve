@@ -53,7 +53,7 @@ prices, trademarks and other platforms out of these texts.
 
 | Field | Limit | Value |
 | --- | --- | --- |
-| Version | the build's `CFBundleShortVersionString` | The page says `1.0`. Make the page and the build agree when a build is uploaded |
+| Version | the build's `CFBundleShortVersionString` | `1.0.0`. The page must show the same version as the build |
 | Support URL | required, with a way to reach a person | `https://leve.martonpaulo.com/support/`, with GitHub issues as the contact |
 | Marketing URL | optional | `https://leve.martonpaulo.com/` |
 | Copyright | year and owner; Apple adds the symbol | `2026 Marton Paulo` |

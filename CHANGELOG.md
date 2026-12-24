@@ -5,6 +5,8 @@ and Leve uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-24
+
 ### Added
 
 - Leve on GNOME: a GNOME Shell extension for GNOME 51, installed from this repository. It shows the
