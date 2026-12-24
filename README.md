@@ -74,13 +74,11 @@ from this repository; it is not on extensions.gnome.org. With `gjs` and GNOME's 
 ```bash
 git clone https://github.com/martonpaulo/leve.git
 cd leve
-make gnome-pack
-gnome-extensions install --force \
-  build/leve@martonpaulo.shell-extension.zip
+make gnome-install
 ```
 
-Log out and in, then turn Leve on in the Extensions app, or with
-`gnome-extensions enable leve@martonpaulo`. Its preferences open from the menu's Settings….
+Log out and in, then open **Leve** from the app list, like any other app. Its preferences open from
+the menu's **Settings…**. **Quit Leve**, the menu's last item, turns it off until you open it again.
 
 What differs on GNOME, and why:
 
@@ -98,7 +96,13 @@ What differs on GNOME, and why:
   delivery), "Hide All Repeats", Open at login (an extension runs with the session), Report a Bug
   and the Debug tab. The full list is in [`docs/product.md`](docs/product.md#on-gnome).
 
-To remove it: `gnome-extensions uninstall leve@martonpaulo`.
+To remove it, with its entry in the app list:
+
+```bash
+gnome-extensions uninstall leve@martonpaulo
+rm ~/.local/share/applications/com.martonpaulo.leve.desktop
+rm ~/.local/share/icons/hicolor/512x512/apps/com.martonpaulo.leve.png
+```
 
 ## Use it
 

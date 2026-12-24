@@ -126,7 +126,7 @@ def main() -> int:
 
         menu = probe("open-menu")
         wanted = ["Today", "Standup", "Design review", "Daily check-in", "All day", "Team holiday", "Join Google Meet",
-                  "Pause Alerts", "Settings…"]
+                  "Pause Alerts", "Settings…", "Quit Leve"]
         check("the menu lists today's events, the all-day section and Join",
               all(any(w in line for line in menu) for w in wanted), menu)
         shot("2-menu.png")
@@ -196,10 +196,22 @@ def main() -> int:
         for _ in range(3):
             probe("collect")
         check("the Shell goes on after it collects what Leve left", shell.poll() is None, shell.poll())
-        # On again, so that the Shell also ends with Leve running, as when the person logs out.
-        run("gnome-extensions", "enable", UUID)
-        wait_for(lambda: probe("state")["state"] == ACTIVE, 10, "the extension starts again")
-        wait_for(lambda: any("min" in t for t in probe("state")["panel"] or []), 30, "the events are read again")
+        # Twice: the second time after Quit, so that the Shell also ends with Leve running, as when the
+        # person logs out. Each time by the command that the Leve launcher runs.
+        launcher = (REPO / "gnome/leve.desktop").read_text(encoding="utf-8")
+        opens = next(line for line in launcher.splitlines() if line.startswith("Exec=")).removeprefix("Exec=").split()
+        for quits in (True, False):
+            run(*opens)
+            wait_for(lambda: probe("state")["state"] == ACTIVE, 10, "the extension starts again")
+            wait_for(lambda: any("min" in t for t in probe("state")["panel"] or []), 30, "the events are read again")
+            if quits:
+                probe("open-menu")
+                pressed = probe("press-quit")
+                left = wait_for(lambda: (s := probe("leftovers")) and s["state"] == INACTIVE and s, 10, "Leve quits")
+                on = run("gnome-extensions", "list", "--enabled").stdout
+                check("Quit Leve, the menu's last item, turns Leve off and leaves nothing",
+                      pressed and UUID not in on and not left["statusArea"] and not any(left["actors"].values()),
+                      left | {"pressed": pressed, "enabled": on})
     except (TimeoutError, RuntimeError, KeyError) as error:
         check("the session test ran to its end", False, str(error))
     finally:

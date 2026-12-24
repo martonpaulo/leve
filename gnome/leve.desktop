@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Leve
+Comment=Meetings, breaks and the time in the top bar
+Exec=gnome-extensions enable leve@martonpaulo
+Icon=com.martonpaulo.leve
+Terminal=false
+StartupNotify=false
+Categories=Utility;Calendar;
+Keywords=meetings;calendar;events;alerts;breaks;time;

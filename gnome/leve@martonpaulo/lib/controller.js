@@ -91,6 +91,9 @@ export class Controller {
         if (this._tickId)
             GLib.source_remove(this._tickId);
         this._tickId = 0;
+        if (this._quitId)
+            GLib.source_remove(this._quitId);
+        this._quitId = 0;
         for (const [settings, id] of this._settingsIds)
             settings.disconnect(id);
         this._settingsIds = [];
@@ -538,5 +541,15 @@ export class Controller {
 
     openSettings() {
         this._extension.openPreferences();
+    }
+
+    // Turning the extension off is what quitting is on GNOME: it stays off, also after a new sign-in,
+    // until Leve is opened again. It waits for the menu's own action to end, since it destroys the menu.
+    quit() {
+        this._quitId ||= GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+            this._quitId = 0;
+            Main.extensionManager.disableExtension(this._extension.uuid);
+            return GLib.SOURCE_REMOVE;
+        });
     }
 }

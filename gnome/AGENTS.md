@@ -13,6 +13,8 @@ The product rules are in [`docs/product.md`](../docs/product.md), the architectu
   These four files import nothing from `gi://`, so the tests run them in any engine.
 - `lib/controller.js` is the coordinator, as `AppModel.swift` is on macOS; the other `lib/` files read
   GNOME (Evolution Data Server, MPRIS, the sound server, a speech program) and draw.
+- `leve.desktop` is Leve in GNOME's app list, put there by `make gnome-install`. It turns the extension
+  on, which is how Leve opens again after Quit Leve.
 - `tests/` holds the JavaScript tests, run by `scripts/gnome-test.sh`; `tests/session/` holds what
   `scripts/gnome-test.sh --session` uses in its throwaway GNOME session.
 

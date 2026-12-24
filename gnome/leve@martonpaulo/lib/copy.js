@@ -29,6 +29,7 @@ export const pauseUntilTomorrow = 'Until Tomorrow';
 export const resume = 'Resume Alerts';
 export const takeBreakNow = 'Take a Break Now';
 export const settings = 'Settings…';
+export const quit = 'Quit Leve';
 export const calendarsUnavailable = 'Leve cannot read the calendars';
 export const now = 'Now';
 export const startingNow = 'Starting now';

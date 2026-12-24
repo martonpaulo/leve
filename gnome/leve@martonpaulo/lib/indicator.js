@@ -108,6 +108,8 @@ class LeveIndicator extends PanelMenu.Button {
             this.menu.addAction(Copy.takeBreakNow, () => m.takeBreakNow());
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         this.menu.addAction(Copy.settings, () => m.openSettings());
+        this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        this.menu.addAction(Copy.quit, () => m.quit());
     }
 
     _eventItem(event, override, rule) {

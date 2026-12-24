@@ -3,7 +3,7 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help build test kit-test gnome-test gnome-pack gnome-session-test lint format validate store-check check app dmg icon keys appcast strings store-upload install uninstall run clean
+.PHONY: help build test kit-test gnome-test gnome-pack gnome-install gnome-session-test lint format validate store-check check app dmg icon keys appcast strings store-upload install uninstall run clean
 
 # Any compiler warning fails `build` and `test`: Package.swift turns warnings into errors, and
 # scripts/fail-on-warnings.sh fails on any `warning:` line that still points into a project file.
@@ -11,6 +11,8 @@ CONFIGURATION ?= debug
 SWIFT_SOURCES ?= Sources Tests
 # Icon Composer's renderer, run from its real path: it finds icrtool beside itself.
 ICTOOL ?= $(shell xcode-select -p)/../Applications/Icon Composer.app/Contents/Executables/ictool
+
+GNOME_DATA := $(if $(XDG_DATA_HOME),$(XDG_DATA_HOME),$(HOME)/.local/share)
 
 # FORCE=1 lets `app` and `dmg` replace their output; `install` always replaces the bundle.
 FORCE ?=
@@ -43,6 +45,13 @@ gnome-test: ## The GNOME extension's JavaScript tests in gjs, with the shared ta
 gnome-pack: ## Pack the GNOME extension into build/, for gnome-extensions install
 	@mkdir -p build
 	@gnome-extensions pack gnome/leve@martonpaulo --extra-source=lib --extra-source=icons --out-dir build --force
+
+# The launcher is how Leve opens again after Quit Leve: an extension cannot put itself in the app list.
+gnome-install: gnome-pack ## Install the extension for this user, and Leve in GNOME's app list
+	@gnome-extensions install --force build/leve@martonpaulo.shell-extension.zip
+	@install -Dm644 gnome/leve.desktop $(GNOME_DATA)/applications/com.martonpaulo.leve.desktop
+	@install -Dm644 site/assets/app-icon.png $(GNOME_DATA)/icons/hicolor/512x512/apps/com.martonpaulo.leve.png
+	@echo "Installed. Log out and in, then open Leve from the app list."
 
 gnome-session-test: ## Prove the extension in a separate headless GNOME Shell; pictures in artifacts/gnome-session
 	@scripts/gnome-test.sh --session

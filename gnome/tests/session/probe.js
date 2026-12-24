@@ -3,7 +3,7 @@
 // the private D-Bus session of `scripts/gnome-test.sh --session`; it never reaches the session in use.
 //
 //   gjs -m probe.js state | open-menu | close-menu | dismiss-alert | take-break | press-pause | windows |
-//       close-windows | leftovers | collect
+//       close-windows | press-quit | leftovers | collect
 //   gjs -m probe.js shot FILE
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -57,6 +57,14 @@ const SNIPPETS = {
         const first = items.find(i => i.menu && i.label && /Standup/.test(i.label.text));
         if (first) first.setSubmenuShown(true);
         return texts(indicator.menu.box);
+    })()`,
+    // The menu item itself, as a click on it does.
+    'press-quit': `(() => {
+        const items = Main.panel.statusArea[uuid].menu._getMenuItems();
+        const last = items[items.length - 1];
+        if (last.label?.text !== 'Quit Leve') return false;
+        last.activate(null);
+        return true;
     })()`,
     'close-menu': `(() => { Main.panel.statusArea[uuid].menu.close(false); return true; })()`,
     'dismiss-alert': `(() => { controller()._alert.dismiss(); return find(global.stage, 'leve-overlay').length; })()`,
