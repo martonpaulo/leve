@@ -371,6 +371,11 @@ enum Copy {
     )
 
     static let noCalendars = String(localized: "No calendars found on this Mac.")
+
+    /// Why the list of calendars is empty: without access, macOS may hold many that Leve cannot see.
+    static func emptyCalendars(_ access: CalendarStore.Access) -> String {
+        access == .granted ? noCalendars : calendarAccessNeeded
+    }
     static let aboutDescription = String(
         localized:
             "Know when your next event is, hear the time, and never miss a meeting while you focus.")

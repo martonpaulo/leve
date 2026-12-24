@@ -327,7 +327,7 @@ struct CalendarsPane: View {
         Form {
             if model.calendar.calendars.isEmpty {
                 Section {
-                    Text(Copy.noCalendars).settingsNote()
+                    Text(Copy.emptyCalendars(model.calendar.access)).settingsNote()
                 }
             }
             ForEach(groups, id: \.source) { group in

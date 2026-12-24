@@ -30,6 +30,8 @@ and Leve uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - A one-minute break now comes. Before, with "Break for" set to 1 minute, the count started again
   every minute, on macOS too.
+- Without access to the calendars, Settings, Calendars says that Leve needs access. Before, it said that
+  the Mac had no calendar.
 
 ## [0.4.0] - 2026-12-22
 
