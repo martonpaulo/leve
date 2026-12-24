@@ -1,0 +1,18 @@
+{
+ "start": "<!-- header:start: written by readme_header.py from product.json; never edit by hand -->",
+ "end": "<!-- header:end -->",
+ "product": "c4cc9114950f461a55a9b11225a4cffe9dcb9cb60b90c80c0e83ef6a44fb9fe8",
+ "block": "fe3bf66b4aaf2e7070c6e375d7bd9eacb2830fff27544aa189ba1a5ec6caca30",
+ "pictures": {
+  "download-for-mac-dark.svg": "7f486e56b15db67d48738683f1a9eddf27ad325878d6b37c266a1af7c97f31db",
+  "download-for-mac-light.svg": "7f486e56b15db67d48738683f1a9eddf27ad325878d6b37c266a1af7c97f31db",
+  "install-on-gnome-dark.svg": "2ce8d1b10cd9799be518dd47a9c13606aa51320e338f7070fd5782d5fb03ef6d",
+  "install-on-gnome-light.svg": "169b5a39eb3ba8728a989f975be10a0a5a7a4602a05d3f6cd7078fabd3a788fd",
+  "website-dark.svg": "7915ca8f1b355a561119ca87453e5ed52df7e71162c23a0ba2998fcb0924e70c",
+  "website-light.svg": "c304598d7e2785995676b1a7c406cc0849892accc139551de5eb1fdac3283992"
+ },
+ "kept": [
+  "card.json",
+  "sums.json"
+ ]
+}

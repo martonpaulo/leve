@@ -20,6 +20,7 @@
 - Branch policy: work on `main`; a branch only when the owner asks for one.
 - Commit policy: commit each coherent task automatically once it is complete and `make check` passes; commit only task files.
 - Gate: `make check`
+- Train precheck: `python3 scripts/dry_check.py`
 - Gates on CI: `gate` by `.github/workflows/validate.yml`: its `check` job runs `make check` on GitHub's hosted `xcode-27` runner for every Swift-relevant push, its `kit-linux` job runs the layer check and `LeveKit`'s tests on Linux ([#46](https://github.com/martonpaulo/leve/issues/46)), its `mac-26` job opens that run's app and runs the tests on macOS 26, on Apple silicon and Intel ([#47](https://github.com/martonpaulo/leve/issues/47)), its `gnome` job runs the GNOME extension's JavaScript tests in gjs ([#50](https://github.com/martonpaulo/leve/issues/50)), and its `validate` job runs `make validate` for every push, so `land.py finish` leaves the gate to that run and the issue closes only on it green; the Mac keeps signing, notarization and checks in the owner's apps ([#36](https://github.com/martonpaulo/leve/issues/36)).
 - Push policy: push completed, validated commits straight to `origin/main`. Never force-push. One exception happened: on 2026-10-05 the owner had the history rewritten and force-pushed once, to drop the author e-mail and a personal detail before the repository went public ([#6](https://github.com/martonpaulo/leve/issues/6)). A cloud session pushes `main` too, only for a `runs: cloud` issue whose gates all ran there, and never for a change under a `mac_paths` entry of `.github/cloud.json`, which needs the Mac's Swift and Xcode toolchain and is handed off (owner, 2026-11-27). Cloud setup command: `bash scripts/cloud-setup.sh`.
 - Cloud hand-off: on (owner, 2026-11-28): a cloud session also delivers the `[cloud]` Tasks of a split issue, on `cloud/<issue>` when it cannot push `main`.
@@ -133,8 +134,7 @@ validation).
 ## Code, comments, and documentation
 
 - Write code, comments, commits, filenames, tests, configuration, and developer documentation in English; product copy follows the localization strategy. Write human-facing English in plain international English that non-native readers understand: precise verbs, no idioms, short sentences.
-- Prefer clear types and simple control flow.
-- Comment non-obvious constraints, linking official documentation when a workaround must stay visible.
+- Prefer clear types and simple control flow. Comment non-obvious constraints, linking official documentation when a workaround must stay visible.
 - Update the smallest canonical documentation section when a durable contract changes; never create empty documentation.
 - A divergence answer goes in the newer issue's Clarify. A decision that changes a durable rule rewrites the document that owns it, which keeps only the current rule with a short `#N` link, and adds one row to the `## Decision index` of `docs/decisions.md`, the only home of decision history. An ADR is the owning document only for architecture. No issue, wiki page or long-lived comment serves as a decision register.
 - README: the recorded `Display name` is the H1. Links to the live project are allowed. The rest

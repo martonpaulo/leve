@@ -64,8 +64,8 @@ done
 # The public page (#28): scripts/validate-site.sh is skill-deck's canonical copy; never edit it here.
 scripts/validate-site.sh >/dev/null || fail "site/ fails scripts/validate-site.sh"
 # Text fills its column and the scrollbar's space is reserved (martonpaulo/workbench#2124):
-# scripts/text_width_check.py is skill-deck's canonical copy; never edit it here.
-python3 scripts/text_width_check.py site || fail "site/ fails scripts/text_width_check.py"
+# scripts/croqui_check.py is Workbench's canonical copy; never edit it here. It needs Node 22.
+python3 scripts/croqui_check.py site || fail "site/ fails scripts/croqui_check.py"
 # The outward-link arrow keeps the link's forced colour, or it vanishes in forced-colors mode (#38).
 arrow_rule=$(awk '/^a\[href\^="http"\](:not\(\[data-site\]\))?::after \{/,/^\}/' site/styles/main.css)
 grep -qF 'forced-color-adjust: preserve-parent-color;' <<<"$arrow_rule" \

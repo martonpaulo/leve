@@ -37,7 +37,8 @@
 #     before the first stylesheet that reads localStorage in try/catch and sets data-theme, and
 #     every page but an update page carries the System / Light / Dark control in its header, a
 #     named <select> whose options are system, light and dark (#420). A manifest that says
-#     `"appearance": "light"` (a light-only site, workbench#2238) needs neither.
+#     `"appearance": "light"` (a light-only site, workbench#2238) needs neither, and a page it lists
+#     under `"noInlineScript"` needs no pre-paint script (workbench#3143).
 #   - Update pages: release-notes/<version>/update/index.html is the version section alone, for
 #     Sparkle's update window (render-release-notes.sh). It is exempt from header and footer parity
 #     and from the breadcrumb, and from nothing else (#385).
@@ -114,16 +115,17 @@ def collapse(text):
 def check_site_library():
     manifest_path = os.path.join(docs, ".site-library.json")
     if not os.path.exists(manifest_path):
-        return
+        return False, []
     import hashlib
     try:
         with open(manifest_path, encoding="utf-8") as handle:
             manifest = json.load(handle)
         files = manifest["files"]
         light_only = manifest.get("appearance") == "light"
+        no_inline_script = list(manifest.get("noInlineScript", []))
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
         fail(".site-library.json", "unreadable: %s" % exc)
-        return
+        return False, []
     for rel, digest in sorted(files.items()):
         path = os.path.join(docs, rel)
         if not os.path.isfile(path):
@@ -133,10 +135,10 @@ def check_site_library():
             actual = hashlib.sha256(handle.read()).hexdigest()
         if actual != digest:
             fail(rel, "differs from what site.mjs wrote (.site-library.json); edit site-source/ and rebuild")
-    return light_only
+    return light_only, no_inline_script
 
 
-light_only_site = check_site_library()
+light_only_site, no_inline_script = check_site_library()
 library_site = os.path.exists(os.path.join(docs, ".site-library.json"))
 
 
@@ -611,7 +613,7 @@ for rel in rels:
             fail(rel, "footer links differ from index.html: %s, not %s" % (page.footer_links, home.footer_links))
 
     if library_site and not light_only_site:
-        if not any("localStorage" in text and "data-theme" in text and "try" in text for text in page.pre_paint):
+        if rel not in no_inline_script and not any("localStorage" in text and "data-theme" in text and "try" in text for text in page.pre_paint):
             fail(rel, "appearance: needs the inline pre-paint script in <head>, before the stylesheets, "
                       "that applies the stored choice (localStorage in try/catch); rebuild with site.mjs")
         if not chromeless and not any(sorted(values) == ["dark", "light", "system"] for values in page.theme_switches):

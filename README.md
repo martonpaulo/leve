@@ -61,7 +61,9 @@ brew install --cask --adopt martonpaulo/tap/leve
 Or build it from source, with Xcode 26 or later ([`CONTRIBUTING.md`](CONTRIBUTING.md)):
 
 ```bash
-git clone https://github.com/martonpaulo/leve.git && cd leve && make install
+git clone https://github.com/martonpaulo/leve.git
+cd leve
+make install
 ```
 
 ## On GNOME
@@ -70,8 +72,11 @@ Leve also runs on GNOME 51, as a GNOME Shell extension over the same rules ([#50
 from this repository; it is not on extensions.gnome.org. With `gjs` and GNOME's tools installed:
 
 ```bash
-git clone https://github.com/martonpaulo/leve.git && cd leve && make gnome-pack
-gnome-extensions install --force build/leve@martonpaulo.shell-extension.zip
+git clone https://github.com/martonpaulo/leve.git
+cd leve
+make gnome-pack
+gnome-extensions install --force \
+  build/leve@martonpaulo.shell-extension.zip
 ```
 
 Log out and in, then turn Leve on in the Extensions app, or with
@@ -149,8 +154,8 @@ Login Items if you turned on "Open Leve at login".
 
 ## For developers
 
-Commands and conventions are in [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`AGENTS.md`](AGENTS.md);
-what Leve is and is not is in [`docs/product.md`](docs/product.md).
+Commands and conventions are in [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`AGENTS.md`](AGENTS.md).
+What Leve is and is not is in [`docs/product.md`](docs/product.md).
 
 ## License
 

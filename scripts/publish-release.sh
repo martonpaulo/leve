@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Canonical publication script for the owner's macOS apps. Copy it unchanged to
+# Canonical publication script for the owner's GitHub Releases, macOS apps and others (#2552). Copy it unchanged to
 # scripts/publish-release.sh in each app; bench-setup alignment reports a drifted copy. It is the
 # only script in the set that publishes anything, and it runs only from the release workflow.
 #
@@ -16,7 +16,7 @@
 #     error as "no release" would publish a second release over a live one.
 #   - The tag must already exist on the remote (--verify-tag), so nothing untagged is published.
 #
-# The release title is "<CFBundleName> <tag without its leading v>". stdout stays empty.
+# The release title is "<name> <tag without its leading v>": --name, else an app's CFBundleName. stdout stays empty.
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/lib/cli.sh"
 cd "$(dirname "$0")/.."
@@ -24,9 +24,10 @@ cd "$(dirname "$0")/.."
 
 usage() {
   cat <<'USAGE'
-usage: scripts/publish-release.sh --tag <vX.Y.Z> --notes-file <file> --artifact <path> [--artifact <path>...]
+usage: scripts/publish-release.sh --tag <vX.Y.Z> --notes-file <file> [--name <name>] --artifact <path> [--artifact <path>...]
   --tag <vX.Y.Z>        the release tag, which must already exist on the remote
   --notes-file <file>   release notes, not empty
+  --name <name>         the title's name, for a release that is not a macOS app; default: Support/Info.plist's CFBundleName
   --artifact <path>     a file to publish; repeat for each one
   --help                show this help
 USAGE
@@ -35,11 +36,13 @@ USAGE
 
 tag=''
 notes=''
+name=''
 artifacts=()
 while [[ $# -gt 0 ]]; do
   case $1 in
     --tag) need_value "$@"; tag=$2; shift 2 ;;
     --notes-file) need_value "$@"; notes=$2; shift 2 ;;
+    --name) need_value "$@"; name=$2; shift 2 ;;
     --artifact) need_value "$@"; artifacts+=("$2"); shift 2 ;;
     --help) usage; exit 0 ;;
     *) fail_usage "unknown option $1" ;;
@@ -50,8 +53,10 @@ done
 # Checked before any expansion: bash before 4.4 treats an empty "${artifacts[@]}" as unbound.
 (( ${#artifacts[@]} > 0 )) || fail_usage 'give at least one --artifact'
 
-[[ -f $PLIST ]] || die "$PLIST not found; run this from an app repository"
-name=$("$PLIST_BUDDY" -c 'Print :CFBundleName' "$PLIST" 2>/dev/null) || die "$PLIST has no CFBundleName"
+if [[ -z $name ]]; then
+  [[ -f $PLIST ]] || die "$PLIST not found; run this from an app repository, or give --name"
+  name=$("$PLIST_BUDDY" -c 'Print :CFBundleName' "$PLIST" 2>/dev/null) || die "$PLIST has no CFBundleName"
+fi
 [[ -s $notes ]] || die "release notes $notes are missing or empty"
 for artifact in "${artifacts[@]}"; do
   [[ -f $artifact ]] || die "artifact $artifact not found"

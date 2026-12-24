@@ -16,6 +16,8 @@ excluded:
   # Agent worktrees and disposable prototypes live inside the checkout and are ignored by Git.
   - .claude
   - .scratch
+  - lan
+  - .cache
 
 strict: true
 reporter: xcode

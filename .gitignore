@@ -23,6 +23,9 @@ DerivedData/
 
 # Local signing identity and credentials
 .env
+.env.*
+!.env.example
+*.key
 *.p12
 *.pem
 

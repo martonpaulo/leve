@@ -2,17 +2,84 @@
  "magicValues": {
   "folders": [],
   "exclude": [
+   "scripts/croqui_check.py",
    "scripts/dry_check.py",
    "scripts/issue_links.py",
    "scripts/live_build_check.py",
    "scripts/shortcut_check.py",
    "scripts/sleep_guard.py",
    "scripts/text_check.py",
-   "scripts/text_width_check.py",
    "scripts/skd/**",
    "scripts/swift_layers.py"
   ],
   "counts": {
+   "Package.swift": {
+    "url": 1
+   },
+   "Sources/Leve/Alerts/ReminderScheduler.swift": {
+    "number": 14
+   },
+   "Sources/Leve/App/AppModel.swift": {
+    "number": 13,
+    "url": 1
+   },
+   "Sources/Leve/App/Copy.swift": {
+    "number": 7
+   },
+   "Sources/Leve/Blocker/FullScreenAlert.swift": {
+    "number": 14
+   },
+   "Sources/Leve/Blocker/FullScreenOverlay.swift": {
+    "number": 4
+   },
+   "Sources/Leve/Blocker/SoftSound.swift": {
+    "number": 32
+   },
+   "Sources/Leve/Break/BreakScreen.swift": {
+    "number": 15
+   },
+   "Sources/Leve/Menu/CalendarDot.swift": {
+    "number": 1
+   },
+   "Sources/Leve/Menu/MenuContent.swift": {
+    "number": 2
+   },
+   "Sources/Leve/Settings/Preferences.swift": {
+    "number": 2
+   },
+   "Sources/Leve/Settings/SettingsPanes.swift": {
+    "number": 9
+   },
+   "Sources/Leve/Settings/SettingsWindow.swift": {
+    "number": 4
+   },
+   "Sources/LeveKit/AlertPlanner.swift": {
+    "number": 4
+   },
+   "Sources/LeveKit/BreakTracker.swift": {
+    "number": 3
+   },
+   "Sources/LeveKit/BugReport.swift": {
+    "number": 2
+   },
+   "Sources/LeveKit/CalendarEvent.swift": {
+    "number": 1
+   },
+   "Sources/LeveKit/MeetingLink.swift": {
+    "url": 1
+   },
+   "Sources/LeveKit/MenuBarStatus.swift": {
+    "number": 1
+   },
+   "Sources/LeveKit/OverlayDisplay.swift": {
+    "number": 2
+   },
+   "Sources/LeveKit/SpokenTime.swift": {
+    "number": 6
+   },
+   "Sources/LeveKit/WorkHours.swift": {
+    "number": 5
+   },
    "scripts/bump-version.sh": {
     "repeated": 4
    },
@@ -33,20 +100,40 @@
     "repeated": 2
    },
    "scripts/publish-release.sh": {
-    "repeated": 2
+    "repeated": 1
    },
    "scripts/release-notes.sh": {
     "repeated": 4
    },
+   "scripts/render-dmg-background.swift": {
+    "colour": 5,
+    "number": 30,
+    "repeated": 1
+   },
+   "scripts/render-installer-icon.swift": {
+    "colour": 8,
+    "number": 42,
+    "path": 1,
+    "repeated": 1
+   },
    "scripts/render-release-notes.sh": {
     "repeated": 6,
     "url": 3
+   },
+   "scripts/render-site-icons.swift": {
+    "colour": 2,
+    "number": 14,
+    "repeated": 1
    },
    "scripts/sign-update.sh": {
     "repeated": 1
    },
    "scripts/social-card.sh": {
     "number": 1
+   },
+   "scripts/store-screenshots.swift": {
+    "number": 16,
+    "url": 1
    },
    "scripts/validate-site.sh": {
     "repeated": 1,
@@ -93,7 +180,7 @@
    "scripts/skd/**"
   ],
   "counts": {
-   "Sources": 6,
+   "Sources": 1,
    "scripts": 1
   }
  },

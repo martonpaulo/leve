@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Renders design/social-card/social-card.html to site/social-card.jpg (1200x630, JPEG q92, 4:4:4).
-# Every font is a file beside the HTML, so it renders on any computer. Needs Node and ImageMagick.
+# Run on a Mac: the card is drawn with the system font. Needs Node and ImageMagick.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)

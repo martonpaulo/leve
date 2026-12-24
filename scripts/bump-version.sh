@@ -5,8 +5,10 @@
 #
 # `scripts/bump-version.sh X.Y.Z` moves the app to version X.Y.Z in one step:
 #   - CFBundleShortVersionString becomes X.Y.Z and CFBundleVersion the derived build
-#     MAJOR*10000 + MINOR*100 + PATCH, both through `PlistBuddy -c "Set …"`, never a text
-#     substitution: as a pattern, 2.3.0 also matches the build 20300 (#362);
+#     MAJOR*10000 + MINOR*100 + PATCH. Each value is replaced in the `<string>` right after its own
+#     `<key>`, never by searching the old version, which as a pattern also matches the build 20300
+#     (#362), and never by `PlistBuddy -c "Set …"`, which rewrites the whole file: it reorders keys
+#     and drops comments (#2554). Every other byte of the plist stays;
 #   - `## [Unreleased]` becomes an empty `## [Unreleased]` above `## [X.Y.Z] - YYYY-MM-DD`, which
 #     takes the notes that were under it;
 #   - an `[Unreleased]: <base>/compare/<old tag>...HEAD` link moves to the new tag, and a
@@ -66,11 +68,11 @@ scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 
 # Checks the version order and the changelog, and writes the new changelog to the scratch copy.
-python3 - "$version" "$current" "$date" "$changelog" "$scratch/changelog" <<'PY'
+python3 - "$version" "$current" "$date" "$changelog" "$scratch/changelog" "$build" "$PLIST" "$scratch/plist" <<'PY'
 import re
 import sys
 
-version, current, date, changelog, output = sys.argv[1:6]
+version, current, date, changelog, output, build, plist, plist_output = sys.argv[1:9]
 
 
 def refuse(message):
@@ -126,10 +128,22 @@ for index, line in enumerate(lines):
 
 with open(output, "w", encoding="utf-8", newline="") as handle:
     handle.write("\n".join(lines))
+
+# Only the two values change: key order, comments and layout stay (#2554).
+with open(plist, "rb") as handle:
+    document = handle.read()
+for name, value in (("CFBundleShortVersionString", version), ("CFBundleVersion", build)):
+    pattern = re.compile(rb"(<key>" + name.encode() + rb"</key>\s*<string>)[^<]*(</string>)")
+    found = pattern.findall(document)
+    if len(found) != 1:
+        refuse("%s has %d `<key>%s</key>` followed by a `<string>`; an XML plist needs exactly one"
+               % (plist, len(found), name))
+    document = pattern.sub(lambda match: match.group(1) + value.encode() + match.group(2), document)
+with open(plist_output, "wb") as handle:
+    handle.write(document)
 PY
 
 cat "$scratch/changelog" >"$changelog"
-"$PLIST_BUDDY" -c "Set :CFBundleShortVersionString $version" "$PLIST"
-"$PLIST_BUDDY" -c "Set :CFBundleVersion $build" "$PLIST"
+cat "$scratch/plist" >"$PLIST"
 scripts/release-notes.sh --check --changelog "$changelog"
 echo "bumped $current -> $version (build $build), $changelog dated $date" >&2

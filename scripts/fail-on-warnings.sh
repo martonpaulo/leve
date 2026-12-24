@@ -67,7 +67,8 @@ while IFS= read -r line; do
   esac
   warnings+=("$line")
   files+=("$root/$relative")
-done < <(perl -pe 's/\e\[[0-9;]*[A-Za-z]//g; s/\e\].*?\e\\//g' "$log")
+# Perl complains on stderr about a locale the machine does not have, and these patterns need none.
+done < <(LC_ALL=C perl -pe 's/\e\[[0-9;]*[A-Za-z]//g; s/\e\].*?\e\\//g' "$log")
 
 (( ${#warnings[@]} )) || exit 0
 

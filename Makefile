@@ -62,7 +62,7 @@ validate: ## Repository invariants (scripts/validate.sh) and the fleet's layer, 
 	@python3 scripts/dry_check.py >/dev/null
 	@python3 scripts/sleep_guard.py .
 	@python3 scripts/shortcut_check.py .
-	@python3 scripts/text_width_check.py site
+	@python3 scripts/croqui_check.py site
 
 # The App Store build (#55), for this Mac's processor only: its package is signed and sent by store-upload.
 store-check: ## Build the App Store version and prove it holds no update code, key or text and no network code
