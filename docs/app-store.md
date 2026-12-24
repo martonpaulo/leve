@@ -23,6 +23,7 @@ The limits come from Apple's pages, read on 2026-12-23 and linked in each sectio
 - [Screenshots](#screenshots)
 - [Upload](#upload)
 - [What is left before the review](#what-is-left-before-the-review)
+- [Moving from 0.4.0](#moving-from-040)
 
 ## App information
 
@@ -209,8 +210,8 @@ If step 5 also gives a better alert or break, over a real desktop, use it in pla
 
 `make store-upload` builds the universal store version, checks it, signs it, makes the installer package,
 has Apple validate it and uploads it. It submits nothing for review. `scripts/upload-store.sh
---validate-only` stops before the upload. It has not run past its first check yet: it stops and names
-what is missing. It needs, on the Mac that runs it:
+--validate-only` stops before the upload. It sent build 10000 on 2026-12-24. When something is missing it
+stops and names it. It needs, on the Mac that runs it:
 
 1. The team's Apple Distribution and Mac Installer Distribution certificates in the keychain.
 2. `STORE_PROFILE`: a Mac App Store provisioning profile for `com.martonpaulo.leve`. The App ID needs the
@@ -232,3 +233,23 @@ A build that Apple refuses after the upload has used its number, so the next one
 3. An uploaded build, chosen on the version page, with the same version as the page.
 4. The reviewer's contact, only in App Store Connect.
 5. The owner sends it for review. An agent never does.
+
+## Moving from 0.4.0
+
+People have 0.4.0 from the disk image or from Homebrew. It updates itself from `appcast.xml` and cannot
+install the store version. When the store version is public, and not before:
+
+1. Add one entry to `appcast.xml` with the store version's build number, a `<link>` to the App Store page
+   and no `<enclosure>`. Sparkle treats an entry with no download as an announcement: 0.4.0 says that a
+   new version exists and shows Learn More, which opens that page. `scripts/make-appcast.sh` writes only
+   entries with a download, so this one is written by hand.
+2. The page `/support/` tells the person what to do: quit the app, move it from Applications to the Bin,
+   get the store version, open it. The settings stay. With Homebrew, `brew uninstall --cask leve`
+   without `--zap`, because `--zap` also removes the settings.
+3. Mark the cask as deprecated, with the App Store page as the reason, and change the install section of
+   `README.md`. Keep the feed and the last disk image: an installed 0.4.0 still reads the feed.
+
+What was seen on 2026-12-24, on macOS 27.3, with the signed store build in place of an installed 0.4.0
+([#54](https://github.com/martonpaulo/leve/issues/54)): macOS moved the settings into the app's container,
+Open at login stayed on, and the calendar access stayed allowed. Not seen yet: the same move with the copy
+that the App Store installs, the entry of step 1 in an installed 0.4.0, and macOS 26.
