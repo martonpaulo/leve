@@ -109,7 +109,8 @@ final class ReminderScheduler: NSObject, UNUserNotificationCenterDelegate {
         if let picture {
             // The donation and the update each get their own intent: one value sent to the
             // nonisolated donate() and used again afterwards would cross isolation regions.
-            let donation = INInteraction(intent: Self.messageIntent(for: event, title: title, picture: picture), response: nil)
+            let donation = INInteraction(
+                intent: Self.messageIntent(for: event, title: title, picture: picture), response: nil)
             donation.direction = .incoming
             do {
                 try await donation.donate()
