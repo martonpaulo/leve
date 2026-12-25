@@ -249,11 +249,11 @@ A build that Apple refuses after the upload has used its number, so the next one
 
 ## What is left before the review
 
-1. The App Privacy answer, Data Not Collected, is saved in App Store Connect but not published yet.
-2. The four pictures, with invented events only, and the owner's approval of them.
-3. An uploaded build, chosen on the version page, with the same version as the page.
-4. The reviewer's contact, only in App Store Connect.
-5. The owner sends it for review. An agent never does.
+1. The four pictures, with invented events only, and the owner's approval of them.
+2. The owner sends it for review. An agent never does.
+
+Done on 2026-12-25, in App Store Connect: the App Privacy answer, Data Not Collected, is published; the
+version page shows `1.0.0` and holds build 10000; the reviewer's contact is on the version page.
 
 ## Moving from 0.4.0
 
