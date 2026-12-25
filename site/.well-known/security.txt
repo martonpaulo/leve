@@ -1,0 +1,6 @@
+Contact: https://github.com/martonpaulo/leve/security/advisories/new
+Contact: mailto:info+leve@martonpaulo.com
+Expires: 2027-12-01T00:00:00Z
+Policy: https://github.com/martonpaulo/leve/security/policy
+Preferred-Languages: en
+Canonical: https://leve.martonpaulo.com/.well-known/security.txt

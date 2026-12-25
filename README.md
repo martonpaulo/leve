@@ -134,7 +134,7 @@ In the full-screen alert, <kbd>Return</kbd> joins the call and <kbd>Esc</kbd> cl
 ## Privacy
 
 Leve reads today's events from the calendars on this Mac and keeps its settings on this Mac. The
-only thing it sends over the network is the update check: it reads Leve's update feed on GitHub,
+only thing it sends over the network is the update check: it reads Leve's update feed on its site, served by GitHub,
 once a day or when you choose Check for Updates…. Nothing about you, your Mac or your calendars
 leaves it. Turn automatic checks off in Settings ▸ About. The Mac App Store version has no update check
 and makes no network request.

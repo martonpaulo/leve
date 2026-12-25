@@ -83,7 +83,8 @@ jobs:
 
           echo "last deployed: $LAST"
           echo "candidate:     $HEAD_SHA"
-          CHANGED=$(git diff --name-only "$LAST" "$HEAD_SHA" -- site .github/workflows/deploy.yml scripts/version-site-assets.sh) \
+          CHANGED=$(git diff --name-only "$LAST" "$HEAD_SHA" -- site .github/workflows/deploy.yml scripts/version-site-assets.sh \
+            CHANGELOG.md appcast.xml scripts/release-notes.sh scripts/render-release-notes.sh) \
             || publish true "diff failed"
           echo "changed published input:"; echo "${CHANGED:-(none)}"
           if [ -n "$CHANGED" ]; then publish true "site changed"; else publish false "site unchanged"; fi
@@ -102,9 +103,14 @@ jobs:
       - name: Check the site
         run: scripts/validate-site.sh
       # The asset versions are written into a staged copy, never into site/ itself.
-      - name: Stage the site with versioned asset addresses
+      # The release notes and the Sparkle feed are written into a staged copy, never committed: the
+      # notes pages come from CHANGELOG.md, and /appcast.xml is the committed feed, served beside the
+      # notes it links (url-standard E2, #45). The raw appcast.xml on main stays for older installs.
+      - name: Stage the site with release notes, the update feed and versioned asset addresses
         run: |
           cp -R site "$RUNNER_TEMP/site"
+          scripts/render-release-notes.sh --site "$RUNNER_TEMP/site" --appcast appcast.xml
+          scripts/validate-site.sh --site "$RUNNER_TEMP/site" --generated release-notes/
           scripts/version-site-assets.sh --site "$RUNNER_TEMP/site"
       # The deployed commit, which the deploy job's last step reads back from the live site (#30).
       - name: Record the deployed commit

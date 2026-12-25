@@ -19,7 +19,7 @@
 #     No page has rating or review data, and every img has an alt, a width and a height.
 #   - Every page: its title, og:title and twitter:title use « | », never « · », as a separator (#2449).
 #   - sitemap.xml lists only indexed pages, or paths under a --generated prefix.
-#   - Every page: each external <a> has target="_blank" and rel="noopener"; each local src, href
+#   - Every page: each external <a>, a download button apart, has target="_blank" and rel="noopener"; each local src, href
 #     and srcset candidate resolves to a file (/x from the site root, anything else from the page's
 #     folder); a local href's #fragment names an id, or a legacy <a name>, in the page it reaches,
 #     the same page for a bare #fragment (#499); the header's link labels and the footer's links equal index.html's; every JSON-LD
@@ -38,7 +38,9 @@
 #     every page but an update page carries the System / Light / Dark control in its header, a
 #     named <select> whose options are system, light and dark (#420). A manifest that says
 #     `"appearance": "light"` (a light-only site, workbench#2238) needs neither, and a page it lists
-#     under `"noInlineScript"` needs no pre-paint script (workbench#3143).
+#     under `"noInlineScript"` needs no pre-paint script (workbench#3143). With --refreshed, for the
+#     deploy job after it wrote a page's refresh blocks again from newer data, the blocks the manifest
+#     names under `"refresh"` may differ, and the rest of the page may not (workbench#3144).
 #   - Update pages: release-notes/<version>/update/index.html is the version section alone, for
 #     Sparkle's update window (render-release-notes.sh). It is exempt from header and footer parity
 #     and from the breadcrumb, and from nothing else (#385).
@@ -54,10 +56,12 @@ cd "$(dirname "$0")/.."
 
 usage() {
   cat <<'USAGE'
-usage: scripts/validate-site.sh [--site <dir>] [--generated <path>...]
+usage: scripts/validate-site.sh [--site <dir>] [--generated <path>...] [--refreshed]
   --site <dir>        the folder to check, relative to the repository root or absolute (default: site)
   --generated <path>  a site path prefix, such as release-notes/, that only the deploy writes; a page
                       may link below it and the sitemap may list it before it exists; repeatable
+  --refreshed         the deploy wrote the site's refresh blocks again: accept a page that differs from
+                      .site-library.json only inside the blocks it names; never for a committed site
   --help              show this help
 USAGE
 }
@@ -66,10 +70,12 @@ fail() { echo "validate-site: $1" >&2; exit 1; }
 
 DOCS=site
 generated=()
+refreshed=0
 while [[ $# -gt 0 ]]; do
   case $1 in
     --site) need_value "$@"; DOCS=${2%/}; shift 2 ;;
     --generated) need_value "$@"; generated+=("$2"); shift 2 ;;
+    --refreshed) refreshed=1; shift ;;
     --help) usage; exit 0 ;;
     *) fail_usage "unknown option $1" ;;
   esac
@@ -88,7 +94,7 @@ grep -qF "Sitemap: ${URL}sitemap.xml" "$DOCS/robots.txt" || fail "robots.txt mus
 grep -q 'Disallow: /$' "$DOCS/robots.txt" && fail "robots.txt must not disallow the whole site"
 
 # Bash 3.2 treats an empty "${generated[@]}" as unbound under set -u; this form expands to nothing.
-summary=$(python3 - "$DOCS" "$HOST" ${generated[@]+"${generated[@]}"} <<'PY'
+summary=$(python3 - "$DOCS" "$HOST" "$refreshed" ${generated[@]+"${generated[@]}"} <<'PY'
 import html
 import json
 import os
@@ -98,8 +104,8 @@ import sys
 from html.parser import HTMLParser
 from urllib.parse import unquote, urljoin, urlsplit
 
-docs, host = sys.argv[1], sys.argv[2]
-generated = [g.lstrip("/") for g in sys.argv[3:]]
+docs, host, refreshed = sys.argv[1], sys.argv[2], sys.argv[3] == "1"
+generated = [g.lstrip("/") for g in sys.argv[4:]]
 base = "https://%s/" % host
 failures = []
 
@@ -110,6 +116,17 @@ def fail(page, message):
 
 def collapse(text):
     return " ".join((text or "").split())
+
+
+def without_blocks(data, names):
+    """The page with the content of each named refresh block removed, as site.mjs hashes it; None when a block's comments are not there once."""
+    for name in names:
+        start, end = (b"<!-- refresh:%s:%s -->" % (name.encode(), side) for side in (b"start", b"end"))
+        first, last = data.find(start) + len(start), data.find(end)
+        if data.count(start) != 1 or data.count(end) != 1 or last < first:
+            return None
+        data = data[:first] + data[last:]
+    return data
 
 
 def check_site_library():
@@ -123,6 +140,7 @@ def check_site_library():
         files = manifest["files"]
         light_only = manifest.get("appearance") == "light"
         no_inline_script = list(manifest.get("noInlineScript", []))
+        blocks = {rel: (list(row["blocks"]), row["rest"]) for rel, row in manifest.get("refresh", {}).items()} if refreshed else {}
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
         fail(".site-library.json", "unreadable: %s" % exc)
         return False, []
@@ -132,8 +150,16 @@ def check_site_library():
             fail(rel, "listed in .site-library.json but missing; rebuild with site.mjs")
             continue
         with open(path, "rb") as handle:
-            actual = hashlib.sha256(handle.read()).hexdigest()
-        if actual != digest:
+            data = handle.read()
+        if hashlib.sha256(data).hexdigest() == digest:
+            continue
+        names, rest = blocks.get(rel, ([], ""))
+        kept = without_blocks(data, names) if names else None
+        if kept is not None and hashlib.sha256(kept).hexdigest() == rest:
+            continue
+        if names:
+            fail(rel, "differs outside its refresh blocks (%s) from what site.mjs wrote (.site-library.json); the deploy writes only between their comments" % ", ".join(names))
+        else:
             fail(rel, "differs from what site.mjs wrote (.site-library.json); edit site-source/ and rebuild")
     return light_only, no_inline_script
 
@@ -266,6 +292,7 @@ class Page(HTMLParser):
                 "href": a.get("href"),
                 "target": a.get("target", ""),
                 "rel": a.get("rel", ""),
+                "download": "download" in a,
                 "aria": a.get("aria-label", ""),
                 "alt": [],
                 "text": [],
@@ -574,7 +601,8 @@ for rel in rels:
     for anchor in page.anchors:
         href = collapse(anchor["href"])
         parts = urlsplit(href)
-        if parts.scheme in ("http", "https") and (parts.hostname or "") != host:
+        # A download button opens no tab, so it carries no target and no rel (#3134).
+        if parts.scheme in ("http", "https") and (parts.hostname or "") != host and not anchor["download"]:
             if anchor["target"] != "_blank":
                 fail(rel, 'external link without target="_blank": %s' % href)
             if "noopener" not in anchor["rel"].lower().split():
