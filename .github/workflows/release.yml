@@ -100,6 +100,7 @@ jobs:
           NOTARY_API_KEY_ID: ${{ secrets.NOTARY_API_KEY_ID }}
           NOTARY_API_ISSUER_ID: ${{ secrets.NOTARY_API_ISSUER_ID }}
           SPARKLE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+          PROFILE: ${{ secrets.DEVELOPER_ID_PROFILE_BASE64 }}
         run: |
           missing=()
           [ -n "$CERT" ] || missing+=(DEVELOPER_ID_CERT_P12)
@@ -108,6 +109,7 @@ jobs:
           [ -n "$NOTARY_API_KEY_ID" ] || missing+=(NOTARY_API_KEY_ID)
           [ -n "$NOTARY_API_ISSUER_ID" ] || missing+=(NOTARY_API_ISSUER_ID)
           [ -n "$SPARKLE_KEY" ] || missing+=(SPARKLE_PRIVATE_KEY)
+          [ -n "$PROFILE" ] || missing+=(DEVELOPER_ID_PROFILE_BASE64)
           if [ "${#missing[@]}" -ne 0 ]; then
             echo "Official release blocked: missing required secrets: ${missing[*]}" >&2
             exit 1
@@ -160,8 +162,14 @@ jobs:
           echo "signing with the Developer ID Application identity of SHA-1 $want"
 
       # A Developer ID signature always gets the hardened runtime and the secure timestamp.
+      # The profile lets the app name the Communication Notifications entitlement, which gives a
+      # reminder its calendar picture (#29); package-app.sh refuses one of another team or app.
       - name: Build and package
+        env:
+          PROFILE: ${{ secrets.DEVELOPER_ID_PROFILE_BASE64 }}
+          PROVISIONING_PROFILE: ${{ runner.temp }}/Leve.provisionprofile
         run: |
+          printf '%s' "$PROFILE" | base64 --decode > "$PROVISIONING_PROFILE"
           scripts/package-app.sh --version "${{ steps.version.outputs.version }}" \
             --build-number "${{ steps.version.outputs.build }}"
           scripts/verify-release-identity.sh --app build/Leve.app

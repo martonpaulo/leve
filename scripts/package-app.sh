@@ -37,6 +37,11 @@
 # Support/<CFBundleExecutable>.entitlements exists, it signs the app's main executable, never the nested Sparkle code or the framework (#518); without it the app is
 # signed with no entitlements, the stable empty set verify-release-identity.sh expects then.
 #
+# Provisioning profile (workbench#3222), optional: PROVISIONING_PROFILE names one of this team and
+# bundle identifier; any other is refused before the build. It becomes Contents/embedded.provisionprofile,
+# and Support/<CFBundleExecutable>.provisioned.entitlements, which may name what Apple restricts to a
+# profile, signs the app instead. Without a profile macOS does not start an app that names one.
+#
 # Copies every file in Support/Resources/ to Contents/Resources/ before signing (workbench#2504).
 #
 # Stamps AppReleaseDate, the release date bench-apple-app-shell's version-and-release-date.md
@@ -70,6 +75,8 @@ usage: scripts/package-app.sh [options]
                           Developer ID build always gets them
                           (Support/<Executable>.entitlements, when present, signs the app)
   --force                 replace an existing bundle or archive
+  PROVISIONING_PROFILE=<path>  (environment) embed this profile and sign the app with
+                          Support/<Executable>.provisioned.entitlements
   --check-signature <App.app>  build nothing: fail unless the app is signed with a
                           Developer ID Application certificate (run before an install)
   --help                  show this help
@@ -122,6 +129,11 @@ executable=$(read_key CFBundleExecutable "$PLIST")
 bundle_id=$(read_key CFBundleIdentifier "$PLIST")
 [[ -n $version ]] || version=$(read_key CFBundleShortVersionString "$PLIST")
 [[ -n $build_number ]] || build_number=$(read_key CFBundleVersion "$PLIST")
+provisioned_entitlements=Support/$executable.provisioned.entitlements
+if [[ -n ${PROVISIONING_PROFILE:-} ]]; then
+  require_profile "$PROVISIONING_PROFILE" "$DEVELOPER_TEAM" "$bundle_id"
+  [[ -f $provisioned_entitlements ]] || die "$provisioned_entitlements not found; a profile needs it"
+fi
 app=${app:-build/$name.app}
 archive=${archive:-artifacts/$name-$version.zip}
 
@@ -319,6 +331,10 @@ done
 app_entitlements=()
 if [[ -f Support/$executable.entitlements ]]; then
   app_entitlements=(--entitlements "Support/$executable.entitlements")
+fi
+if [[ -n ${PROVISIONING_PROFILE:-} ]]; then
+  cp "$PROVISIONING_PROFILE" "$app/Contents/embedded.provisionprofile"
+  app_entitlements=(--entitlements "$provisioned_entitlements")
 fi
 # The +-form keeps an empty array legal under set -u in Bash 3.2.
 "${sign[@]}" ${app_entitlements[@]+"${app_entitlements[@]}"} "$app" >&2

@@ -103,12 +103,13 @@ final class ReminderScheduler: NSObject, UNUserNotificationCenterDelegate {
             content.categoryIdentifier = Self.category
             content.userInfo = [Self.linkKey: link.url.absoluteString]
         }
+        let title = content.title
         let color = calendarColor(event.calendarID)
         let picture = Self.calendarPicture(color)
         if let picture {
             // The donation and the update each get their own intent: one value sent to the
             // nonisolated donate() and used again afterwards would cross isolation regions.
-            let donation = INInteraction(intent: Self.messageIntent(for: event, picture: picture), response: nil)
+            let donation = INInteraction(intent: Self.messageIntent(for: event, title: title, picture: picture), response: nil)
             donation.direction = .incoming
             do {
                 try await donation.donate()
@@ -119,7 +120,7 @@ final class ReminderScheduler: NSObject, UNUserNotificationCenterDelegate {
         return Self.decorated(
             content,
             picture: picture,
-            update: { try $0.updating(from: Self.messageIntent(for: event, picture: $1)) },
+            update: { try $0.updating(from: Self.messageIntent(for: event, title: title, picture: $1)) },
             fallback: { plain in
                 if let dot = self.colorDot(color) {
                     plain.attachments = [dot]
@@ -149,14 +150,15 @@ final class ReminderScheduler: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
-    /// An incoming message from a sender named after the event, whose picture is the calendar
-    /// picture; macOS then heads the notification with it and badges it with Leve's icon, as
-    /// Panoram does. It carries no message words.
-    private static func messageIntent(for event: CalendarEvent, picture: Data) -> INSendMessageIntent {
+    /// An incoming message whose sender is named with the reminder's title and pictured with the
+    /// calendar picture. macOS writes the sender's name where the title was, so a name without the
+    /// time left would hide it (#29), and badges the picture with Leve's icon, as Panoram does. It
+    /// carries no message words.
+    static func messageIntent(for event: CalendarEvent, title: String, picture: Data) -> INSendMessageIntent {
         let sender = INPerson(
             personHandle: INPersonHandle(value: event.id, type: .unknown),
             nameComponents: nil,
-            displayName: event.title,
+            displayName: title,
             image: INImage(imageData: picture),
             contactIdentifier: nil,
             customIdentifier: event.id

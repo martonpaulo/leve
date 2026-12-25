@@ -45,6 +45,8 @@ Leve opens in the menu bar and asks for calendar and notification access once.
 | `NOTARY_PROFILE` | the shell | The `notarytool` Keychain profile for a local notarization rehearsal; `skd-notary` by default. |
 | `DEVELOPER_ID_CERT_P12`, `DEVELOPER_ID_CERT_PASSWORD` | GitHub secrets | The Developer ID Application certificate, as base64 `.p12`, and its password, for `release.yml`. |
 | `NOTARY_API_KEY`, `NOTARY_API_KEY_ID`, `NOTARY_API_ISSUER_ID` | GitHub secrets | The team App Store Connect API key, for notarization in `release.yml` and `notary-check.yml`, and for the store build in `store-upload.yml`. |
+| `PROVISIONING_PROFILE` | the shell | Optional. The path of the Developer ID provisioning profile, for a `make dmg` whose reminders show the calendar picture; without it they show a dot. |
+| `DEVELOPER_ID_PROFILE_BASE64` | GitHub secret | The same profile, as base64, for `release.yml`, which stops without it. |
 | `SPARKLE_PRIVATE_KEY` | GitHub secret | The EdDSA key that signs each update archive. |
 | `STORE_PROFILE` | the shell | The path of the Mac App Store provisioning profile, for `make store-upload`. |
 | `STORE_API_KEY_FILE`, `STORE_API_KEY_ID`, `STORE_API_ISSUER_ID` | the shell | The path, key ID and issuer ID of an App Store Connect API key that may upload builds, for `make store-upload`. |

@@ -1,4 +1,6 @@
 import AppKit
+import Intents
+import LeveKit
 import Testing
 import UserNotifications
 
@@ -68,6 +70,18 @@ import UserNotifications
         )
         #expect(result.subtitle == "dot")
         #expect(updates == 0)
+    }
+
+    /// macOS writes the sender's name where the reminder's title was.
+    @Test func theSenderNameKeepsTheTimeLeft() {
+        let start = Date(timeIntervalSinceReferenceDate: 0)
+        let event = CalendarEvent(
+            id: "standup", title: "Standup", start: start, end: start.addingTimeInterval(1800), isAllDay: false,
+            calendarID: "work", calendarTitle: "Work", link: nil)
+        let title = Copy.notificationTitle(event, now: start.addingTimeInterval(-300))
+        let intent = ReminderScheduler.messageIntent(for: event, title: title, picture: Data([1]))
+        #expect(intent.sender?.displayName == title)
+        #expect(title != event.title)
     }
 
     @Test func aLightCalendarColorGetsADarkSymbol() {
