@@ -48,7 +48,7 @@
 	<key>SUEnableInstallerLauncherService</key>
 	<true/>
 	<key>SUFeedURL</key>
-	<string>https://raw.githubusercontent.com/martonpaulo/leve/main/appcast.xml</string>
+	<string>https://leve.martonpaulo.com/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string>6uivEfA8KeH2gsJHxX/ryov0kIjluroMuj0NyZ9OuLw=</string>
 </dict>

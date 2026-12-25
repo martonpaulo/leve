@@ -4,9 +4,15 @@
   "paths": [
     "/",
     "/privacy/",
+    "/help/",
+    "/release-notes/",
+    "/release-notes/<version>/update/",
     "/404.html",
     "/robots.txt",
-    "/sitemap.xml"
+    "/sitemap.xml",
+    "/.well-known/security.txt",
+    "/build.txt",
+    "/appcast.xml"
   ],
   "report_bug": "https://github.com/martonpaulo/leve/issues/new?template=bug_report.yml",
   "privacy": {

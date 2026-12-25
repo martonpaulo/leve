@@ -274,7 +274,9 @@ jobs:
           git checkout main
           scripts/make-appcast.sh --version "$VERSION" \
             --build-number "${{ steps.version.outputs.build }}" \
-            --archive "artifacts/Leve-$VERSION.zip" --signature "$SPARKLE_SIG_ATTRS"
+            --archive "artifacts/Leve-$VERSION.zip" --signature "$SPARKLE_SIG_ATTRS" \
+            --release-notes-url "https://leve.martonpaulo.com/release-notes/{version}/update/" \
+            --full-release-notes-url "https://leve.martonpaulo.com/release-notes/"
           if ! git diff --quiet appcast.xml; then
             git add appcast.xml
             git commit -m "chore(release): appcast entry for $VERSION"

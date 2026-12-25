@@ -1,0 +1,31 @@
+{
+  "summary": "Install Leve on a Mac or on GNOME, set it up, and fix missing events or alerts. Each answer is short, and a bug report is one click away.",
+  "install": [
+    "On a Mac: download the disk image from the home page, open it, and drag Leve to Applications. Leve needs macOS 26 or later.",
+    "With Homebrew: run brew install --cask martonpaulo/tap/leve.",
+    "On GNOME 51: follow the steps under On GNOME in the README on GitHub. The extension is not on extensions.gnome.org."
+  ],
+  "first_steps": [
+    "Open Leve and allow access to your calendars. Leve reads only the events of today and never changes them.",
+    "Click the leaf in the menu bar to see the events of today, pause alerts or take a break.",
+    "Open Settings to choose when alerts arrive and which calendars Leve uses."
+  ],
+  "shortcuts": [
+    { "keys": "⌘ ,", "action": "opens Settings from Leve's menu." },
+    { "keys": "⌘ Q", "action": "quits Leve from its menu." },
+    { "keys": "Return", "action": "joins the call in the full-screen alert." },
+    { "keys": "Esc", "action": "closes the full-screen alert." }
+  ],
+  "problems": [
+    { "question": "Leve shows no events on my Mac.", "answer": "Open System Settings, Privacy & Security, Calendars, and give Leve full access. Leve shows only the events of today." },
+    { "question": "An alert did not come.", "answer": "See if alerts are paused in Leve's menu. Then open Settings, Calendars, and see what you chose for that calendar." }
+  ],
+  "uninstall": [
+    "On a Mac: choose Quit Leve in its menu, then move Leve from Applications to the Trash.",
+    "On GNOME: run gnome-extensions uninstall leve@martonpaulo, as the README on GitHub says."
+  ],
+  "faq": [
+    { "question": "Does Leve send my events anywhere?", "answer": "No. Your events and settings stay on your computer. The privacy page says what the update check sends." },
+    { "question": "How do I ask a question or suggest a change?", "answer": "Open an issue on GitHub. Everyone can read it, so leave out names and details of your events." }
+  ]
+}

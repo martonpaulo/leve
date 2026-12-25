@@ -91,8 +91,8 @@
     "html": "Developed by Marton Paulo. MIT licensed.",
     "links": [
       {
-        "label": "Support",
-        "href": "/support/"
+        "label": "Help",
+        "href": "/help/"
       },
       {
         "label": "Privacy",
@@ -175,7 +175,7 @@
       "path": "support/index.html",
       "title": "Support | Leve",
       "crumb": "Support",
-      "description": "Get help with Leve for Mac and GNOME: report a bug, ask a question or suggest a change on GitHub, and find quick answers about missing events and alerts.",
+      "description": "Reach a person about Leve for Mac and GNOME on GitHub: report a bug, ask a question or suggest a change. Quick answers are on the help page.",
       "sections": [
         {
           "type": "page-hero",
@@ -199,21 +199,12 @@
           ]
         },
         {
-          "type": "questions",
-          "id": "answers",
+          "type": "prose",
+          "id": "help",
           "title": "Quick answers",
-          "items": [
+          "paragraphs": [
             {
-              "question": "Leve shows no events on my Mac",
-              "answer": "Open System Settings, Privacy & Security, Calendars, and give Leve full access. Leve shows only the events of today."
-            },
-            {
-              "question": "An alert did not come",
-              "answer": "See if alerts are paused in Leve’s menu. Then open Settings, Calendars, and see what you chose for that calendar."
-            },
-            {
-              "question": "How do I remove Leve from my Mac?",
-              "answer": "Choose Quit Leve in its menu, then move Leve from Applications to the Trash."
+              "html": "Install, first steps, shortcuts and common problems are on the <a href=\"/help/\">help page</a>."
             }
           ]
         }
