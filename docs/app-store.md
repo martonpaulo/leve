@@ -182,6 +182,11 @@ It covers the displays only just before an event of the person's own calendar, o
 Sizes: [Screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications).
 A Mac app needs 1 to 10 pictures, JPEG or PNG, of 1280 x 800, 1440 x 900, 2560 x 1600 or 2880 x 1800 pixels.
 
+Every picture is in the light appearance, the whole screen, and its menu bar shows only Leve's item, Spotlight,
+Control Center and the clock ([workbench#3205](https://github.com/martonpaulo/workbench/issues/3205)): take the
+hand-made ones on `kerno`, the test machine that stays light. Recorded exception: the full-screen alert ignores
+the appearance, so it follows the light wallpaper only.
+
 | Order | Picture | How it is made |
 | --- | --- | --- |
 | 1 | The full-screen alert | `scripts/store-screenshots.sh` |
