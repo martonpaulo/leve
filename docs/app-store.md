@@ -2,8 +2,8 @@
 
 Every text and answer App Store Connect asks for, for the Mac App Store version of Leve
 ([#56](https://github.com/martonpaulo/leve/issues/56)). The owner approved the texts
-on 2026-12-23. They are in App Store Connect, on the version page and in App Information; nothing is
-submitted for review yet.
+on 2026-12-23. They are in App Store Connect, on the version page and in App Information. The owner had
+version 1.0.0 sent for review on 2026-12-25.
 
 The listing describes the store version, which `scripts/package-store.sh` builds: no Sparkle and no
 update check ([#55](https://github.com/martonpaulo/leve/issues/55)), and no pausing of media
@@ -198,7 +198,9 @@ The menu is a native menu, and Settings needs the app's model, which reads the c
 be drawn this way. Take them from the store version
 of [#55](https://github.com/martonpaulo/leve/issues/55), never in an account that holds real events:
 
-1. Sign in to a macOS account made for this, with no calendar account in it, on a display set to 1440 x 900 at 2x.
+1. Sign in to a macOS account made for this, with no calendar account in it, on a display set to 1440 x 900 at 2x,
+   in the Light appearance, with only Leve, Spotlight, Control Center and the clock in the menu bar
+   ([workbench#3205](https://github.com/martonpaulo/workbench/issues/3205)).
 2. In Calendar, make two calendars, Work and Personal, and invented events for today: "Design review", "Lunch with Ana", "Weekly planning".
 3. Install the store version there, open it and allow the calendar.
 4. Open the menu, press Command + Shift + 3, and do the same with Settings › Calendars open.
@@ -249,12 +251,15 @@ A build that Apple refuses after the upload has used its number, so the next one
 
 ## What is left before the review
 
-1. The owner sends it for review. An agent never does.
+Nothing: version 1.0.0 with build 10000 was sent on 2026-12-25, on the owner's word, and reads "Waiting
+for Review". A version goes for review only on the owner's word for that version. The release stays
+manual: after Apple approves, the owner decides when it becomes public.
 
-Done on 2026-12-25, in App Store Connect: the App Privacy answer, Data Not Collected, is published; the
+In App Store Connect since 2026-12-25: the App Privacy answer, Data Not Collected, is published; the
 version page shows `1.0.0` and holds build 10000; the reviewer's contact is on the version page; the
-four pictures, which the owner approved, are on the version page in the order of [Screenshots](#screenshots).
-All four come from the store version on a real desktop, with invented events only.
+four pictures are on the version page in the order of [Screenshots](#screenshots). All four come from
+the store version on a real desktop in the Light appearance, with invented events only. They replaced
+a dark set the same day.
 
 ## Moving from 0.4.0
 
