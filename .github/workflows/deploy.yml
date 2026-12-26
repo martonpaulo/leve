@@ -118,6 +118,8 @@ jobs:
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: ${{ runner.temp }}/site
+          # The upload leaves out dot folders unless told, and the site serves /.well-known/security.txt (#45).
+          include-hidden-files: true
 
   deploy:
     permissions:
