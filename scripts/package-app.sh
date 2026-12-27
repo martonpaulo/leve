@@ -46,7 +46,9 @@
 #
 # Stamps AppReleaseDate, the release date bench-apple-app-shell's version-and-release-date.md
 # requires: the packaged commit's date, or --release-date; AppBuildTime, the commit's ISO 8601 time;
-# and AppBuildCommit, the commit's full SHA, which `bench installed` reads (workbench#2551).
+# and AppBuildCommit, the commit's full SHA, which `bench installed` reads (workbench#2551). A tree with
+# uncommitted changes to tracked files stamps the SHA with a `-dirty` suffix, as `git describe --dirty`
+# writes it, so the stamp never names a commit the app does not match (workbench#3227).
 #
 # SWIFT_SCRATCH, when set, is SwiftPM's scratch path (--scratch-path); the Makefile sets it to
 # .build.noindex, a folder Spotlight does not index (#1517). Unset, SwiftPM uses .build.
@@ -167,6 +169,15 @@ for existing in "$app" "$archive"; do
   fi
 done
 
+# Read before the build: SwiftPM may rewrite a tracked Package.resolved, which would mark a clean tree dirty (#3227).
+build_commit=''
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  build_commit=$(git rev-parse HEAD 2>/dev/null || true)
+  if [[ -n $build_commit ]] && ! git diff --quiet HEAD -- 2>/dev/null; then
+    build_commit="$build_commit-dirty"
+    echo "The tree has uncommitted changes: AppBuildCommit is marked $build_commit." >&2
+  fi
+fi
 echo "Building $executable $version ($build_number) for ${archs[*]}." >&2
 scratch=()
 [[ -z ${SWIFT_SCRATCH:-} ]] || scratch=(--scratch-path "$SWIFT_SCRATCH")
@@ -290,10 +301,6 @@ if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
 fi
 [[ -z $build_time ]] || stamp AppBuildTime "$build_time"
 # AppBuildCommit, the packaged commit, tells which commit an installed app runs (workbench#2551).
-build_commit=''
-if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-  build_commit=$(git rev-parse HEAD 2>/dev/null || true)
-fi
 [[ -z $build_commit ]] || stamp AppBuildCommit "$build_commit"
 
 # Keychain items and UserDefaults are keyed by the bundle identifier, so a second one silently

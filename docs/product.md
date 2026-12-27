@@ -102,7 +102,7 @@ missing and why:
 - **Top bar line, icon, moon off work, menu with today's events, all-day section, Join, hidden
   events, Pause Alerts, Take a Break Now:** as on macOS, in the extension's own panel button and menu.
 - **Quit Leve**, the menu's last item, turns the extension off, also after the next sign-in, and
-  leaves nothing on screen. Leve in GNOME's app list opens it again: `make gnome-install` puts it
+  leaves nothing on screen. Leve in GNOME's app list opens it again: `make gnome-setup` puts it
   there, since an extension cannot.
 - **Calendars:** read, read-only, from Evolution Data Server, where GNOME keeps its calendars and
   online accounts. An event declined by the owner is left out only when the calendar names its

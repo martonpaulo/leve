@@ -3,7 +3,7 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help build test kit-test gnome-test gnome-pack gnome-install gnome-session-test lint format validate store-check check app dmg icon keys appcast strings store-upload install uninstall run clean
+.PHONY: help build test kit-test gnome-test gnome-pack gnome-setup gnome-session-test lint format validate store-check check app dmg icon keys appcast strings store-upload install uninstall run clean
 
 # Any compiler warning fails `build` and `test`: Package.swift turns warnings into errors, and
 # scripts/fail-on-warnings.sh fails on any `warning:` line that still points into a project file.
@@ -47,7 +47,7 @@ gnome-pack: ## Pack the GNOME extension into build/, for gnome-extensions instal
 	@gnome-extensions pack gnome/leve@martonpaulo --extra-source=lib --extra-source=icons --out-dir build --force
 
 # The launcher is how Leve opens again after Quit Leve: an extension cannot put itself in the app list.
-gnome-install: gnome-pack ## Install the extension for this user, and Leve in GNOME's app list
+gnome-setup: gnome-pack ## Install the extension for this user, and Leve in GNOME's app list
 	@gnome-extensions install --force build/leve@martonpaulo.shell-extension.zip
 	@install -Dm644 gnome/leve.desktop $(GNOME_DATA)/applications/com.martonpaulo.leve.desktop
 	@install -Dm644 site/assets/app-icon.png $(GNOME_DATA)/icons/hicolor/512x512/apps/com.martonpaulo.leve.png

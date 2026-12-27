@@ -74,7 +74,7 @@ from this repository; it is not on extensions.gnome.org. With `gjs` and GNOME's 
 ```bash
 git clone https://github.com/martonpaulo/leve.git
 cd leve
-make gnome-install
+make gnome-setup
 ```
 
 Log out and in, then open **Leve** from the app list, like any other app. Its preferences open from
