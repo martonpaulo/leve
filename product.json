@@ -84,5 +84,48 @@
     {
       "label": "deploy"
     }
+  ],
+  "frozen": [
+    {
+      "what": "bundle identifier",
+      "value": "com.martonpaulo.leve",
+      "files": [
+        "Support/Info.plist",
+        "Support/ExpectedDesignatedRequirement.txt",
+        "scripts/upload-store.sh"
+      ],
+      "state": "kept",
+      "reason": "macOS keys the settings, the calendar grant, the login item and the signed identity of installed copies to it, and the App Store record is registered under it"
+    },
+    {
+      "what": "GNOME extension identifier",
+      "value": "leve@martonpaulo",
+      "files": [
+        "gnome/leve@martonpaulo/metadata.json",
+        "Makefile"
+      ],
+      "state": "kept",
+      "reason": "GNOME Shell keys an installed extension, its enabled state and its folder to this identifier"
+    },
+    {
+      "what": "GNOME settings schema",
+      "value": "org.gnome.shell.extensions.leve",
+      "files": [
+        "gnome/leve@martonpaulo/metadata.json",
+        "gnome/leve@martonpaulo/schemas/org.gnome.shell.extensions.leve.gschema.xml"
+      ],
+      "state": "kept",
+      "reason": "the extension's saved settings live under this schema, and a new one would start them empty"
+    },
+    {
+      "what": "public address",
+      "value": "https://leve.martonpaulo.com",
+      "files": [
+        "Support/Info.plist",
+        "site-source/site.json"
+      ],
+      "state": "kept",
+      "reason": "installed copies read their update feed at /appcast.xml under it, and the store listing and links point to it"
+    }
   ]
 }
