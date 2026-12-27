@@ -64,6 +64,9 @@ ELAPSED = re.compile(
     r"(\belapsed\w*\b|time\.Since\(|\b(monotonic|perf_counter|time|now|Now)\(\)\s*-\s*[A-Za-z_])"
     # a time budget held in a constant: `assert.ok(firstCard <= WARM_FIRST_CARD_MS)` (#1858)
     r"|[<>]=?\s*[A-Z][A-Z0-9_]*_(MS|SECONDS)\b"
+    # the budget first, or an assertion's argument beside a measured name: `assertLess(waited, MAX_SECONDS)`
+    r"|\b[A-Z][A-Z0-9_]*_(MS|SECONDS)\s*[<>]"
+    r"|\((waited|took|spent|duration)\w*\s*,.*_(MS|SECONDS)\b|_(MS|SECONDS)\s*,\s*(waited|took|spent|duration)"
 )
 SWITCH = re.compile(r"\b[A-Z][A-Z0-9]*_PERF_TESTS\b")
 COMMENT = ("#", "//", "/*")

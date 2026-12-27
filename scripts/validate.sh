@@ -37,9 +37,10 @@ while IFS= read -r line; do
 done < <(grep -rhoE '^import [A-Za-z]+' Sources/LeveKit | sort -u)
 
 # A cloud session tests LeveKit with the compiler of the Linux job (#46).
-swift_image=$(sed -n 's/^IMAGE="\(.*\)"$/\1/p' scripts/cloud-swift.sh)
+swift_image=$(sed -n 's/^IMAGE="\(.*\)"$/\1/p' scripts/cloud-swift.conf)
+[[ -n $swift_image ]] || fail "scripts/cloud-swift.conf names no IMAGE"
 grep -qxF "    container: $swift_image" .github/workflows/validate.yml \
-  || fail "scripts/cloud-swift.sh and the kit-linux job of validate.yml name different Swift images"
+  || fail "scripts/cloud-swift.conf and the kit-linux job of validate.yml name different Swift images"
 
 plutil -lint -s Support/Info.plist Support/Leve.entitlements Support/Leve.provisioned.entitlements \
   || fail "a property list in Support/ is invalid"

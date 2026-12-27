@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Refuse a raw command that a Skill Deck script owns, before it runs (#506).
 
-    raw_command_guard.py check        hook mode: the client's PreToolUse JSON on stdin
+    raw_command_guard.py check        hook mode: the client's PreToolUse or PreSkillShellCommand JSON on stdin
     raw_command_guard.py scan COMMAND  the same verdict for one command string
 
 The map is `raw-commands.tsv` in the CLI folder, `scripts/bench/` (#1230). `check` also refuses a GitHub MCP write (#1211): a
@@ -22,7 +22,8 @@ string literal that is or begins with `gh` is judged with the literals after it.
 comments (a method other than GET, or a field) is refused with the script that owns the step. On a match it writes the
 owning script and its usage line to stderr and exits 2, the status Claude Code documents as a
 block. An unreadable map, GitHub tool list or payload also exits 2 with one stderr line (#2325), so a
-broken guard never passes silently. Anything else passes, another tool included: the guard keeps
+broken guard never passes silently. A skill's inline shell reaches it as PreSkillShellCommand, the same `tool_name`
+and `tool_input.command`, where a hook can only block: the recursive-grep rewrite is a refusal there (#3239). Anything else passes, another tool included: the guard keeps
 agents on the scripts, it is not a security boundary.
 
 A `gh` help request (`-h` or `--help` before any `--`, and not the value of the option before it)
@@ -82,6 +83,17 @@ A ninth, with no bypass: a typed `gh pr merge` with `-d` or `--delete-branch` (a
 as `-md`) is refused, because gh then removes the linked worktree that holds the head branch, an
 agent's working folder included; the merge's approval is not that removal's (#2704).
 
+A tenth, judged first and with no bypass: a command whose output would show a secret in the conversation, or a Read or
+Grep of a known sign-in file, as `secret_commands.py` beside this file defines them (#3166). The refusal names the safe
+form. A secret that goes straight into a variable or another program passes.
+
+A ninth: a typed hand edit of a label the workflow package computes (`workflow_apply.COMPUTED`: `runs: cloud` and the
+`needs:` labels), by `gh issue edit --add-label` or `--remove-label`, or a `gh api` write to an issue's labels, is
+refused with `bench workflow apply N --repo OWNER/NAME`, only in a repository whose switch is on in
+`packages/workflow/src/writes.json` (#3253). The repository is `-R`/`--repo`, the issue's address, else the folder's
+`origin`. Any other label, a repository whose switch is off, and a copy of this guard without the workflow package
+pass; a switch file that cannot be read refuses such an edit, since it cannot tell.
+
 A command prefixed with `BENCH_ALLOW_RAW="<reason>"` passes after the owner approved it; the guard
 appends the time, directory, reason and command to `lan/raw-command-bypass.log` in the
 Skill Deck checkout this script belongs to, never under `HOME` (#704), which `bench doctor` reports
@@ -111,6 +123,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import urllib.parse
 from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
@@ -135,6 +148,10 @@ except ImportError:
         return root / ".scratch" / name
     data = None
 
+try:  # what would show a secret (#3166); a copy made before that rule has none
+    import secret_commands
+except ImportError:
+    secret_commands = None
 try:  # the Screen Guard (#2948); a copy of this guard in another repository's cloud sessions has no screen to keep
     import screen_commands
 except ImportError:
@@ -160,6 +177,7 @@ waiter_rules: Callable[[], ModuleType | None] | None = None  # -> bench-backlog'
 cloud_merge: Callable[[str | None, str, str], bool] | None = None  # (repository, pull request, folder) -> may merge (#953)
 # `mcp__<server>__<tool>`: a tool name holds no `__`, so the server is everything before the last one.
 MCP_TOOL = re.compile(r"mcp__(?P<server>.+)__(?P<tool>[A-Za-z0-9-]+(?:_[A-Za-z0-9-]+)*)")
+READERS = {"Read", "Grep"}  # the tools that show a file's text (#3166)
 BYPASS = "BENCH_ALLOW_RAW"
 BYPASSES = spellings(BYPASS)  # the name, then its old spelling (#705)
 # Skill Deck's own state, so it lives in this checkout's scratch folder (#704).
@@ -178,6 +196,13 @@ LITERAL = re.compile(r"""(["'])((?:\\.|(?!\1).)*)\1""")
 API_VALUE = {"-X", "--method", "-f", "--raw-field", "-F", "--field", "-H", "--header", "--input", "-q", "--jq",
              "-t", "--template", "--cache", "-p", "--preview", "--hostname"}
 API_FIELDS = {"-f", "--raw-field", "-F", "--field", "--input"}
+API_LABELS = re.compile(r"^/?repos/(?P<repo>[^/]+/[^/]+)/issues/(?P<number>\d+)(?P<labels>/labels(?:/(?P<name>[^/]+))?)?/?$")
+ISSUE_URL = re.compile(r"^https://github\.com/(?P<repo>[^/]+/[^/]+)/issues/(?P<number>\d+)")
+GITHUB_ORIGIN = re.compile(r"github\.com[:/]([^/\s]+/[^/\s]+?)(?:\.git)?/?\s*$")
+LABEL_FLAGS = ("--add-label", "--remove-label")
+COMPUTED_KIND = "computed label"  # the kind of the refusal row of a computed label edit
+# The workflow package beside this guard (#3253), absent from a flat copy another repository commits.
+WORKFLOW_SRC = HERE.parents[1] / "workflow" / "src" if HERE.name == "src" else None
 API_ISSUE = re.compile(r"^/?repos/[^/]+/[^/]+/issues(?P<rest>/[^/]+|/[^/]+/comments|/comments/[^/]+)?/?$")
 # Pull request and relation endpoints a script owns (#1211): the map row each write is refused with.
 # A number is any one path segment, so `<parent>` or `$n` in a skill's example counts as one.
@@ -1305,6 +1330,126 @@ def text_endpoint(endpoint: str, method: str | None, fields: set[str]) -> list[s
     return None
 
 
+def workflow_part():
+    """(workflow_apply, workflow_switch) of the package beside this guard, or None in a copy without it (#3253)."""
+    if WORKFLOW_SRC is None or not (WORKFLOW_SRC / "workflow_switch.py").is_file():
+        return None
+    if str(WORKFLOW_SRC) not in sys.path:
+        sys.path.append(str(WORKFLOW_SRC))
+    import workflow_apply  # noqa: PLC0415  loaded only for a label edit
+    import workflow_switch  # noqa: PLC0415
+    return workflow_apply, workflow_switch
+
+
+def label_edit(words: list[str]) -> tuple[str | None, str | None, list[str]] | None:
+    """(`-R` repository or None, issue number or None, the label names) of a typed label write to an issue, `[""]`
+    among the names when they cannot be read (a JSON `--input`); None for any other command."""
+    if not words or Path(words[0]).name != "gh":
+        return None
+    repo, rest, index = None, [], 1
+    while index < len(words):
+        word = words[index]
+        if word in {"-R", "--repo"} and index + 1 < len(words):
+            repo, index = words[index + 1], index + 2
+            continue
+        if word.startswith("--repo="):
+            repo = word.split("=", 1)[1]
+        elif word.startswith("-R") and not word.startswith("--") and len(word) > 2:
+            repo = word[2:]
+        else:
+            rest.append(word)
+        index += 1
+    if rest[:2] == ["issue", "edit"]:
+        names, number, index = [], None, 2
+        while index < len(rest):
+            word = rest[index]
+            option, equals, value = word.partition("=")
+            if option in LABEL_FLAGS:
+                if not equals:
+                    index += 1
+                    value = rest[index] if index < len(rest) else ""
+                names += [name.strip() for name in value.split(",")]
+            elif not word.startswith("-") and number is None:
+                number = word
+            index += 1
+        found = ISSUE_URL.match(number or "")
+        if found:
+            repo, number = found["repo"], found["number"]
+        return (repo, number, names) if names else None
+    if rest[:1] != ["api"]:
+        return None
+    endpoint, method, names, index = None, None, [], 1
+    while index < len(rest):
+        word = rest[index]
+        option, equals, value = word.partition("=")
+        if option in API_VALUE:
+            if not equals:
+                index += 1
+                value = rest[index] if index < len(rest) else ""
+            if option in {"-X", "--method"}:
+                method = value.upper()
+            elif option == "--input":
+                names.append("")
+            elif option in API_FIELDS:
+                key, _, given = value.partition("=")
+                if key.startswith("labels"):
+                    names.append(given)
+        elif word.startswith("-X") and len(word) > 2:
+            method = word[2:].upper()
+        elif not word.startswith("-") and endpoint is None:
+            endpoint = word
+        index += 1
+    found = API_LABELS.match((endpoint or "").partition("?")[0])
+    if not found or method == "GET" or (method is None and not names):
+        return None
+    if found["name"]:
+        names.append(urllib.parse.unquote(found["name"]))
+    if not found["labels"] and "" in names:
+        names.remove("")  # a JSON body of an issue PATCH: `api_write` judges it with its own row
+    return (found["repo"], found["number"], names) if names else None
+
+
+def folder_repo(folder: str | None) -> str | None:
+    try:
+        url = subprocess.run(["git", "-C", folder or ".", "remote", "get-url", "origin"], capture_output=True,
+                             text=True, check=False, timeout=GIT_SECONDS).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    found = GITHUB_ORIGIN.search(url or "")
+    return found.group(1) if found else None
+
+
+def computed_label(words: list[str], folder: str | None) -> dict | None:
+    """The refusal of a typed hand edit of a computed label in a repository whose switch is on (#3253), else None."""
+    edit = label_edit(words)
+    if edit is None:
+        return None
+    repo, number, names = edit
+    part = workflow_part()
+    if part is None:
+        return None
+    workflow_apply, workflow_switch = part
+    computed = sorted(name for name in names if name in workflow_apply.COMPUTED or name == "")
+    if not computed:
+        return None
+    try:
+        switches = workflow_switch.load()
+    except workflow_switch.Broken as error:  # a switch that cannot be read cannot tell, so the edit waits
+        return {"script": None, "kind": COMPUTED_KIND, "what": "edits a computed label, and the workflow switch "
+                f"cannot be read ({error})", "usage": "fix packages/workflow/src/writes.json first"}
+    if not switches.on:
+        return None
+    repo = repo or folder_repo(folder)
+    if repo not in switches.on:
+        return None
+    shown = ", ".join(f"`{name}`" for name in computed if name) or "labels from a JSON body, which may hold a computed one"
+    return {"script": None, "kind": COMPUTED_KIND,
+            "what": f"edits {shown}, which the workflow package computes in {repo} (#3253)",
+            "usage": f"bench workflow apply {number or 'N'} --repo {repo}, which writes the computed labels from the "
+                     "issue's facts; to change what the next step needs, change the marks of its next open Task or its "
+                     "Needs: line first"}
+
+
 def api_write(words: list[str], rows: list[dict]) -> dict | None:
     """The map row that owns a `gh api` write to an issue, its comments or relations, or a pull
     request, its review comments, reviews or merge (#658, #1211), a repository description, a
@@ -1607,6 +1752,8 @@ def verdict(command: str, rows: list[dict], cwd: str | None = None,
             row = TRASH_BUILD
         if row is None and index < len(typed):
             row = owner_setting(rest)
+        if row is None and index < len(typed):
+            row = computed_label(rest, folder or cwd)
         if row is None:
             continue
         shown = " ".join(shlex.quote(word) for word in rest)
@@ -1681,6 +1828,12 @@ def refusal(refused: list[tuple[str, dict]]) -> str:
                 f"  instead: {row['usage']}",
             ]
             continue
+        if row.get("kind") == COMPUTED_KIND:
+            lines += [
+                f"Refused: `{shown}` {row['what']}.",
+                f"  instead: {row['usage']}",
+            ]
+            continue
         if any(row is setting for setting in OWNER_SETTINGS):
             lines += [
                 f"Refused: `{shown}` {row['what']}.",
@@ -1746,6 +1899,9 @@ def refusal(refused: list[tuple[str, dict]]) -> str:
     return "\n".join(lines) + "\n"
 
 
+SKILL_SHELL = "PreSkillShellCommand"  # its hook may block and never change a command (#3239)
+
+
 def rewrite(tool_input: dict, command: str) -> int:
     """Run COMMAND in place of the recursive grep, as the hook's updated input, with one line saying so (#2864)."""
     reason = f"Ran `{command}` for the recursive grep: rg skips ignored build folders and takes under a second."
@@ -1785,9 +1941,12 @@ def main(argv: list[str]) -> int:
             if row is None:
                 return 0
             return refuse(mcp_refusal(tool_name, row))
+        tool_input = payload.get("tool_input")
+        if tool_name in READERS and secret_commands is not None and isinstance(tool_input, dict):
+            found = secret_commands.judge_path(str(tool_input.get("file_path") or tool_input.get("path") or ""))
+            return refuse(secret_commands.refusal(found)) if found else 0
         if tool_name != "Bash":
             return 0
-        tool_input = payload.get("tool_input")
         command = tool_input.get("command") if isinstance(tool_input, dict) else None
         if not isinstance(command, str):
             return 0
@@ -1796,8 +1955,12 @@ def main(argv: list[str]) -> int:
     else:
         sys.stderr.write("usage: raw_command_guard.py check | scan COMMAND\n")
         return 1
+    found = secret_commands.judge(command) if secret_commands is not None else None
+    if found:  # first and with no bypass: a secret in a conversation stays saved there (#3166)
+        return refuse(secret_commands.refusal(found))
     refused, bypassed = verdict(command, rows, cwd, background)
-    if refused and action == "check" and len(refused) == 1 and refused[0][1] is SEARCH:
+    skill_shell = action == "check" and payload.get("hook_event_name") == SKILL_SHELL
+    if refused and action == "check" and not skill_shell and len(refused) == 1 and refused[0][1] is SEARCH:
         rewritten = rg_rewrite(command)
         if rewritten:
             return rewrite(tool_input, rewritten)
