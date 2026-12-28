@@ -82,8 +82,7 @@ Long-running work follows the `project-setup` skill's `references/long-running-o
 
 - Product definition: `docs/product.md`
 - App Store texts, answers and pictures: `docs/app-store.md`; a change to what the store version does changes it too ([#56](https://github.com/martonpaulo/leve/issues/56)).
-- Research notes: `docs/research/`; handoffs: `.scratch/handoffs/`; prototypes: `.scratch/prototypes/`.
-  A path exists only once a workflow writes a real artifact there.
+- Research notes: `docs/research/`; handoffs: `.scratch/handoffs/`; prototypes: `.scratch/prototypes/`. A path exists only once a workflow writes a real artifact there.
 - Inbox: `https://internal.martonpaulo.com/inbox/leve/`, data in `~/proj/inbox/leve/` (`martonpaulo/inbox`),
   published with `owner-page.mjs publish` ([skill-deck#949](https://github.com/martonpaulo/skill-deck/issues/949)).
 
