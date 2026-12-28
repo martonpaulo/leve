@@ -449,6 +449,9 @@ def _email_allowed(local: str, domain: str) -> bool:
     return domain_l.endswith(EXAMPLE_SUFFIXES)
 
 
+WHY_MACHINE = re.compile(r"\(why: machine (\S+?)\)\s*$")
+
+
 def _is_private_ip(octets: list[int]) -> bool:
     if any(o > 255 for o in octets):
         return False
@@ -601,6 +604,9 @@ def _scan_line(line: str, options: Options, code: str | None = None) -> list[tup
             hits.append((m.start(), "host-name", m.group(0)))
     for host in options.hosts:
         for m in re.finditer(rf"(?<![\w-]){re.escape(host)}(?![\w-])", line, re.I):
+            why = WHY_MACHINE.search(line)
+            if options.private and why and why.start(1) == m.start():
+                continue  # the `(why: machine NAME)` suffix of a State's run line names the computer on purpose (#3287)
             hits.append((m.start(), "host-name", m.group(0)))
 
     models_allowed = options.private and owns(options.target, options.owner)
@@ -683,9 +689,27 @@ def machine_host_names() -> list[str]:
     except OSError:
         return []
     base = host.split(".")[0]
-    if len(base) < 4 or base.lower() in {"localhost", "runner"}:
+    if len(base) < 4 or base.lower() in {"localhost", "runner"} or registry_machine(base):
         return []
     return [base]
+
+
+CATALOG_FOLDER = Path(__file__).resolve().parents[3] / "scripts" / "bench"  # Workbench's registry reader
+
+
+def registry_machine(host: str) -> bool:
+    """True when the device registry's `machines.toml` names this host: the owner publishes those names on purpose, so
+    they are no leaked host name, while a host outside the registry is still one (owner BNCH-118 A, #3300). A copy
+    without the registry reader, or a registry it cannot read, names no machine."""
+    if not (CATALOG_FOLDER / "catalog.py").is_file():
+        return False
+    try:
+        if str(CATALOG_FOLDER) not in sys.path:
+            sys.path.append(str(CATALOG_FOLDER))
+        import catalog  # noqa: PLC0415  only where Workbench's registry reader sits beside this script
+        return catalog.resolve(catalog.machines(), host) is not None
+    except Exception:  # noqa: BLE001  any unreadable registry keeps the host name a finding
+        return False
 
 
 def github_identity() -> tuple[str | None, str | None]:

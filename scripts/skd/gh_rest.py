@@ -93,7 +93,7 @@ STATE_REASONS = {"completed": "completed", "not planned": "not_planned", "duplic
 SUPPORTED_FIELDS = {
     "number", "title", "body", "url", "state", "stateReason", "createdAt", "updatedAt", "closedAt",
     "labels", "author", "assignees", "milestone", "comments", "blockedBy", "blocking", "parent", "id",
-    "subIssues", "subIssuesSummary", "closedByPullRequestsReferences",
+    "subIssues", "subIssuesSummary", "closedByPullRequestsReferences", "issueType",
 }
 
 PR_FIELDS = {"number", "title", "body", "url", "state", "headRefName", "headRefOid", "baseRefName", "createdAt",
@@ -486,10 +486,13 @@ SCOPE_ENV = "BENCH_GH_REPO"  # gh_app_token.SCOPE_ENV: a lane's one repository (
 def rescope(repo: str) -> bool:
     """Make this process work on `repo` (#2424): a lane's App token scoped by SCOPE_ENV to another repository
     is dropped and SCOPE_ENV names `repo`, then `gh_env` mints the App's token for it, or leaves the lane's
-    no-token marker (#2354), so every later `gh` call and `git push` reaches `repo`. It changes `os.environ`,
+    no-token marker (#2354), so every later `gh` call and `git push` reaches `repo`. A scope taken from a lane
+    worktree's folder (`lane_scope`) is exchanged the same way. It changes `os.environ`,
     which the mint reads; any other environment, a token the owner set included, stays. True when it changed."""
-    scope = os.environ.get(SCOPE_ENV, "").strip()
-    if os.environ.get(IDENTITY) != APP or not scope or scope.lower() == repo.lower():
+    if os.environ.get(IDENTITY) != APP:
+        return False
+    scope = os.environ.get(SCOPE_ENV, "").strip() or lane_scope() or ""
+    if not scope or scope.lower() == repo.lower():
         return False
     os.environ.pop("GH_TOKEN", None)
     os.environ.pop(IDENTITY, None)
@@ -602,11 +605,18 @@ def default_runner(command: list[str], **kwargs) -> subprocess.CompletedProcess:
         return subprocess.CompletedProcess(command, NOT_FOUND, "", f"no `{command[0]}` command on this machine")
 
 
+def holds_app() -> bool:
+    """Whether this process speaks as the App: marked so, or holding an inherited App token with no mark,
+    as `gh_env` reads it (#1688, #2245)."""
+    return os.environ.get(IDENTITY) == APP or os.environ.get("GH_TOKEN", "").startswith(APP_TOKEN_PREFIX)
+
+
 def fresh_on_401(runner: Runner, command: list[str], stdin: str | None) -> subprocess.CompletedProcess:
     """`runner(command)`, sent once more with a fresh App token when it met a 401 with the App's token:
-    a long `land.py finish` outlives the token it minted or inherited (#2054, #2245)."""
+    a long `land.py finish` outlives the token it minted or inherited (#2054, #2245). An inherited App token
+    with no IDENTITY mark counts as the App's, as `gh_env` reads it (#1688)."""
     result = runner(command, input=stdin)
-    if result.returncode != 0 and UNAUTHORIZED.search(output_of(result)) and os.environ.get(IDENTITY) == APP:
+    if result.returncode != 0 and UNAUTHORIZED.search(output_of(result)) and holds_app():
         _app_token.clear()
         result = runner(command, input=stdin)
     return result
@@ -839,7 +849,7 @@ class Rest:
             command += ["--input", "-"]
             stdin = json.dumps(payload)
         result = self.send(command, stdin)
-        if result.returncode != 0 and UNAUTHORIZED.search(output_of(result)) and os.environ.get(IDENTITY) == APP:
+        if result.returncode != 0 and UNAUTHORIZED.search(output_of(result)) and holds_app():
             _app_token.clear()  # the App's token went stale: one try with a fresh one, never more (#2054)
             result = self.send(command, stdin)
         if result.returncode != 0 and MOVED.search(f"{result.stderr or ''}{result.stdout or ''}"):
@@ -876,7 +886,7 @@ class Rest:
         never sent twice; one it cannot ask about, or that fails every try, goes to the outbox (#2054)."""
         for wait in RETRY_WAITS:
             pause(wait)
-            if os.environ.get(IDENTITY) == APP:
+            if holds_app():
                 _app_token.clear()
             state, found = self.landed(method, path, payload)
             if state:
@@ -1099,6 +1109,9 @@ class Rest:
                                          "percentCompleted": int(children.get("percent_completed") or 0),
                                          "total": int(children.get("total") or 0)},
             "closedByPullRequestsReferences": lambda: self.closed_by(repo, item["number"]),
+            # REST's `type` object, or null for an issue with no type (#3255).
+            "issueType": lambda: ({"id": item["type"].get("node_id"), "name": item["type"].get("name"),
+                                   "description": item["type"].get("description") or ""} if item.get("type") else None),
         }
         return {field: simple[field]() for field in fields}
 

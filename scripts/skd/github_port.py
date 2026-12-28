@@ -390,6 +390,14 @@ def command(args: list[str], stdin: str | None = None, timeout: int | None = Non
                           timeout=timeout, env=gh_rest.gh_env(args=args))
 
 
+def routed(args: list[str], stdin: str | None = None, timeout: int | None = None) -> subprocess.CompletedProcess:
+    """`gh <args>` through `gh_rest.run`, so a form the cloud's gh or proxy refuses gets its REST answer, with
+    `timeout` seconds on each call it makes; the `command` a part's reader is handed (#3255)."""
+    def runner(argv: list[str], **kwargs) -> subprocess.CompletedProcess:
+        return gh_rest.default_runner(argv, timeout=timeout, **kwargs)
+    return gh_rest.run(args, stdin=stdin, runner=runner)
+
+
 def rate_limit() -> dict:
     """The core REST quota (`remaining`, `limit`, `reset`); reading it costs none."""
     return api("GET", "rate_limit", cached=False)["resources"]["core"]
