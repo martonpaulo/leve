@@ -27,6 +27,12 @@ sparkle=$(python3 -c 'import json; print(json.load(open("Package.resolved"))["pi
 grep -qF ") $sparkle, the update framework" NOTICE.md && grep -qF "Sparkle/blob/$sparkle/LICENSE" NOTICE.md \
   || fail "NOTICE.md does not name Sparkle $sparkle, the version in Package.resolved; compare its license and update it"
 
+# GitHub counts every request for a release file, a HEAD too, so a workflow that checks one by its
+# address raises the download count (#65).
+if grep -nE 'github\.com/(\$REPO|\$GITHUB_REPOSITORY|martonpaulo/leve)/releases/(latest/)?download/' .github/workflows/*.yml; then
+  fail "a workflow requests a release file of its own by address; read the release's assets through gh api"
+fi
+
 agents_bytes=$(wc -c <AGENTS.md | tr -d ' ')
 (( agents_bytes <= 24000 )) || fail "AGENTS.md is $agents_bytes bytes; Antigravity CLI loads at most 24000"
 [[ -L CLAUDE.md && $(readlink CLAUDE.md) == AGENTS.md ]] || fail "CLAUDE.md must be a symlink to AGENTS.md"

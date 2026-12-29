@@ -62,8 +62,10 @@ jobs:
           # App Store build has a version with no disk image (#55).
           VERSION=$(git show "$HEAD_SHA:site-source/site.json" | jq -er '.product.version') \
             || { echo "site-source/site.json names no product.version" >&2; exit 1; }
-          DMG="https://github.com/$REPO/releases/download/v$VERSION/Leve-$VERSION.dmg"
-          curl -sfIL -o /dev/null "$DMG" \
+          # The assets come from the API: GitHub counts any request for a release file, a HEAD too, as a download.
+          ASSETS=$(gh api "repos/$REPO/releases/tags/v$VERSION" \
+            --jq '.assets[] | select(.state == "uploaded") | .name') || ASSETS=""
+          grep -Fxq "Leve-$VERSION.dmg" <<< "$ASSETS" \
             || publish false "Leve-$VERSION.dmg is not published yet; release.yml deploys after the release"
 
           # Newest first. Superseded deployments later turn `inactive`, so look for any `success`
