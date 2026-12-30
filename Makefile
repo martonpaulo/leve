@@ -67,6 +67,7 @@ validate: ## Repository invariants (scripts/validate.sh) and the fleet's layer, 
 	@scripts/validate.sh
 	@python3 scripts/swift_layers.py
 	@python3 scripts/text_check.py .
+	@python3 scripts/header_check.py
 	@python3 scripts/issue_links.py .
 	@out=$$(python3 scripts/dry_check.py 2>&1) || { echo "$$out"; exit 1; }
 	@python3 scripts/sleep_guard.py .
